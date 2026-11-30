@@ -1,10 +1,16 @@
 "use client";
 
-import { useAccount, useRooms, type RoomSummary } from "@gagufit/api";
+import {
+  pendingHandoffCount,
+  useAccount,
+  useRooms,
+  type RoomSummary,
+} from "@gagufit/api";
 import { CloudOff } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { exitDelay } from "@/motion";
+import { HandoffModal, handoffSnoozed } from "@/auth/HandoffModal";
 import { LoginModal } from "@/auth/LoginModal";
 import { ANON_RETENTION_DAYS } from "@/site/constants";
 import { DeleteModal } from "./DeleteModal";
@@ -15,6 +21,15 @@ export function RoomList() {
   const rooms = useRooms();
   const account = useAccount();
   const [loginOpen, setLoginOpen] = useState(false);
+  // 로그인 뒤 "다음에"를 고른 이 기기 방 - 목록을 열 때마다 다시 물음
+  const [handoffDone, setHandoffDone] = useState(false);
+  const handoffCount =
+    !handoffDone &&
+    !handoffSnoozed() &&
+    account.data &&
+    !account.data.isAnonymous
+      ? pendingHandoffCount()
+      : 0;
   const [deleting, setDeleting] = useState<RoomSummary | null>(null);
   // 지운 카드를 퇴장 효과 동안만 제자리에 남김
   const [leaving, setLeaving] = useState<{
@@ -96,6 +111,12 @@ export function RoomList() {
         <NewRoomModal />
       </Suspense>
       {loginOpen && <LoginModal onClose={() => setLoginOpen(false)} />}
+      {handoffCount > 0 && (
+        <HandoffModal
+          count={handoffCount}
+          onDone={() => setHandoffDone(true)}
+        />
+      )}
       {deleting && (
         <DeleteModal
           id={deleting.id}

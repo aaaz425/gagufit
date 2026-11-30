@@ -1,10 +1,5 @@
 import type { ApiClient } from "./client";
-import {
-  claimStoredRoomHandoff,
-  countOwnRooms,
-  stashRoomHandoff,
-  storedHandoffCount,
-} from "./handoff";
+import { pendingHandoffCount, stashRoomHandoff } from "./handoff";
 import { ensureSession } from "./session";
 import { browserStorage } from "./storage";
 
@@ -82,24 +77,14 @@ export async function deleteAccount(client: ApiClient): Promise<void> {
   await ensureSession(client);
 }
 
-// 소셜 로그인에서 돌아온 코드를 세션으로 교환하고 이 기기 방 처리
-// 계정에 방이 없으면(새 계정 포함) 바로 가져오고, 있으면 가져올지 물을 방 개수를 돌려줌 (없으면 0)
+// 소셜 로그인에서 돌아온 코드를 세션으로 교환 - 연동·폐기를 물을 이 기기 방 개수를 돌려줌 (없으면 0)
 export async function completeSignIn(
   client: ApiClient,
   code: string,
 ): Promise<number> {
   const { error } = await client.auth.exchangeCodeForSession(code);
   if (error) throw error;
-  const count = storedHandoffCount();
-  if (count === 0) return 0;
-  // 방 옮기기 실패가 로그인을 막지 않게 - 토큰은 남겨 두고 묻기로 넘김
-  try {
-    if ((await countOwnRooms(client)) > 0) return count;
-    await claimStoredRoomHandoff(client);
-    return 0;
-  } catch {
-    return count;
-  }
+  return pendingHandoffCount();
 }
 
 // 탈퇴 전 카카오 재인증 - 연결 끊기에 쓸 액세스 토큰은 로그인 직후에만 받을 수 있음

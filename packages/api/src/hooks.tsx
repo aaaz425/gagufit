@@ -15,7 +15,7 @@ import {
   type AuthProvider,
   type SignInOptions,
 } from "./auth";
-import { claimStoredRoomHandoff } from "./handoff";
+import { claimRoomHandoff, discardRoomHandoff } from "./handoff";
 import { ensureSession } from "./session";
 import { disableShare, enableShare, getShare, getSharedRoom } from "./shares";
 
@@ -227,14 +227,20 @@ export function useDeleteAccount() {
   });
 }
 
-// 이미 방이 있는 계정으로 로그인한 뒤 이 기기 방 가져오기
+// 로그인 뒤 이 기기 익명 방 연동 - 방 목록 다시 읽기
 export function useClaimRoomHandoff() {
   const client = useClient();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: () => claimStoredRoomHandoff(client),
+    mutationFn: () => claimRoomHandoff(client),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["rooms"] }),
   });
+}
+
+// 로그인 뒤 이 기기 익명 계정을 방과 함께 폐기
+export function useDiscardRoomHandoff() {
+  const client = useClient();
+  return useMutation({ mutationFn: () => discardRoomHandoff(client) });
 }
 
 // 로그인은 언제나 다른 계정으로 바뀜 - 익명 방이 잠깐 보이지 않게 비우고 다시 읽음

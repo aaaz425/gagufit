@@ -1,31 +1,22 @@
 "use client";
 
 import {
-  dropStoredRoomHandoff,
-  useClaimRoomHandoff,
   useCompleteSignIn,
   useDeleteAccount,
   useFinishWithdrawReauth,
-  type AuthProvider,
 } from "@gagufit/api";
 import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import {
-  BUTTON_PRIMARY,
-  BUTTON_SECONDARY,
-  Modal,
-  ModalActions,
-} from "@/rooms/Modal";
 import { unlinkKakao } from "@/share/kakao";
-import { PROVIDER_LABELS } from "./providers";
+import { HandoffModal } from "./HandoffModal";
 import { clearPending, readPending } from "./redirect";
 
 type View =
   | { kind: "working" }
-  // 이미 방이 있는 계정으로 로그인 - 이 기기 방을 가져올지 묻는 중
-  | { kind: "choose"; count: number; provider: AuthProvider | null }
+  // 이 기기 익명 방을 연동·폐기할지 묻는 중
+  | { kind: "choose"; count: number }
   | { kind: "message"; text: string }
   | { kind: "withdrawn"; kakaoUnlinked: boolean | null };
 
@@ -46,7 +37,6 @@ function readUrl() {
 export function CallbackView() {
   const router = useRouter();
   const complete = useCompleteSignIn();
-  const claim = useClaimRoomHandoff();
   const finishWithdraw = useFinishWithdrawReauth();
   const deleteAccount = useDeleteAccount();
   const [view, setView] = useState<View>({ kind: "working" });
@@ -79,11 +69,7 @@ export function CallbackView() {
         }
         const count = await complete.mutateAsync(code);
         if (count > 0) {
-          setView({
-            kind: "choose",
-            count,
-            provider: pending?.provider ?? null,
-          });
+          setView({ kind: "choose", count });
           return;
         }
         clearPending();
@@ -111,23 +97,7 @@ export function CallbackView() {
     router.replace(next);
   }
 
-  // 가져오지 않음 - 로그인은 이미 끝남, 토큰만 정리
-  function discard() {
-    dropStoredRoomHandoff();
-    leave();
-  }
-
-  async function bring() {
-    try {
-      await claim.mutateAsync();
-      leave();
-    } catch {
-      setView({ kind: "message", text: "방을 가져오지 못했어요" });
-    }
-  }
-
   const next = readPending()?.next ?? "/";
-  const busy = claim.isPending;
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-surface px-6 text-center">
@@ -166,35 +136,7 @@ export function CallbackView() {
         </>
       )}
       {view.kind === "choose" && (
-        <Modal
-          title={`이 기기 방 ${view.count}개를 가져올까요?`}
-          onClose={discard}
-          locked={busy}
-        >
-          <p className="px-6 pt-2 text-sm text-ink-muted">
-            {view.provider ? `${PROVIDER_LABELS[view.provider]} ` : ""}계정에
-            이미 방이 있어요. 가져오지 않으면 이 기기의 방은 계정에 합쳐지지
-            않아요
-          </p>
-          <ModalActions>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={discard}
-              className={BUTTON_SECONDARY}
-            >
-              버리기
-            </button>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void bring()}
-              className={BUTTON_PRIMARY}
-            >
-              가져오기
-            </button>
-          </ModalActions>
-        </Modal>
+        <HandoffModal count={view.count} onDone={leave} />
       )}
     </main>
   );

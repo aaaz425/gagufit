@@ -15,14 +15,15 @@ $$;
 revoke all on function public.delete_account() from public, anon;
 grant execute on function public.delete_account() to authenticated;
 
--- 익명 방 넘기기 - 로그인할 때 이 기기의 익명 방을 로그인한 계정으로 옮김
--- 토큰은 익명 계정이 발급하고, 새 계정이 한 번만 쓸 수 있음
+-- 익명 방 넘기기 - 로그인 뒤 이 기기의 익명 방을 계정으로 옮기거나 익명 계정째 폐기
+-- 토큰은 익명 계정이 발급하고, 로그인한 계정이 한 번만 쓸 수 있음
+-- "다음에 선택"을 위해 익명 계정 보관 기간(90일)만큼 유효
 create table public.room_handoffs (
   token text primary key default translate(
     encode(extensions.gen_random_bytes(24), 'base64'), '+/', '-_'
   ),
   from_user uuid not null references auth.users on delete cascade,
-  expires_at timestamptz not null default now() + interval '10 minutes'
+  expires_at timestamptz not null default now() + interval '90 days'
 );
 
 -- 정책 없이 RLS만 켬 - 접근은 아래 함수로만
@@ -90,7 +91,36 @@ begin
 end;
 $$;
 
+-- 폐기 - 토큰을 발급한 익명 계정을 삭제, 방·공유 링크는 on delete cascade로 함께 삭제
+-- claim과 같은 조건 - 로그인한 계정만, 맞는 토큰 한 번, 아직 익명인 계정만
+create function public.discard_room_handoff(p_token text) returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_from uuid;
+begin
+  if (select auth.uid()) is null
+    or coalesce(
+      (select u.is_anonymous from auth.users u where u.id = (select auth.uid())),
+      true
+    ) then
+    return;
+  end if;
+  delete from public.room_handoffs
+  where token = p_token and expires_at > now()
+  returning from_user into v_from;
+  if v_from is null or v_from = (select auth.uid()) then
+    return;
+  end if;
+  delete from auth.users u where u.id = v_from and u.is_anonymous;
+end;
+$$;
+
 revoke all on function public.issue_room_handoff() from public, anon;
 revoke all on function public.claim_room_handoff(text) from public, anon;
 grant execute on function public.issue_room_handoff() to authenticated;
 grant execute on function public.claim_room_handoff(text) to authenticated;
+revoke all on function public.discard_room_handoff(text) from public, anon;
+grant execute on function public.discard_room_handoff(text) to authenticated;
