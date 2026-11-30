@@ -5,7 +5,7 @@ import { Link2, LoaderCircle, Share2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "@/motion";
 import { copyText, KAKAO_KEY, preloadKakao, shareToKakao } from "@/share/kakao";
-import { KakaoTalkIcon } from "@/share/KakaoTalkIcon";
+import { KakaoSymbol } from "@/share/KakaoSymbol";
 import { useEditor, useRoom } from "./store";
 import { IconButton } from "./ui";
 
@@ -171,9 +171,9 @@ export function ShareBody({ roomId }: { roomId: string }) {
             type="button"
             disabled={busy !== null || share.isPending}
             onClick={kakao}
-            className={`${ACTION} border border-border bg-canvas text-ink hover:bg-surface`}
+            className={`${ACTION} bg-[#FEE500] text-[#191919] hover:brightness-95`}
           >
-            <KakaoTalkIcon />
+            <KakaoSymbol />
             카카오톡으로 공유
           </button>
         )}
