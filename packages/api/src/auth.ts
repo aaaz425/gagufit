@@ -1,15 +1,31 @@
 import type { ApiClient } from "./client";
-import { claimStoredRoomHandoff } from "./handoff";
+import {
+  claimStoredRoomHandoff,
+  countOwnRooms,
+  dropStoredRoomHandoff,
+  stashRoomHandoff,
+  storedHandoffCount,
+} from "./handoff";
 import { ensureSession } from "./session";
 import { browserStorage } from "./storage";
 
-// 수단 추가는 이름 추가로 끝나게 - 앱의 signInWithIdToken도 같은 이름을 씀
-export type AuthProvider = "kakao" | "google";
+// 수단 추가는 한 줄 추가로 끝나게 - 앱의 signInWithIdToken도 오른쪽 Supabase 이름을 씀
+// 카카오는 기본 제공자가 이메일·닉네임·사진을 늘 요청해서 openid만 요청하는 커스텀 OIDC로 등록
+const SUPABASE_PROVIDERS = {
+  kakao: "custom:kakao",
+  google: "google",
+} as const;
 
-const PROVIDERS: Record<AuthProvider, true> = { kakao: true, google: true };
+export type AuthProvider = keyof typeof SUPABASE_PROVIDERS;
 
 export function isAuthProvider(value: unknown): value is AuthProvider {
-  return typeof value === "string" && Object.hasOwn(PROVIDERS, value);
+  return typeof value === "string" && Object.hasOwn(SUPABASE_PROVIDERS, value);
+}
+
+function toAuthProvider(supabaseName: string): AuthProvider | undefined {
+  return (Object.keys(SUPABASE_PROVIDERS) as AuthProvider[]).find(
+    (p) => SUPABASE_PROVIDERS[p] === supabaseName,
+  );
 }
 
 export type Account = {
@@ -27,32 +43,29 @@ export async function getAccount(client: ApiClient): Promise<Account> {
   const { data: ids, error } = await client.auth.getUserIdentities();
   if (error) throw error;
   const providers = (ids?.identities ?? [])
-    .map((i) => i.provider)
-    .filter(isAuthProvider);
+    .map((i) => toAuthProvider(i.provider))
+    .filter((p) => p !== undefined);
   return { isAnonymous: false, providers };
 }
 
-// 익명 연결이 "이미 다른 계정에 연결된 수단" 오류로 돌아올 때 콜백 주소에 실리는 코드
+// 로그인 상태에서 다른 수단을 붙이려는데 그 수단이 이미 다른 계정에 있을 때 콜백 주소에 실리는 코드
 export const IDENTITY_EXISTS = "identity_already_exists";
 
-export type SignInOptions = {
-  redirectTo: string;
-  /** 이미 가입된 계정으로 전환 - 익명 연결이 IDENTITY_EXISTS로 막힌 뒤 */
-  existing?: boolean;
-};
+export type SignInOptions = { redirectTo: string };
 
-// 익명 세션이면 그 계정에 연결(방 유지), 아니면 새 로그인 - 브라우저가 소셜 로그인 화면으로 이동
+// 익명 세션이면 이 기기 방을 넘길 토큰을 먼저 보관 - 브라우저가 소셜 로그인 화면으로 이동
+// 익명 계정에 linkIdentity로 붙이지 않음 - Supabase Auth가 이메일 없는 수단(카카오) 연결 때 빈 주소로 확인 메일을 보내다 실패
 export async function signInWithProvider(
   client: ApiClient,
   provider: AuthProvider,
-  { redirectTo, existing }: SignInOptions,
+  { redirectTo }: SignInOptions,
 ): Promise<void> {
   const { data } = await client.auth.getSession();
-  const anonymous = !existing && data.session?.user.is_anonymous;
-  const options = { redirectTo };
-  const { error } = anonymous
-    ? await client.auth.linkIdentity({ provider, options })
-    : await client.auth.signInWithOAuth({ provider, options });
+  if (data.session?.user.is_anonymous) await stashRoomHandoff(client);
+  const { error } = await client.auth.signInWithOAuth({
+    provider: SUPABASE_PROVIDERS[provider],
+    options: { redirectTo },
+  });
   if (error) throw error;
 }
 
@@ -62,8 +75,10 @@ export async function linkProvider(
   provider: AuthProvider,
   redirectTo: string,
 ): Promise<void> {
+  // 남은 토큰이 이 계정으로 방을 옮기지 않게
+  dropStoredRoomHandoff();
   const { error } = await client.auth.linkIdentity({
-    provider,
+    provider: SUPABASE_PROVIDERS[provider],
     options: { redirectTo },
   });
   if (error) throw error;
@@ -76,7 +91,9 @@ export async function unlinkProvider(
 ): Promise<void> {
   const { data, error } = await client.auth.getUserIdentities();
   if (error) throw error;
-  const target = data.identities.find((i) => i.provider === provider);
+  const target = data.identities.find(
+    (i) => i.provider === SUPABASE_PROVIDERS[provider],
+  );
   if (!target) throw new Error("not-linked");
   const { error: unlinkError } = await client.auth.unlinkIdentity(target);
   if (unlinkError) throw unlinkError;
@@ -99,16 +116,24 @@ export async function deleteAccount(client: ApiClient): Promise<void> {
   await ensureSession(client);
 }
 
-// 소셜 로그인에서 돌아온 코드를 세션으로 교환 - 넘기기 토큰이 있으면 이 기기 익명 방을 가져옴
-// 가져온 방 개수를 돌려줌 (없으면 0)
+// 소셜 로그인에서 돌아온 코드를 세션으로 교환하고 이 기기 방 처리
+// 계정에 방이 없으면(새 계정 포함) 바로 가져오고, 있으면 가져올지 물을 방 개수를 돌려줌 (없으면 0)
 export async function completeSignIn(
   client: ApiClient,
   code: string,
 ): Promise<number> {
   const { error } = await client.auth.exchangeCodeForSession(code);
   if (error) throw error;
-  // 방 옮기기 실패가 로그인을 막지 않게
-  return claimStoredRoomHandoff(client).catch(() => 0);
+  const count = storedHandoffCount();
+  if (count === 0) return 0;
+  // 방 옮기기 실패가 로그인을 막지 않게 - 토큰은 남겨 두고 묻기로 넘김
+  try {
+    if ((await countOwnRooms(client)) > 0) return count;
+    await claimStoredRoomHandoff(client);
+    return 0;
+  } catch {
+    return count;
+  }
 }
 
 // 탈퇴 전 카카오 재인증 - 연결 끊기에 쓸 액세스 토큰은 로그인 직후에만 받을 수 있음
@@ -125,7 +150,7 @@ export async function startWithdrawReauth(
   if (!id || !s) throw new Error("no-session");
   s.setItem(WITHDRAW_KEY, id);
   const { error } = await client.auth.signInWithOAuth({
-    provider: "kakao",
+    provider: SUPABASE_PROVIDERS.kakao,
     options: { redirectTo },
   });
   if (error) throw error;

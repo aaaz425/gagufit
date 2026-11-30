@@ -17,7 +17,7 @@ import {
   type AuthProvider,
   type SignInOptions,
 } from "./auth";
-import { countAnonymousRooms, stashRoomHandoff } from "./handoff";
+import { claimStoredRoomHandoff } from "./handoff";
 import { ensureSession } from "./session";
 import { disableShare, enableShare, getShare, getSharedRoom } from "./shares";
 
@@ -261,24 +261,23 @@ export function useDeleteAccount() {
   });
 }
 
-// 이미 가입된 계정으로 전환하기 전에 방 개수 확인
-export function useAnonymousRoomCount() {
+// 이미 방이 있는 계정으로 로그인한 뒤 이 기기 방 가져오기
+export function useClaimRoomHandoff() {
   const client = useClient();
-  return useMutation({ mutationFn: () => countAnonymousRooms(client) });
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => claimStoredRoomHandoff(client),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["rooms"] }),
+  });
 }
 
-// 이 기기 방을 새 계정으로 넘길 토큰을 보관 - 다음 로그인 직후 콜백이 사용
-export function useStashRoomHandoff() {
-  const client = useClient();
-  return useMutation({ mutationFn: () => stashRoomHandoff(client) });
-}
-
+// 로그인은 언제나 다른 계정으로 바뀜 - 익명 방이 잠깐 보이지 않게 비우고 다시 읽음
 export function useCompleteSignIn() {
   const client = useClient();
-  const after = useAfterAccountChange();
+  const reset = useResetAfterAccountChange();
   return useMutation({
     mutationFn: (code: string) => completeSignIn(client, code),
-    onSuccess: after,
+    onSuccess: reset,
   });
 }
 

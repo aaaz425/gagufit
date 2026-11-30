@@ -3,13 +3,10 @@
 import {
   IDENTITY_EXISTS,
   dropStoredRoomHandoff,
-  useAccount,
-  useAnonymousRoomCount,
+  useClaimRoomHandoff,
   useCompleteSignIn,
   useDeleteAccount,
   useFinishWithdrawReauth,
-  useSignIn,
-  useStashRoomHandoff,
   type AuthProvider,
 } from "@gagufit/api";
 import { LoaderCircle } from "lucide-react";
@@ -21,16 +18,15 @@ import {
   BUTTON_SECONDARY,
   Modal,
   ModalActions,
-  ModalCancel,
 } from "@/rooms/Modal";
 import { unlinkKakao } from "@/share/kakao";
 import { PROVIDER_LABELS } from "./providers";
-import { callbackUrl, clearPending, readPending } from "./redirect";
+import { clearPending, readPending } from "./redirect";
 
 type View =
   | { kind: "working" }
-  // 이미 가입된 계정으로 로그인 - 이 기기 익명 방을 어떻게 할지 묻는 중
-  | { kind: "choose"; count: number; provider: AuthProvider }
+  // 이미 방이 있는 계정으로 로그인 - 이 기기 방을 가져올지 묻는 중
+  | { kind: "choose"; count: number; provider: AuthProvider | null }
   | { kind: "message"; text: string }
   | { kind: "withdrawn"; kakaoUnlinked: boolean | null };
 
@@ -51,44 +47,29 @@ function readUrl() {
 /** 소셜 로그인에서 돌아오는 주소 - 코드 교환 뒤 원래 화면으로 */
 export function CallbackView() {
   const router = useRouter();
-  const account = useAccount();
   const complete = useCompleteSignIn();
+  const claim = useClaimRoomHandoff();
   const finishWithdraw = useFinishWithdrawReauth();
   const deleteAccount = useDeleteAccount();
-  const countRooms = useAnonymousRoomCount();
-  const stash = useStashRoomHandoff();
-  const signIn = useSignIn();
   const [view, setView] = useState<View>({ kind: "working" });
   // 코드는 한 번만 교환 가능 - 개발 모드 이중 실행 막기
   const started = useRef(false);
 
-  const url = typeof location === "undefined" ? null : readUrl();
-  const existsCase = url?.errorCode === IDENTITY_EXISTS;
-  const accountReady = account.data !== undefined;
-  const anonymous = account.data?.isAnonymous ?? true;
-
   useEffect(() => {
-    if (started.current || (existsCase && !accountReady)) return;
+    if (started.current) return;
     started.current = true;
-    const { code, error } = readUrl();
+    const { code, error, errorCode } = readUrl();
     const pending = readPending();
     const next = pending?.next ?? "/";
 
     async function run() {
       try {
-        if (existsCase) {
-          if (!pending?.provider) return router.replace("/");
-          // 로그인한 상태에서 다른 수단을 붙이려다 막힘 - 안내만
-          if (!anonymous) {
-            setView({
-              kind: "message",
-              text: "이미 다른 계정에 연결된 수단이에요",
-            });
-            return;
-          }
-          const count = await countRooms.mutateAsync();
-          if (count === 0) return await switchAccount(pending.provider);
-          setView({ kind: "choose", count, provider: pending.provider });
+        // 로그인한 상태에서 다른 수단을 붙이려다 막힘 - 안내만
+        if (errorCode === IDENTITY_EXISTS) {
+          setView({
+            kind: "message",
+            text: "이미 다른 계정에 연결된 수단이에요",
+          });
           return;
         }
         if (error || !code) {
@@ -106,7 +87,15 @@ export function CallbackView() {
           setView({ kind: "withdrawn", kakaoUnlinked });
           return;
         }
-        await complete.mutateAsync(code);
+        const count = await complete.mutateAsync(code);
+        if (count > 0) {
+          setView({
+            kind: "choose",
+            count,
+            provider: pending?.provider ?? null,
+          });
+          return;
+        }
         clearPending();
         router.replace(next);
       } catch (e) {
@@ -122,26 +111,9 @@ export function CallbackView() {
       }
     }
     void run();
-    // 한 번만 실행 - 값은 처음 렌더 기준
+    // 한 번만 실행
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [existsCase, accountReady]);
-
-  // 가입된 계정으로 로그인 - 이 페이지를 떠남
-  async function switchAccount(provider: AuthProvider) {
-    await signIn.mutateAsync({
-      provider,
-      existing: true,
-      redirectTo: callbackUrl(),
-    });
-  }
-
-  async function attempt(action: () => Promise<void>) {
-    try {
-      await action();
-    } catch {
-      setView({ kind: "message", text: "로그인하지 못했어요" });
-    }
-  }
+  }, []);
 
   function leave() {
     const next = readPending()?.next ?? "/";
@@ -149,8 +121,23 @@ export function CallbackView() {
     router.replace(next);
   }
 
+  // 가져오지 않음 - 로그인은 이미 끝남, 토큰만 정리
+  function discard() {
+    dropStoredRoomHandoff();
+    leave();
+  }
+
+  async function bring() {
+    try {
+      await claim.mutateAsync();
+      leave();
+    } catch {
+      setView({ kind: "message", text: "방을 가져오지 못했어요" });
+    }
+  }
+
   const next = readPending()?.next ?? "/";
-  const busy = stash.isPending || signIn.isPending;
+  const busy = claim.isPending;
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-surface px-6 text-center">
@@ -185,32 +172,25 @@ export function CallbackView() {
             className="animate-spin text-ink-muted"
             aria-hidden
           />
-          <p className="text-sm text-ink-muted">
-            {account.isError ? "잠시 후 다시 시도해 주세요" : "확인하는 중"}
-          </p>
+          <p className="text-sm text-ink-muted">확인하는 중</p>
         </>
       )}
       {view.kind === "choose" && (
         <Modal
           title={`이 기기 방 ${view.count}개를 가져올까요?`}
-          onClose={leave}
+          onClose={discard}
           locked={busy}
         >
           <p className="px-6 pt-2 text-sm text-ink-muted">
-            이미 가입된 {PROVIDER_LABELS[view.provider]} 계정으로 로그인해요.
-            가져오지 않으면 이 기기의 방은 계정에 합쳐지지 않아요
+            {view.provider ? `${PROVIDER_LABELS[view.provider]} ` : ""}계정에
+            이미 방이 있어요. 가져오지 않으면 이 기기의 방은 계정에 합쳐지지
+            않아요
           </p>
           <ModalActions>
-            <ModalCancel disabled={busy} />
             <button
               type="button"
               disabled={busy}
-              onClick={() =>
-                attempt(async () => {
-                  dropStoredRoomHandoff();
-                  await switchAccount(view.provider);
-                })
-              }
+              onClick={discard}
               className={BUTTON_SECONDARY}
             >
               버리기
@@ -218,13 +198,7 @@ export function CallbackView() {
             <button
               type="button"
               disabled={busy}
-              onClick={() =>
-                attempt(async () => {
-                  // 토큰을 못 보관하면 방이 옮겨지지 않으므로 로그인하지 않고 멈춤
-                  if (!(await stash.mutateAsync())) throw new Error("stash");
-                  await switchAccount(view.provider);
-                })
-              }
+              onClick={() => void bring()}
               className={BUTTON_PRIMARY}
             >
               가져오기

@@ -15,7 +15,7 @@ $$;
 revoke all on function public.delete_account() from public, anon;
 grant execute on function public.delete_account() to authenticated;
 
--- 익명 방 넘기기 - 이미 가입된 계정으로 로그인할 때 이 기기의 익명 방을 옮김
+-- 익명 방 넘기기 - 로그인할 때 이 기기의 익명 방을 로그인한 계정으로 옮김
 -- 토큰은 익명 계정이 발급하고, 새 계정이 한 번만 쓸 수 있음
 create table public.room_handoffs (
   token text primary key default translate(

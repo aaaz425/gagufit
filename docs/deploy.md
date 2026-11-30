@@ -29,17 +29,22 @@ Supabase 운영 프로젝트 + Vercel + gagufit.com
 5. 소셜 로그인 - 직접, 시크릿은 Supabase 대시보드에만 입력 (웹 코드·Vercel 환경변수 금지)
    - 카카오 (developers.kakao.com)
      - 앱 생성 → 앱 > 플랫폼 키에서 REST API 키 확인, 카카오 로그인 활성화
+     - 카카오 로그인 > OpenID Connect 켜기
      - 보안 > 클라이언트 시크릿 생성·활성화
      - Redirect URI에 Supabase 콜백 `https://<ref>.supabase.co/auth/v1/callback` 등록
      - 동의 항목은 아무것도 켜지 않음 (닉네임·이메일 포함)
      - 연결 끊기(탈퇴)에 쓰는 JS SDK 도메인에 `https://gagufit.com` 등록
-     - Supabase > Providers > Kakao 켜고 REST API 키(Client ID)·클라이언트 시크릿 입력, `Allow users without an email` 켜기
+     - Supabase > Providers > 기본 Kakao는 끄고, 새 제공자(Custom OIDC) 추가
+       - 식별자 `custom:kakao`, Issuer `https://kauth.kakao.com`, Client ID는 REST API 키, Secret은 클라이언트 시크릿
+       - Scopes `openid`만, 이메일 없는 사용자 허용 켜기
+       - 기본 Kakao 제공자는 이메일·닉네임·사진을 늘 요청해서 쓰지 않음 (동의 항목이 없으면 KOE205)
    - 구글 (console.cloud.google.com)
      - OAuth 동의 화면 구성, scope는 기본(`openid`, `email`, `profile`)만
      - 사용자 인증 정보 > OAuth 클라이언트 ID(웹) 생성, 승인된 리디렉션 URI에 Supabase 콜백 등록
      - Supabase > Providers > Google 켜고 Client ID·Secret 입력
-   - 로컬 - `config.toml`은 두 수단 모두 `enabled = false`가 기본, 쓰려는 사람만 `supabase/.env`에 설정 후 `supabase start`
-     - `SUPABASE_AUTH_EXTERNAL_KAKAO_ENABLED=true`, `SUPABASE_AUTH_EXTERNAL_KAKAO_CLIENT_ID`, `SUPABASE_AUTH_EXTERNAL_KAKAO_SECRET` (구글은 `GOOGLE`로 같은 세 값)
+   - 로컬 - 쓰려는 사람만 `supabase/.env`에 설정
+     - 구글 - `SUPABASE_AUTH_EXTERNAL_GOOGLE_ENABLED=true`, `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID`, `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` 후 `supabase start`
+     - 카카오 - `KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET` 후 `supabase start` 뒤 `node supabase/kakao-provider.mjs` (`db reset` 뒤 다시)
      - 카카오·구글 콘솔 Redirect URI에 로컬 Supabase 콜백 `http://127.0.0.1:55321/auth/v1/callback`도 등록
    - 개인정보처리방침의 구글 이메일 저장 문구와 맞춰 둔 설정
 6. Vercel 프로젝트 연결 - 직접

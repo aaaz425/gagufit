@@ -6,7 +6,7 @@
 
 - Vercel 시작, AWS 이전 가능하게 유지
 - `apps/mobile` Expo WebView 예정
-- Supabase 익명 로그인 → 카카오 linkIdentity
+- Supabase 익명 로그인 → 소셜 로그인 시 익명 방을 계정으로 옮김
 - 편집기 상태는 zustand, 서버 상태는 TanStack Query
 
 ## 규칙
