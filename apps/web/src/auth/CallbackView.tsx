@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  IDENTITY_EXISTS,
   dropStoredRoomHandoff,
   useClaimRoomHandoff,
   useCompleteSignIn,
@@ -40,7 +39,6 @@ function readUrl() {
   return {
     code: query.get("code"),
     error: get("error") ?? get("error_code"),
-    errorCode: get("error_code"),
   };
 }
 
@@ -58,20 +56,12 @@ export function CallbackView() {
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    const { code, error, errorCode } = readUrl();
+    const { code, error } = readUrl();
     const pending = readPending();
     const next = pending?.next ?? "/";
 
     async function run() {
       try {
-        // 로그인한 상태에서 다른 수단을 붙이려다 막힘 - 안내만
-        if (errorCode === IDENTITY_EXISTS) {
-          setView({
-            kind: "message",
-            text: "이미 다른 계정에 연결된 수단이에요",
-          });
-          return;
-        }
         if (error || !code) {
           if (!code && !error) return router.replace("/");
           setView({ kind: "message", text: "로그인하지 못했어요" });

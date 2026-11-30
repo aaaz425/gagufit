@@ -2,7 +2,6 @@ import type { ApiClient } from "./client";
 import {
   claimStoredRoomHandoff,
   countOwnRooms,
-  dropStoredRoomHandoff,
   stashRoomHandoff,
   storedHandoffCount,
 } from "./handoff";
@@ -48,9 +47,6 @@ export async function getAccount(client: ApiClient): Promise<Account> {
   return { isAnonymous: false, providers };
 }
 
-// 로그인 상태에서 다른 수단을 붙이려는데 그 수단이 이미 다른 계정에 있을 때 콜백 주소에 실리는 코드
-export const IDENTITY_EXISTS = "identity_already_exists";
-
 export type SignInOptions = { redirectTo: string };
 
 // 익명 세션이면 이 기기 방을 넘길 토큰을 먼저 보관 - 브라우저가 소셜 로그인 화면으로 이동
@@ -67,36 +63,6 @@ export async function signInWithProvider(
     options: { redirectTo },
   });
   if (error) throw error;
-}
-
-// 로그인 상태에서 다른 수단 추가
-export async function linkProvider(
-  client: ApiClient,
-  provider: AuthProvider,
-  redirectTo: string,
-): Promise<void> {
-  // 남은 토큰이 이 계정으로 방을 옮기지 않게
-  dropStoredRoomHandoff();
-  const { error } = await client.auth.linkIdentity({
-    provider: SUPABASE_PROVIDERS[provider],
-    options: { redirectTo },
-  });
-  if (error) throw error;
-}
-
-// 마지막 수단은 서버(GoTrue)가 막음
-export async function unlinkProvider(
-  client: ApiClient,
-  provider: AuthProvider,
-): Promise<void> {
-  const { data, error } = await client.auth.getUserIdentities();
-  if (error) throw error;
-  const target = data.identities.find(
-    (i) => i.provider === SUPABASE_PROVIDERS[provider],
-  );
-  if (!target) throw new Error("not-linked");
-  const { error: unlinkError } = await client.auth.unlinkIdentity(target);
-  if (unlinkError) throw unlinkError;
 }
 
 // 로그아웃 후 새 익명 세션 - 로그인 전 방은 다시 로그인해야 보임

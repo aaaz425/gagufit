@@ -20,7 +20,6 @@ Supabase 운영 프로젝트 + Vercel + gagufit.com
    - Authentication > URL Configuration
      - Site URL `https://gagufit.com`
      - Redirect URLs `https://gagufit.com/auth/callback` - 정확한 주소만, 기존 `https://gagufit.com/**` 와일드카드는 삭제
-   - Authentication > Sign In / Providers > 사용자 연결(Allow manual linking) 켜기
    - Authentication > Rate Limits에서 익명 가입 제한 확인 - 이번엔 CAPTCHA 없이 속도 제한으로만 막음
    - 대시보드를 고른 이유
      - `supabase config push`는 `config.toml`의 auth 전체를 운영에 덮어씀 (rate limit·이메일 등 포함)

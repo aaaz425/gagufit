@@ -8,12 +8,10 @@ import {
   completeSignIn,
   finishWithdrawReauth,
   getAccount,
-  linkProvider,
   signInWithProvider,
   signOut,
   startWithdrawReauth,
   deleteAccount,
-  unlinkProvider,
   type AuthProvider,
   type SignInOptions,
 } from "./auth";
@@ -189,16 +187,6 @@ export function useAccount() {
   });
 }
 
-// 계정이 바뀌는 동작 뒤에는 계정 정보·방 목록을 다시 읽음
-function useAfterAccountChange() {
-  const qc = useQueryClient();
-  return () =>
-    Promise.all([
-      qc.invalidateQueries({ queryKey: accountKey }),
-      qc.invalidateQueries({ queryKey: ["rooms"] }),
-    ]);
-}
-
 // 다른 계정으로 바뀌면 이전 계정 방이 잠깐이라도 보이지 않게 캐시를 비우고 다시 읽음
 function useResetAfterAccountChange() {
   const qc = useQueryClient();
@@ -218,28 +206,6 @@ export function useSignIn() {
       ...options
     }: { provider: AuthProvider } & SignInOptions) =>
       signInWithProvider(client, provider, options),
-  });
-}
-
-export function useLinkProvider() {
-  const client = useClient();
-  return useMutation({
-    mutationFn: ({
-      provider,
-      redirectTo,
-    }: {
-      provider: AuthProvider;
-      redirectTo: string;
-    }) => linkProvider(client, provider, redirectTo),
-  });
-}
-
-export function useUnlinkProvider() {
-  const client = useClient();
-  const after = useAfterAccountChange();
-  return useMutation({
-    mutationFn: (provider: AuthProvider) => unlinkProvider(client, provider),
-    onSuccess: after,
   });
 }
 

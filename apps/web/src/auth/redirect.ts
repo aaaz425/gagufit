@@ -15,7 +15,7 @@ export function callbackUrl(): string {
   return `${location.origin}${AUTH_CALLBACK_PATH}`;
 }
 
-export type AuthIntent = "login" | "link" | "withdraw";
+export type AuthIntent = "login" | "withdraw";
 
 export type PendingAuth = {
   next: string;
@@ -39,8 +39,7 @@ export function readPending(): PendingAuth | null {
     const raw = sessionStorage.getItem(KEY);
     if (!raw) return null;
     const p = JSON.parse(raw) as Partial<PendingAuth>;
-    const intent =
-      p.intent === "link" || p.intent === "withdraw" ? p.intent : "login";
+    const intent = p.intent === "withdraw" ? p.intent : "login";
     const provider = isAuthProvider(p.provider) ? p.provider : null;
     return { next: safeNext(p.next), provider, intent };
   } catch {
