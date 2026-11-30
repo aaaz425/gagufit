@@ -38,9 +38,6 @@ export function LoginModal({ onClose }: { onClose: () => void }) {
             </button>
           );
         })}
-        <p className="text-center text-xs text-ink-muted">
-          처음 로그인한 방법으로 계속 로그인하세요
-        </p>
         {signIn.isError && (
           <p role="alert" className="text-center text-sm text-danger">
             로그인을 시작하지 못했어요. 다시 시도해 주세요
