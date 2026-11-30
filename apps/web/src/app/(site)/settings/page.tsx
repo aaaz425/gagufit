@@ -1,7 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AccountSection, WithdrawLink } from "@/settings/AccountSection";
+import { AccountSection } from "@/settings/AccountSection";
 import { QualitySection } from "@/settings/QualitySection";
 import { LEGAL_LINKS } from "@/site/constants";
 import pkg from "../../../../package.json";
@@ -53,8 +53,6 @@ export default function SettingsPage() {
           </li>
         </ul>
       </section>
-
-      <WithdrawLink />
     </main>
   );
 }

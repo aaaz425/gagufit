@@ -22,10 +22,13 @@ import {
 const SMALL_BUTTON =
   "flex h-11 shrink-0 items-center rounded-sm px-3 text-sm font-semibold text-primary hover:bg-surface disabled:text-ink-subtle disabled:hover:bg-transparent";
 
-/** 설정 > 계정 - 익명이면 로그인 버튼, 로그인 상태면 로그인 수단과 로그아웃 */
+/** 설정 > 계정 - 익명이면 로그인 버튼, 로그인 상태면 로그인 수단·로그아웃·회원 탈퇴 */
 export function AccountSection() {
   const account = useAccount();
   const [loginOpen, setLoginOpen] = useState(false);
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
+  // 탈퇴가 끝나면 익명 화면으로 바뀌므로 안내는 여기서 들고 있음
+  const [withdrawn, setWithdrawn] = useState(false);
   const signOut = useSignOut();
 
   if (!account.data) {
@@ -40,7 +43,12 @@ export function AccountSection() {
 
   if (account.data.isAnonymous) {
     return (
-      <div className="flex py-2">
+      <div className="flex flex-col items-start gap-2 py-2">
+        {withdrawn && (
+          <p role="status" className="text-sm font-medium text-ink">
+            탈퇴를 마쳤어요
+          </p>
+        )}
         <button
           type="button"
           onClick={() => setLoginOpen(true)}
@@ -75,39 +83,17 @@ export function AccountSection() {
           로그아웃하지 못했어요. 다시 시도해 주세요
         </p>
       )}
-    </>
-  );
-}
-
-/** 설정 맨 아래 회원 탈퇴 - 로그인 상태에서만 */
-export function WithdrawLink() {
-  const account = useAccount();
-  const [open, setOpen] = useState(false);
-  // 탈퇴가 끝나면 익명 상태가 되므로 안내는 여기서 들고 있음
-  const [withdrawn, setWithdrawn] = useState(false);
-
-  if (withdrawn) {
-    return (
-      <p role="status" className="text-sm font-medium text-ink">
-        탈퇴를 마쳤어요
-      </p>
-    );
-  }
-  if (!account.data || account.data.isAnonymous) return null;
-
-  return (
-    <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
-        className="self-start text-sm text-ink-muted underline underline-offset-2 hover:text-ink"
+        onClick={() => setWithdrawOpen(true)}
+        className="self-start pt-3 text-sm text-ink-muted underline underline-offset-2 hover:text-ink"
       >
         회원 탈퇴
       </button>
-      {open && (
+      {withdrawOpen && (
         <WithdrawModal
           hasKakao={account.data.providers.includes("kakao")}
-          onClose={() => setOpen(false)}
+          onClose={() => setWithdrawOpen(false)}
           onWithdrawn={() => setWithdrawn(true)}
         />
       )}
