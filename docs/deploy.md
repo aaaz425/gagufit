@@ -62,13 +62,14 @@ Supabase 운영 프로젝트 + Vercel + gagufit.com
 
 ## 환경변수
 
-| 이름                                   | 값 출처                                              | 비고                                                 |
-| -------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`             | Supabase > Project Settings > API > Project URL      | 로컬은 `supabase status`                             |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase > Project Settings > API Keys > Publishable | secret·service_role 키는 넣지 않음                   |
-| `ENABLE_EXPERIMENTAL_COREPACK`         | 값 `1`, Vercel 환경변수                              | 선택, pnpm 버전이 안 맞을 때만                       |
-| `NEXT_PUBLIC_SITE_URL`                 | `https://gagufit.com`                                | 선택, 기본값 같음                                    |
-| `NEXT_PUBLIC_GA_ID`                    | GA > 데이터 스트림 > 측정 ID `G-...`                 | Production에만, 미리보기·로컬은 비움, 등록 후 재배포 |
+| 이름                                   | 값 출처                                              | 비고                                                                |
+| -------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Supabase > Project Settings > API > Project URL      | 로컬은 `supabase status`                                            |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase > Project Settings > API Keys > Publishable | secret·service_role 키는 넣지 않음                                  |
+| `ENABLE_EXPERIMENTAL_COREPACK`         | 값 `1`, Vercel 환경변수                              | 선택, pnpm 버전이 안 맞을 때만                                      |
+| `NEXT_PUBLIC_SITE_URL`                 | `https://gagufit.com`                                | 선택, 기본값 같음                                                   |
+| `NEXT_PUBLIC_GA_ID`                    | GA > 데이터 스트림 > 측정 ID `G-...`                 | Production에만, 미리보기·로컬은 비움, 등록 후 재배포                |
+| `NEXT_PUBLIC_KAKAO_JS_KEY`             | 카카오 개발자 > 앱 > 플랫폼 키 > JavaScript 키       | 선택, 없으면 카카오톡 공유 버튼 숨김, SDK 도메인에 사이트 주소 등록 |
 
 ## Vercel 없이 실행
 
