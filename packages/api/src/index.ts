@@ -1,6 +1,13 @@
 export { createApiClient, type ApiClient } from "./client";
 export { ensureSession } from "./session";
 export {
+  IDENTITY_EXISTS,
+  isAuthProvider,
+  type Account,
+  type AuthProvider,
+} from "./auth";
+export { dropStoredRoomHandoff } from "./handoff";
+export {
   createRoom,
   deleteRoom,
   getRoom,
@@ -13,6 +20,17 @@ export {
 export {
   ApiProvider,
   roomKeys,
+  useAccount,
+  useAnonymousRoomCount,
+  useCompleteSignIn,
+  useDeleteAccount,
+  useFinishWithdrawReauth,
+  useLinkProvider,
+  useSignIn,
+  useSignOut,
+  useStartWithdrawReauth,
+  useStashRoomHandoff,
+  useUnlinkProvider,
   useCreateRoom,
   useDeleteRoom,
   useDisableShare,

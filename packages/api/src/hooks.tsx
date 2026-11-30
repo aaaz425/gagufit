@@ -4,6 +4,20 @@ import { createContext, useContext, type ReactNode } from "react";
 import type { ApiClient } from "./client";
 import { listProducts } from "./products";
 import { createRoom, deleteRoom, getRoom, listRooms, saveRoom } from "./rooms";
+import {
+  completeSignIn,
+  finishWithdrawReauth,
+  getAccount,
+  linkProvider,
+  signInWithProvider,
+  signOut,
+  startWithdrawReauth,
+  deleteAccount,
+  unlinkProvider,
+  type AuthProvider,
+  type SignInOptions,
+} from "./auth";
+import { countAnonymousRooms, stashRoomHandoff } from "./handoff";
 import { ensureSession } from "./session";
 import { disableShare, enableShare, getShare, getSharedRoom } from "./shares";
 
@@ -17,6 +31,8 @@ export const roomKeys = {
   share: (id: string) => ["rooms", "share", id] as const,
   shared: (token: string) => ["rooms", "shared", token] as const,
 };
+
+export const accountKey = ["auth", "account"] as const;
 
 const ApiContext = createContext<ApiClient | null>(null);
 
@@ -162,5 +178,110 @@ export function useSharedRoomQuery(token: string) {
     queryFn: () => getSharedRoom(client, token),
     // 열 때마다 서버 원본
     gcTime: 0,
+  });
+}
+
+export function useAccount() {
+  const client = useClient();
+  return useQuery({
+    queryKey: accountKey,
+    queryFn: () => getAccount(client),
+  });
+}
+
+// 계정이 바뀌는 동작 뒤에는 방 목록·계정 정보를 다시 읽음
+function useAfterAccountChange() {
+  const qc = useQueryClient();
+  return () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: accountKey }),
+      qc.invalidateQueries({ queryKey: ["rooms"] }),
+    ]);
+}
+
+// 성공하면 브라우저가 소셜 로그인 화면으로 이동
+export function useSignIn() {
+  const client = useClient();
+  return useMutation({
+    mutationFn: ({
+      provider,
+      ...options
+    }: { provider: AuthProvider } & SignInOptions) =>
+      signInWithProvider(client, provider, options),
+  });
+}
+
+export function useLinkProvider() {
+  const client = useClient();
+  return useMutation({
+    mutationFn: ({
+      provider,
+      redirectTo,
+    }: {
+      provider: AuthProvider;
+      redirectTo: string;
+    }) => linkProvider(client, provider, redirectTo),
+  });
+}
+
+export function useUnlinkProvider() {
+  const client = useClient();
+  const after = useAfterAccountChange();
+  return useMutation({
+    mutationFn: (provider: AuthProvider) => unlinkProvider(client, provider),
+    onSuccess: after,
+  });
+}
+
+export function useSignOut() {
+  const client = useClient();
+  const after = useAfterAccountChange();
+  return useMutation({
+    mutationFn: () => signOut(client),
+    onSuccess: after,
+  });
+}
+
+export function useDeleteAccount() {
+  const client = useClient();
+  const after = useAfterAccountChange();
+  return useMutation({
+    mutationFn: () => deleteAccount(client),
+    onSuccess: after,
+  });
+}
+
+// 이미 가입된 계정으로 전환하기 전에 방 개수 확인
+export function useAnonymousRoomCount() {
+  const client = useClient();
+  return useMutation({ mutationFn: () => countAnonymousRooms(client) });
+}
+
+// 이 기기 방을 새 계정으로 넘길 토큰을 보관 - 다음 로그인 직후 콜백이 사용
+export function useStashRoomHandoff() {
+  const client = useClient();
+  return useMutation({ mutationFn: () => stashRoomHandoff(client) });
+}
+
+export function useCompleteSignIn() {
+  const client = useClient();
+  const after = useAfterAccountChange();
+  return useMutation({
+    mutationFn: (code: string) => completeSignIn(client, code),
+    onSuccess: after,
+  });
+}
+
+export function useStartWithdrawReauth() {
+  const client = useClient();
+  return useMutation({
+    mutationFn: (redirectTo: string) => startWithdrawReauth(client, redirectTo),
+  });
+}
+
+export function useFinishWithdrawReauth() {
+  const client = useClient();
+  return useMutation({
+    mutationFn: (code: string) => finishWithdrawReauth(client, code),
   });
 }
