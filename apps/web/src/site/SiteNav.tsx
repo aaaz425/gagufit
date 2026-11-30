@@ -57,7 +57,7 @@ export function SiteNav() {
               <button
                 type="button"
                 onClick={() => setLoginOpen(true)}
-                className="flex h-11 items-center px-3 text-sm font-semibold text-primary hover:text-primary-hover md:px-4"
+                className="flex h-11 items-center px-3 text-sm font-semibold text-primary hover:text-ink md:px-4"
               >
                 로그인
               </button>

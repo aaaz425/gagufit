@@ -54,7 +54,8 @@ end;
 $$;
 
 -- 만료 전 토큰이면 발급한 익명 계정의 방을 현재 계정으로 옮기고 옮긴 개수를 돌려줌
--- 토큰은 맞든 틀리든 한 번 쓰면 사라지고, 로그인한(익명 아닌) 계정만 쓸 수 있음
+-- 로그인한(익명 아닌) 계정만 쓸 수 있고, 맞는 토큰은 한 번 쓰면 사라짐
+-- 틀린 토큰은 아무것도 지우지 않고, 만료된 토큰은 쓸 수 없으며 다음 발급 때 정리됨
 create function public.claim_room_handoff(p_token text) returns integer
 language plpgsql
 security definer

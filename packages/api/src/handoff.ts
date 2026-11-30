@@ -2,7 +2,7 @@ import type { ApiClient } from "./client";
 import { ensureSession } from "./session";
 import { browserStorage } from "./storage";
 
-// 소셜 로그인에 다녀오는 동안 토큰을 들고 있는 자리
+// 소셜 로그인에 다녀오는 동안 토큰을 들고 있는 자리 - 이 탭에서만 유효하게 sessionStorage
 const KEY = "gagufit:room-handoff";
 
 // 이 기기 익명 계정의 방 개수
@@ -19,7 +19,7 @@ export async function countAnonymousRooms(client: ApiClient): Promise<number> {
 export async function stashRoomHandoff(client: ApiClient): Promise<boolean> {
   const { data, error } = await client.rpc("issue_room_handoff");
   if (error) throw error;
-  const s = browserStorage("local");
+  const s = browserStorage("session");
   if (!data || !s) return false;
   s.setItem(KEY, data);
   return true;
@@ -29,7 +29,7 @@ export async function stashRoomHandoff(client: ApiClient): Promise<boolean> {
 export async function claimStoredRoomHandoff(
   client: ApiClient,
 ): Promise<number> {
-  const s = browserStorage("local");
+  const s = browserStorage("session");
   const token = s?.getItem(KEY);
   if (!s || !token) return 0;
   s.removeItem(KEY);
@@ -42,5 +42,5 @@ export async function claimStoredRoomHandoff(
 
 // 버리기를 고른 경우 남은 토큰 정리
 export function dropStoredRoomHandoff(): void {
-  browserStorage("local")?.removeItem(KEY);
+  browserStorage("session")?.removeItem(KEY);
 }

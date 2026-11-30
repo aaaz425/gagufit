@@ -27,7 +27,7 @@ export function LoginModal({ onClose }: { onClose: () => void }) {
               type="button"
               disabled={signIn.isPending}
               onClick={() => start(provider)}
-              className={`flex h-11 items-center justify-center gap-2 rounded-sm text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${b.className}`}
+              className={`flex h-11 items-center justify-center gap-2 rounded-sm text-sm font-semibold disabled:opacity-60 ${b.className}`}
             >
               {signIn.isPending && signIn.variables?.provider === provider ? (
                 <LoaderCircle size={20} className="animate-spin" aria-hidden />

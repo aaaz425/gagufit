@@ -1,4 +1,4 @@
-import type { AuthProvider } from "@gagufit/api";
+import { isAuthProvider, type AuthProvider } from "@gagufit/api";
 
 export const AUTH_CALLBACK_PATH = "/auth/callback";
 
@@ -41,8 +41,7 @@ export function readPending(): PendingAuth | null {
     const p = JSON.parse(raw) as Partial<PendingAuth>;
     const intent =
       p.intent === "link" || p.intent === "withdraw" ? p.intent : "login";
-    const provider =
-      p.provider === "kakao" || p.provider === "google" ? p.provider : null;
+    const provider = isAuthProvider(p.provider) ? p.provider : null;
     return { next: safeNext(p.next), provider, intent };
   } catch {
     return null;

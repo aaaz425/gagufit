@@ -189,13 +189,23 @@ export function useAccount() {
   });
 }
 
-// 계정이 바뀌는 동작 뒤에는 방 목록·계정 정보를 다시 읽음
+// 계정이 바뀌는 동작 뒤에는 계정 정보·방 목록을 다시 읽음
 function useAfterAccountChange() {
   const qc = useQueryClient();
   return () =>
     Promise.all([
       qc.invalidateQueries({ queryKey: accountKey }),
       qc.invalidateQueries({ queryKey: ["rooms"] }),
+    ]);
+}
+
+// 다른 계정으로 바뀌면 이전 계정 방이 잠깐이라도 보이지 않게 캐시를 비우고 다시 읽음
+function useResetAfterAccountChange() {
+  const qc = useQueryClient();
+  return () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: accountKey }),
+      qc.resetQueries({ queryKey: ["rooms"] }),
     ]);
 }
 
@@ -235,7 +245,7 @@ export function useUnlinkProvider() {
 
 export function useSignOut() {
   const client = useClient();
-  const after = useAfterAccountChange();
+  const after = useResetAfterAccountChange();
   return useMutation({
     mutationFn: () => signOut(client),
     onSuccess: after,
@@ -244,7 +254,7 @@ export function useSignOut() {
 
 export function useDeleteAccount() {
   const client = useClient();
-  const after = useAfterAccountChange();
+  const after = useResetAfterAccountChange();
   return useMutation({
     mutationFn: () => deleteAccount(client),
     onSuccess: after,
@@ -281,7 +291,10 @@ export function useStartWithdrawReauth() {
 
 export function useFinishWithdrawReauth() {
   const client = useClient();
+  const reset = useResetAfterAccountChange();
   return useMutation({
     mutationFn: (code: string) => finishWithdrawReauth(client, code),
+    // 불일치로 로그아웃된 경우 화면의 계정·방 정보를 새 익명 세션 기준으로 정리
+    onError: reset,
   });
 }

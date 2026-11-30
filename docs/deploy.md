@@ -38,7 +38,9 @@ Supabase 운영 프로젝트 + Vercel + gagufit.com
      - OAuth 동의 화면 구성, scope는 기본(`openid`, `email`, `profile`)만
      - 사용자 인증 정보 > OAuth 클라이언트 ID(웹) 생성, 승인된 리디렉션 URI에 Supabase 콜백 등록
      - Supabase > Providers > Google 켜고 Client ID·Secret 입력
-   - 로컬은 `supabase/.env`에 `SUPABASE_AUTH_EXTERNAL_KAKAO_CLIENT_ID`·`_SECRET`, `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID`·`_SECRET` 설정 후 `supabase start` - 빈 값이면 시작이 실패하니 필요 없으면 `config.toml`의 해당 `enabled`를 끔
+   - 로컬 - `config.toml`은 두 수단 모두 `enabled = false`가 기본, 쓰려는 사람만 `supabase/.env`에 설정 후 `supabase start`
+     - `SUPABASE_AUTH_EXTERNAL_KAKAO_ENABLED=true`, `SUPABASE_AUTH_EXTERNAL_KAKAO_CLIENT_ID`, `SUPABASE_AUTH_EXTERNAL_KAKAO_SECRET` (구글은 `GOOGLE`로 같은 세 값)
+     - 카카오·구글 콘솔 Redirect URI에 로컬 Supabase 콜백 `http://127.0.0.1:55321/auth/v1/callback`도 등록
    - 개인정보처리방침의 구글 이메일 저장 문구와 맞춰 둔 설정
 6. Vercel 프로젝트 연결 - 직접
    - GitHub 저장소 import
@@ -58,15 +60,13 @@ Supabase 운영 프로젝트 + Vercel + gagufit.com
    - Settings > Environment Variables, Production에 입력
    - `NEXT_PUBLIC_*`는 빌드 때 박힘 - 값 변경 시 재배포
 10. Google 애널리틱스 - 직접
-
-- analytics.google.com에서 계정 → 속성 생성, 시간대 대한민국, 통화 KRW
-- 데이터 스트림 > 웹, URL `https://gagufit.com`
-- 향상된 측정 켜기, 페이지 조회수의 "브라우저 기록 이벤트 기반 페이지 변경"이 켜진 상태 확인
-- 측정 ID `G-...` 복사 → 환경변수 `NEXT_PUBLIC_GA_ID`
-- 관리 > 데이터 수집에서 Google 신호 끄기, 데이터 보관 14개월로 설정
-- 관리 > 이벤트에서 `coupang_click`을 주요 이벤트로 지정, 첫 클릭이 수집된 뒤 목록에 나타남
-- 개인정보처리방침(6·8번)과 맞추기 위한 설정
-
+   - analytics.google.com에서 계정 → 속성 생성, 시간대 대한민국, 통화 KRW
+   - 데이터 스트림 > 웹, URL `https://gagufit.com`
+   - 향상된 측정 켜기, 페이지 조회수의 "브라우저 기록 이벤트 기반 페이지 변경"이 켜진 상태 확인
+   - 측정 ID `G-...` 복사 → 환경변수 `NEXT_PUBLIC_GA_ID`
+   - 관리 > 데이터 수집에서 Google 신호 끄기, 데이터 보관 14개월로 설정
+   - 관리 > 이벤트에서 `coupang_click`을 주요 이벤트로 지정, 첫 클릭이 수집된 뒤 목록에 나타남
+   - 개인정보처리방침(6·8번)과 맞추기 위한 설정
 11. 도메인 - 직접
     - Settings > Domains에 `gagufit.com`과 `www.gagufit.com` 추가
     - `www.gagufit.com`은 `gagufit.com`으로 리다이렉트 설정

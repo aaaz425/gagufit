@@ -114,7 +114,7 @@ export function CallbackView() {
         setView({
           kind: "message",
           text: mismatch
-            ? "다른 카카오 계정이라 탈퇴를 멈췄어요. 가입한 카카오 계정으로 다시 시도해 주세요"
+            ? "다른 카카오 계정이라 탈퇴를 멈췄어요. 처음 로그인한 카카오 계정으로 다시 시도해 주세요"
             : pending?.intent === "withdraw"
               ? "탈퇴하지 못했어요. 다시 시도해 주세요"
               : "로그인하지 못했어요",

@@ -69,23 +69,23 @@ export async function linkProvider(
   if (error) throw error;
 }
 
-// 남은 수단이 하나뿐이면 막음 - 로그인 수단이 없어지면 계정을 못 씀
+// 마지막 수단은 서버(GoTrue)가 막음
 export async function unlinkProvider(
   client: ApiClient,
   provider: AuthProvider,
 ): Promise<void> {
   const { data, error } = await client.auth.getUserIdentities();
   if (error) throw error;
-  const identities = data.identities;
-  const target = identities.find((i) => i.provider === provider);
-  if (!target || identities.length < 2) throw new Error("last-identity");
+  const target = data.identities.find((i) => i.provider === provider);
+  if (!target) throw new Error("not-linked");
   const { error: unlinkError } = await client.auth.unlinkIdentity(target);
   if (unlinkError) throw unlinkError;
 }
 
 // 로그아웃 후 새 익명 세션 - 로그인 전 방은 다시 로그인해야 보임
+// 이 기기 세션만 끝냄 - 다른 기기는 로그인 유지
 export async function signOut(client: ApiClient): Promise<void> {
-  const { error } = await client.auth.signOut();
+  const { error } = await client.auth.signOut({ scope: "local" });
   if (error) throw error;
   await ensureSession(client);
 }
@@ -131,7 +131,8 @@ export async function startWithdrawReauth(
   if (error) throw error;
 }
 
-// 다른 카카오 계정으로 돌아오면 "account-mismatch"로 막음 - 엉뚱한 계정을 지우지 않게
+// 다른 카카오 계정으로 돌아오면(또는 기록이 없으면) "account-mismatch"로 막음 - 엉뚱한 계정을 지우지 않게
+// 이때 새로 생긴 다른 계정은 지우지 않고 이 기기에서만 로그아웃해 새 익명 세션으로 돌아감
 export async function finishWithdrawReauth(
   client: ApiClient,
   code: string,
@@ -141,7 +142,10 @@ export async function finishWithdrawReauth(
   s?.removeItem(WITHDRAW_KEY);
   const { data, error } = await client.auth.exchangeCodeForSession(code);
   if (error) throw error;
-  if (!expected || data.user.id !== expected)
+  if (!expected || data.user.id !== expected) {
+    await client.auth.signOut({ scope: "local" });
+    await ensureSession(client);
     throw new Error("account-mismatch");
+  }
   return { providerToken: data.session.provider_token ?? null };
 }

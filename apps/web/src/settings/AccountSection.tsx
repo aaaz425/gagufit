@@ -26,6 +26,8 @@ export function AccountSection() {
   const account = useAccount();
   const [loginOpen, setLoginOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
+  // 탈퇴가 끝나면 이 섹션이 익명 화면으로 바뀌므로 안내는 여기서 들고 있음
+  const [withdrawn, setWithdrawn] = useState(false);
   const link = useLinkProvider();
   const unlink = useUnlinkProvider();
   const signOut = useSignOut();
@@ -43,6 +45,11 @@ export function AccountSection() {
   if (account.data.isAnonymous) {
     return (
       <>
+        {withdrawn && (
+          <p role="status" className="py-3 text-sm font-medium text-ink">
+            탈퇴를 마쳤어요
+          </p>
+        )}
         <div className={ROW}>
           <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="text-base font-medium">로그인 안 함</span>
@@ -149,6 +156,7 @@ export function AccountSection() {
         <WithdrawModal
           hasKakao={connected.includes("kakao")}
           onClose={() => setWithdrawOpen(false)}
+          onWithdrawn={() => setWithdrawn(true)}
         />
       )}
     </>
@@ -158,9 +166,11 @@ export function AccountSection() {
 function WithdrawModal({
   hasKakao,
   onClose,
+  onWithdrawn,
 }: {
   hasKakao: boolean;
   onClose: () => void;
+  onWithdrawn: () => void;
 }) {
   const reauth = useStartWithdrawReauth();
   const del = useDeleteAccount();
@@ -189,7 +199,7 @@ function WithdrawModal({
               savePending({ next: "/", provider: "kakao", intent: "withdraw" });
               reauth.mutate(callbackUrl());
             } else {
-              del.mutate();
+              del.mutateAsync().then(onWithdrawn, () => {});
             }
           }}
           className={`${BUTTON_DANGER} gap-2`}

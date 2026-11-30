@@ -45,7 +45,7 @@ export function RoomList() {
                 <button
                   type="button"
                   onClick={() => setLoginOpen(true)}
-                  className="font-semibold text-primary hover:text-primary-hover"
+                  className="font-semibold text-primary hover:text-ink"
                 >
                   로그인하면 계속 보관해요
                 </button>
