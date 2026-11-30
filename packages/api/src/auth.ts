@@ -4,10 +4,10 @@ import { ensureSession } from "./session";
 import { browserStorage } from "./storage";
 
 // 수단 추가는 한 줄 추가로 끝나게 - 앱의 signInWithIdToken도 오른쪽 Supabase 이름을 씀
-// 카카오는 기본 제공자가 이메일·닉네임·사진을 늘 요청해서 openid만 요청하는 커스텀 OIDC로 등록
+// 기본 제공자는 이메일·이름·사진을 늘 요청해서 openid만 요청하는 커스텀 OIDC로 등록
 const SUPABASE_PROVIDERS = {
   kakao: "custom:kakao",
-  google: "google",
+  google: "custom:google",
 } as const;
 
 export type AuthProvider = keyof typeof SUPABASE_PROVIDERS;
