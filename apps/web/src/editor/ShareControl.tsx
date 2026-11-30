@@ -4,7 +4,7 @@ import { useDisableShare, useEnableShare, useRoomShare } from "@gagufit/api";
 import { Link2, LoaderCircle, MessageCircle, Share2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "@/motion";
-import { copyText, KAKAO_KEY, shareToKakao } from "@/share/kakao";
+import { copyText, KAKAO_KEY, preloadKakao, shareToKakao } from "@/share/kakao";
 import { useEditor, useRoom } from "./store";
 import { IconButton } from "./ui";
 
@@ -97,6 +97,7 @@ export function ShareBody({ roomId }: { roomId: string }) {
   const disable = useDisableShare(roomId);
   const [busy, setBusy] = useState<"copy" | "kakao" | null>(null);
   const token = share.data ?? null;
+  useEffect(preloadKakao, []);
 
   const issue = async () => {
     const t = share.data ?? (await enable.mutateAsync());

@@ -60,15 +60,15 @@ as $$
     and r.owner_id = (select auth.uid());
 $$;
 
--- 로그인 없이 읽는 단 하나의 경로 - 방 하나의 이름·데이터·수정일만
+-- 로그인 없이 읽는 단 하나의 경로 - 방 하나의 데이터·수정일만
 create function public.get_shared_room(p_token text)
-returns table (name text, data jsonb, updated_at timestamptz)
+returns table (data jsonb, updated_at timestamptz)
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select r.name, r.data, r.updated_at
+  select r.data, r.updated_at
   from public.room_shares s
   join public.rooms r on r.id = s.room_id
   where s.token = p_token;

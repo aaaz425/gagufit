@@ -5,6 +5,7 @@ import { CloudOff, SearchX } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cycleFurnitureId } from "@gagufit/core";
+import { ShareTopBar } from "@/share/ShareTopBar";
 import { deleteSelected, nudgeSelected } from "./actions";
 import { EditorLoading } from "./EditorLoading";
 import { furnitureName } from "./labels";
@@ -18,7 +19,6 @@ import { useEditor } from "./store";
 import { Toast } from "./Toast";
 import { TopBar } from "./TopBar";
 import { useAutoSave } from "./useAutoSave";
-import { ShareTopBar } from "@/share/ShareTopBar";
 import { View3D } from "./View3D";
 
 const DESKTOP_QUERY = "(min-width: 768px)";

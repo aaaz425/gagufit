@@ -24,7 +24,6 @@ describe("getSharedRoom", () => {
   it("공유된 방을 Room으로 돌려줌", async () => {
     const { client } = clientWith([
       {
-        name: "내 방",
         data: { schemaVersion: CURRENT_SCHEMA_VERSION, room },
         updated_at: "t",
       },

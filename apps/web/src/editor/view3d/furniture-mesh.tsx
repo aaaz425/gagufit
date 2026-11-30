@@ -35,6 +35,7 @@ import {
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import type { WarningTone } from "../labels";
 import { SCENE_COLORS } from "../scene-colors";
+import { useEditor } from "../store";
 import { m, rad } from "./geometry";
 import { furnitureParts, type Part, type PartTone } from "./furniture-parts";
 
@@ -355,7 +356,8 @@ export const FurnitureMesh = memo(function FurnitureMesh({
   const dpr = useThree((s) => s.viewport.dpr);
   const [hovered, setHovered] = useState(false);
   // 선택된 가구는 끌 수 있음 - 끄는 중 grabbing은 끌기 훅이 지정
-  useCursor(hovered, selected ? "grab" : "pointer");
+  const readOnly = useEditor((s) => s.readOnly);
+  useCursor(hovered, selected && !readOnly ? "grab" : "pointer");
   const hex = FURNITURE_COLORS[furniture.color].hex;
   const shadow = look.layer !== "floor";
   return (

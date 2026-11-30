@@ -4,7 +4,7 @@ import { Armchair } from "lucide-react";
 import Link from "next/link";
 import { QuoteButton } from "@/editor/QuotePanel";
 import { useRoom } from "@/editor/store";
-import { ViewSwitch } from "@/editor/TopBar";
+import { SettingsButton, ViewSwitch } from "@/editor/TopBar";
 
 /** 공유 보기 상단 바 - 이름·견적·2D/3D 전환·서비스 진입 */
 export function ShareTopBar({ compact }: { compact: boolean }) {
@@ -38,6 +38,7 @@ export function ShareTopBar({ compact }: { compact: boolean }) {
       >
         나도 방 만들기
       </Link>
+      <SettingsButton compact={compact} />
     </header>
   );
 }

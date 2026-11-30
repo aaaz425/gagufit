@@ -200,7 +200,7 @@ function FurnitureShape({
       <g
         data-hit="furniture"
         data-id={f.id}
-        className={enter ? "motion-plan-pop cursor-grab" : "cursor-grab"}
+        className={`${enter ? "motion-plan-pop" : ""}${readOnly ? "cursor-pointer" : "cursor-grab"}`}
       >
         <FurnitureSymbol
           category={preset?.category}
@@ -422,6 +422,7 @@ function OpeningShape({
   scale: number;
   selected: boolean;
 }) {
+  const readOnly = useEditor((s) => s.readOnly);
   const frame = openingFrame(room, o);
   const { n, left, right } = frame;
   const wall = WALL_PX / scale;
@@ -464,7 +465,7 @@ function OpeningShape({
         fill="transparent"
         data-hit="opening"
         data-id={o.id}
-        className="cursor-grab"
+        className={readOnly ? "cursor-pointer" : "cursor-grab"}
       />
     </g>
   );

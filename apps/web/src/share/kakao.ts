@@ -48,6 +48,15 @@ function loadSdk(): Promise<KakaoSdk> {
   return loading;
 }
 
+/** 공유 창이 열릴 때 미리 불러와 둠 - 누른 뒤 기다리면 Safari가 공유 창을 팝업으로 막음 */
+export function preloadKakao() {
+  if (KAKAO_KEY) loadSdk().then(initKakao, () => {});
+}
+
+function initKakao(kakao: KakaoSdk) {
+  if (!kakao.isInitialized() && KAKAO_KEY) kakao.init(KAKAO_KEY);
+}
+
 export async function shareToKakao({
   title,
   url,
@@ -56,7 +65,7 @@ export async function shareToKakao({
   url: string;
 }) {
   const kakao = await loadSdk();
-  if (!kakao.isInitialized() && KAKAO_KEY) kakao.init(KAKAO_KEY);
+  initKakao(kakao);
   const link = { mobileWebUrl: url, webUrl: url };
   kakao.Share.sendDefault({
     objectType: "feed",

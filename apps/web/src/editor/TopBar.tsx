@@ -182,7 +182,7 @@ export function ViewSwitch() {
   );
 }
 
-function SettingsButton({ compact }: { compact: boolean }) {
+export function SettingsButton({ compact }: { compact: boolean }) {
   const [open, setOpen] = useState(false);
   const { mounted, exiting } = usePresence(open);
   return (
