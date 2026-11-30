@@ -39,15 +39,15 @@ export function RoomList() {
             </p>
           ) : (
             <p className="text-sm text-balance text-ink-muted">
-              로그인 없이 만든 방은 이 브라우저에 연결되고,{" "}
-              {ANON_RETENTION_DAYS}일간 접속하지 않으면 삭제돼요.{" "}
+              로그인하지 않으면 방이 {ANON_RETENTION_DAYS}일 뒤 삭제될 수
+              있어요.{" "}
               {account.data && (
                 <button
                   type="button"
                   onClick={() => setLoginOpen(true)}
                   className="font-semibold text-primary hover:text-ink"
                 >
-                  로그인하면 계속 보관해요
+                  로그인
                 </button>
               )}
             </p>

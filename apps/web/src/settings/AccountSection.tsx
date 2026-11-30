@@ -18,7 +18,6 @@ import {
   ModalActions,
   ModalCancel,
 } from "@/rooms/Modal";
-import { ANON_RETENTION_DAYS } from "@/site/constants";
 
 const SMALL_BUTTON =
   "flex h-11 shrink-0 items-center rounded-sm px-3 text-sm font-semibold text-primary hover:bg-surface disabled:text-ink-subtle disabled:hover:bg-transparent";
@@ -164,18 +163,5 @@ function WithdrawModal({
         </button>
       </ModalActions>
     </Modal>
-  );
-}
-
-/** 설정·목록 하단 안내 - 익명이면 보관 기간, 로그인 상태면 계정 저장 */
-export function StorageNote() {
-  const account = useAccount();
-  if (!account.data) return null;
-  return (
-    <p className="text-sm text-ink-muted">
-      {account.data.isAnonymous
-        ? `방은 이 브라우저에 연결되어 저장돼요. ${ANON_RETENTION_DAYS}일간 접속하지 않거나 브라우저 데이터를 지우면 내 방을 다시 불러오지 못할 수 있어요`
-        : "방은 내 계정에 저장돼요. 다른 기기에서도 로그인하면 이어볼 수 있어요"}
-    </p>
   );
 }
