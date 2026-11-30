@@ -57,9 +57,14 @@ type Room3DProps = {
   onCopy: (id: string) => string | null;
   onDragMove: (id: string, position: Vec2) => void;
   onDragEnd: () => void;
+  /** 공유 보기 - 가구 끌기 없음 */
+  readOnly: boolean;
 };
 
 export type ScreenSize = { width: number; height: number };
+
+/** 앞 가구가 뒤 가구의 포인터 이벤트를 가로채게만 함 */
+const stopPointerDown = (e: ThreeEvent<PointerEvent>) => e.stopPropagation();
 
 /** 끌기로 판단하는 포인터 이동 거리 px - 회전 후 놓을 때 선택이 바뀌지 않게 */
 const DRAG_THRESHOLD = 4;
@@ -317,6 +322,7 @@ function Room3D({
   onCopy,
   onDragMove,
   onDragEnd,
+  readOnly,
 }: Room3DProps) {
   const controls = useRef<OrbitControlsImpl>(null);
   const three = useRef<RootState | null>(null);
@@ -419,7 +425,9 @@ function Room3D({
               animate={animate}
               enter={!initialIds.has(f.id)}
               onClick={handleFurnitureClick}
-              onPointerDown={handleFurniturePointerDown}
+              onPointerDown={
+                readOnly ? stopPointerDown : handleFurniturePointerDown
+              }
             />
           ))}
         </group>

@@ -28,14 +28,17 @@ export function canvasInsets({
   desktop,
   leftOpen,
   selected,
+  readOnly = false,
 }: {
   desktop: boolean;
   leftOpen: boolean;
   selected: boolean;
+  /** 공유 보기 - 왼쪽 패널 없음 */
+  readOnly?: boolean;
 }): Insets {
   if (desktop) {
     return {
-      left: leftOpen ? PANEL_WIDTH : COLLAPSED_PANEL_WIDTH,
+      left: readOnly ? 0 : leftOpen ? PANEL_WIDTH : COLLAPSED_PANEL_WIDTH,
       right: selected ? PANEL_WIDTH : 0,
       top: 0,
       bottom: 0,

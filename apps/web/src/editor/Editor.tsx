@@ -5,6 +5,7 @@ import { CloudOff, SearchX } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cycleFurnitureId } from "@gagufit/core";
+import { ShareTopBar } from "@/share/ShareTopBar";
 import { deleteSelected, nudgeSelected } from "./actions";
 import { EditorLoading } from "./EditorLoading";
 import { furnitureName } from "./labels";
@@ -158,6 +159,9 @@ const ARROW_OWNERS = '[role="slider"], [role="tablist"], [role="radiogroup"]';
 function useShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // 공유 보기는 선택 해제와 Tab 순환만
+      const readOnly = useEditor.getState().readOnly;
+      if (readOnly && e.key !== "Escape" && e.key !== "Tab") return;
       const t = e.target;
       if (
         t instanceof Element &&
@@ -226,8 +230,13 @@ function EditorScreen({
   baseline: RoomRecord;
   onStop: (reason: "conflict" | "deleted") => void;
 }) {
-  const desktop = useIsDesktop();
   useAutoSave(roomId, baseline, onStop);
+  return <EditorLayout roomId={roomId} />;
+}
+
+/** 편집기와 공유 보기가 함께 씀 - roomId가 null이면 공유 보기(스토어 readOnly와 짝) */
+export function EditorLayout({ roomId }: { roomId: string | null }) {
+  const desktop = useIsDesktop();
   const view = useEditor((s) => s.view);
   const selected = useEditor((s) => s.selection !== null);
   useShortcuts();
@@ -246,17 +255,24 @@ function EditorScreen({
       <View3D compact={!desktop} />
     );
 
+  const topBar = (compact: boolean) =>
+    roomId ? (
+      <TopBar roomId={roomId} compact={compact} />
+    ) : (
+      <ShareTopBar compact={compact} />
+    );
+
   // 캔버스는 main 전체, 패널은 그 위에 겹쳐 띄움 - layout.ts
   if (desktop) {
     return (
       <div className="flex h-dvh flex-col bg-canvas">
-        <TopBar compact={false} />
+        {topBar(false)}
         <main className="relative min-h-0 flex-1 overflow-x-clip">
           {canvas}
           <p className="sr-only" aria-live="polite">
             {announce}
           </p>
-          <LeftPanel />
+          {roomId && <LeftPanel />}
           <RightPanel />
           <Toast bottom={24} />
         </main>
@@ -266,7 +282,7 @@ function EditorScreen({
   const insets = canvasInsets({ desktop: false, leftOpen: false, selected });
   return (
     <div className="flex h-dvh flex-col bg-canvas">
-      <TopBar compact />
+      {topBar(true)}
       <main className="relative min-h-0 flex-1">
         {canvas}
         <p className="sr-only" aria-live="polite">
@@ -275,7 +291,7 @@ function EditorScreen({
         <MobileBottom />
         <Toast bottom={insets.bottom + 16} />
       </main>
-      <MobileSheet />
+      <MobileSheet roomId={roomId} />
     </div>
   );
 }

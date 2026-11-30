@@ -44,7 +44,8 @@ type Gesture =
       type: "press";
       hit: NonNullable<Hit>;
       start: Vec2;
-      timer: ReturnType<typeof setTimeout>;
+      /** 공유 보기는 길게 눌러도 끌지 않아 없음 */
+      timer?: ReturnType<typeof setTimeout>;
     }
   | {
       type: "furniture";
@@ -180,6 +181,7 @@ export function usePlanGestures({
     if (pointers.current.size > 2) return;
 
     const hit = hitOf(e.target);
+    const readOnly = useEditor.getState().readOnly;
     const r = currentRoom();
     if (hit?.kind === "rotate") {
       gesture.current = { type: "rotate", id: hit.id, before: r };
@@ -195,7 +197,10 @@ export function usePlanGestures({
       setCursor(getComputedStyle(e.target as Element).cursor);
       setDragging(true);
     } else if (hit?.kind === "furniture" || hit?.kind === "opening") {
-      if (e.pointerType === "touch") {
+      if (readOnly) {
+        // 누르면 선택, 움직이면 화면 이동
+        gesture.current = { type: "press", hit, start: at };
+      } else if (e.pointerType === "touch") {
         gesture.current = {
           type: "press",
           hit,
@@ -238,6 +243,7 @@ export function usePlanGestures({
     if (g.type === "press") {
       const sel = useEditor.getState().selection;
       if (
+        !useEditor.getState().readOnly &&
         sel?.kind === g.hit.kind &&
         sel.id === g.hit.id &&
         Math.hypot(at.x - g.start.x, at.y - g.start.y) >= MOVE_SLOP
@@ -279,7 +285,7 @@ export function usePlanGestures({
       case "press": {
         if (Math.hypot(at.x - g.start.x, at.y - g.start.y) < MOVE_SLOP) return;
         clearTimeout(g.timer);
-        showDragHintOnce();
+        if (!useEditor.getState().readOnly) showDragHintOnce();
         gesture.current = {
           type: "pan",
           start: g.start,

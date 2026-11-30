@@ -16,6 +16,7 @@ import { usePresence } from "@/motion";
 import { strongestTone, warningBadgeLabel } from "./labels";
 import { QuoteButton } from "./QuotePanel";
 import { SettingsPopover } from "./SettingsPopover";
+import { ShareButton } from "./ShareControl";
 import {
   currentRoom,
   useEditor,
@@ -28,7 +29,13 @@ import { IconButton, Segment } from "./ui";
 
 const NAME_MAX = 20;
 
-export function TopBar({ compact }: { compact: boolean }) {
+export function TopBar({
+  roomId,
+  compact,
+}: {
+  roomId: string;
+  compact: boolean;
+}) {
   const room = useRoom();
   const canUndo = useEditor((s) => history.canUndo(s.history));
   const canRedo = useEditor((s) => history.canRedo(s.history));
@@ -96,6 +103,7 @@ export function TopBar({ compact }: { compact: boolean }) {
       )}
       <QuoteButton compact={compact} warnings={warnings} />
       {!compact && <ViewSwitch />}
+      <ShareButton roomId={roomId} compact={compact} />
       <SettingsButton compact={compact} />
     </header>
   );
@@ -174,7 +182,7 @@ export function ViewSwitch() {
   );
 }
 
-function SettingsButton({ compact }: { compact: boolean }) {
+export function SettingsButton({ compact }: { compact: boolean }) {
   const [open, setOpen] = useState(false);
   const { mounted, exiting } = usePresence(open);
   return (

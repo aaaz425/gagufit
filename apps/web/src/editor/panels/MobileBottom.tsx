@@ -16,6 +16,7 @@ export function MobileBottom() {
   const selection = useEditor((s) => s.selection);
   const setSheet = useEditor((s) => s.setSheet);
   const setPanel = useEditor((s) => s.setPanel);
+  const readOnly = useEditor((s) => s.readOnly);
 
   if (selection) {
     let icon: ReactNode = null;
@@ -66,7 +67,7 @@ export function MobileBottom() {
             className="flex h-11 items-center gap-2 rounded-sm bg-primary-soft px-4 text-sm font-bold text-primary hover:bg-primary hover:text-white"
           >
             <SlidersHorizontal size={16} aria-hidden />
-            치수
+            {readOnly ? "상세" : "치수"}
           </button>
         </div>
       </section>
@@ -79,21 +80,25 @@ export function MobileBottom() {
   };
   return (
     <nav
-      aria-label="편집 메뉴"
+      aria-label={readOnly ? "보기 메뉴" : "편집 메뉴"}
       className="absolute inset-x-0 bottom-0 z-10 flex items-center gap-1 border-t border-border bg-canvas px-2 pt-1 pb-[max(4px,env(safe-area-inset-bottom))]"
     >
-      <TabButton
-        icon={<Sofa size={20} aria-hidden />}
-        onClick={() => open("furniture")}
-      >
-        가구
-      </TabButton>
-      <TabButton
-        icon={<Ruler size={20} aria-hidden />}
-        onClick={() => open("room")}
-      >
-        방
-      </TabButton>
+      {!readOnly && (
+        <>
+          <TabButton
+            icon={<Sofa size={20} aria-hidden />}
+            onClick={() => open("furniture")}
+          >
+            가구
+          </TabButton>
+          <TabButton
+            icon={<Ruler size={20} aria-hidden />}
+            onClick={() => open("room")}
+          >
+            방
+          </TabButton>
+        </>
+      )}
       <span className="flex-1" />
       <ViewSwitch />
     </nav>

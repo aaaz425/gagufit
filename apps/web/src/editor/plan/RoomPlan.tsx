@@ -13,7 +13,7 @@ import { useId } from "react";
 import { useInitialIds } from "@/motion";
 import type { WarningTone } from "../labels";
 import { DOOR_AREA_OPACITY } from "../scene-colors";
-import type { Selection } from "../store";
+import { useEditor, type Selection } from "../store";
 import { FurnitureSymbol, SymbolDefs } from "./FurnitureSymbol";
 import { PlanFloor, TextureDefs } from "./PlanDefs";
 import type { PlanTexture } from "./texture";
@@ -190,6 +190,7 @@ function FurnitureShape({
   scope: string;
   rich: boolean;
 }) {
+  const readOnly = useEditor((s) => s.readOnly);
   const preset = presetOf(f.presetId);
   const { width: w, depth: d } = f.size;
   const outline = warned ?? "primary";
@@ -199,7 +200,7 @@ function FurnitureShape({
       <g
         data-hit="furniture"
         data-id={f.id}
-        className={enter ? "motion-plan-pop cursor-grab" : "cursor-grab"}
+        className={`${enter ? "motion-plan-pop" : ""}${readOnly ? "cursor-pointer" : "cursor-grab"}`}
       >
         <FurnitureSymbol
           category={preset?.category}
@@ -255,18 +256,20 @@ function FurnitureShape({
             pointerEvents="none"
             {...px}
           />
-          <g data-hit="rotate" data-id={f.id} className="cursor-rotate">
-            <circle cx={w / 2} cy={0} r={22 / scale} fill="transparent" />
-            <circle
-              cx={w / 2}
-              cy={0}
-              r={7 / scale}
-              fill="var(--color-canvas)"
-              stroke="var(--color-primary)"
-              strokeWidth={3}
-              {...px}
-            />
-          </g>
+          {!readOnly && (
+            <g data-hit="rotate" data-id={f.id} className="cursor-rotate">
+              <circle cx={w / 2} cy={0} r={22 / scale} fill="transparent" />
+              <circle
+                cx={w / 2}
+                cy={0}
+                r={7 / scale}
+                fill="var(--color-canvas)"
+                stroke="var(--color-primary)"
+                strokeWidth={3}
+                {...px}
+              />
+            </g>
+          )}
         </g>
       )}
     </g>
@@ -419,6 +422,7 @@ function OpeningShape({
   scale: number;
   selected: boolean;
 }) {
+  const readOnly = useEditor((s) => s.readOnly);
   const frame = openingFrame(room, o);
   const { n, left, right } = frame;
   const wall = WALL_PX / scale;
@@ -461,7 +465,7 @@ function OpeningShape({
         fill="transparent"
         data-hit="opening"
         data-id={o.id}
-        className="cursor-grab"
+        className={readOnly ? "cursor-pointer" : "cursor-grab"}
       />
     </g>
   );

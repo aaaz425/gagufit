@@ -3,13 +3,14 @@
 import { useState, type ReactNode } from "react";
 import { usePresence } from "@/motion";
 import { QuoteBody } from "../QuotePanel";
+import { ShareBody } from "../ShareControl";
 import { useEditor } from "../store";
 import { FurniturePanel } from "./FurniturePanel";
 import { PropertiesPanel } from "./PropertiesPanel";
 import { RoomPanel } from "./RoomPanel";
 import { SheetHandle } from "./SheetHandle";
 
-export function MobileSheet() {
+export function MobileSheet({ roomId }: { roomId: string | null }) {
   const current = useEditor((s) => s.sheet);
   const setSheet = useEditor((s) => s.setSheet);
   const selection = useEditor((s) => s.selection);
@@ -28,6 +29,8 @@ export function MobileSheet() {
     body = <FurniturePanel onAdded={close} />;
   } else if (sheet === "quote") {
     body = <QuoteBody onPick={close} />;
+  } else if (sheet === "share") {
+    body = roomId && <ShareBody roomId={roomId} />;
   } else if (sheet === "room") {
     body = (
       <div className="-mx-4 min-h-0 flex-1 overflow-y-auto px-4">
@@ -56,7 +59,13 @@ export function MobileSheet() {
       <section
         role="dialog"
         aria-modal
-        aria-label={sheet === "furniture" ? "가구 추가" : undefined}
+        aria-label={
+          sheet === "furniture"
+            ? "가구 추가"
+            : sheet === "share"
+              ? "방 공유"
+              : undefined
+        }
         data-exiting={exit}
         className={`motion-sheet relative flex max-h-[72dvh] flex-col gap-4 rounded-t-lg bg-canvas px-4 pb-[max(24px,env(safe-area-inset-bottom))] ${
           // 검색 결과 수에 따라 시트 높이가 흔들리지 않게

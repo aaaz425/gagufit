@@ -1,0 +1,192 @@
+"use client";
+
+import { useDisableShare, useEnableShare, useRoomShare } from "@gagufit/api";
+import { Link2, LoaderCircle, MessageCircle, Share2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { usePresence } from "@/motion";
+import { copyText, KAKAO_KEY, preloadKakao, shareToKakao } from "@/share/kakao";
+import { useEditor, useRoom } from "./store";
+import { IconButton } from "./ui";
+
+const linkOf = (token: string) => `${location.origin}/share/${token}`;
+
+/** 상단 바 공유 버튼 - 데스크톱은 아래 팝오버, 모바일은 바텀시트 */
+export function ShareButton({
+  roomId,
+  compact,
+}: {
+  roomId: string;
+  compact: boolean;
+}) {
+  const setSheet = useEditor((s) => s.setSheet);
+  const sheetOpen = useEditor((s) => s.sheet === "share");
+  const [popover, setPopover] = useState(false);
+  const { mounted, exiting } = usePresence(popover);
+  const open = compact ? sheetOpen : popover;
+  return (
+    <div className="relative">
+      <IconButton
+        label="공유"
+        expanded={open}
+        onClick={() =>
+          compact ? setSheet(sheetOpen ? null : "share") : setPopover((v) => !v)
+        }
+      >
+        <Share2 size={compact ? 22 : 20} />
+      </IconButton>
+      {!compact && mounted && (
+        <SharePopover
+          roomId={roomId}
+          exiting={exiting}
+          onClose={() => setPopover(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+function SharePopover({
+  roomId,
+  exiting,
+  onClose,
+}: {
+  roomId: string;
+  exiting: boolean;
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // 버튼까지 포함한 부모 기준 - 버튼 누름은 버튼이 처리
+    const area = ref.current?.parentElement;
+    const onPointer = (e: PointerEvent) => {
+      if (area && !area.contains(e.target as Node)) onClose();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      ref={ref}
+      role="dialog"
+      aria-label="방 공유"
+      data-exiting={exiting || undefined}
+      className="motion-menu absolute top-full right-0 z-30 mt-1 flex w-[min(360px,calc(100vw-16px))] flex-col gap-3 rounded-md border border-border bg-canvas p-4 shadow-floating"
+    >
+      <ShareBody roomId={roomId} />
+    </div>
+  );
+}
+
+const ACTION =
+  "flex h-11 w-full items-center justify-center gap-2 rounded-sm text-sm font-semibold disabled:opacity-60";
+
+/** 링크 복사·카카오톡 공유·끄기 - 링크는 처음 쓸 때 만들고 같은 방은 같은 링크 */
+export function ShareBody({ roomId }: { roomId: string }) {
+  const room = useRoom();
+  const showToast = useEditor((s) => s.showToast);
+  const share = useRoomShare(roomId);
+  const enable = useEnableShare(roomId);
+  const disable = useDisableShare(roomId);
+  const [busy, setBusy] = useState<"copy" | "kakao" | null>(null);
+  const token = share.data ?? null;
+  useEffect(preloadKakao, []);
+
+  const issue = async () => {
+    const t = share.data ?? (await enable.mutateAsync());
+    if (!t) throw new Error("share");
+    return linkOf(t);
+  };
+
+  const copy = async () => {
+    setBusy("copy");
+    try {
+      await copyText(issue());
+      showToast({ message: "링크를 복사했어요" });
+    } catch {
+      showToast({ message: "링크를 복사하지 못했어요" });
+    } finally {
+      setBusy(null);
+    }
+  };
+  const kakao = async () => {
+    setBusy("kakao");
+    try {
+      await shareToKakao({ title: room.name, url: await issue() });
+    } catch {
+      showToast({ message: "카카오톡 공유를 열지 못했어요" });
+    } finally {
+      setBusy(null);
+    }
+  };
+  const turnOff = () =>
+    disable.mutate(undefined, {
+      onSuccess: () =>
+        showToast({ message: "공유를 껐어요. 기존 링크는 열리지 않아요" }),
+      onError: () => showToast({ message: "공유를 끄지 못했어요" }),
+    });
+
+  return (
+    <>
+      <div className="flex flex-col gap-1">
+        <h2 className="text-base font-semibold text-ink">방 공유</h2>
+        <p className="text-sm text-pretty break-keep text-ink-muted">
+          링크를 받은 사람은 로그인 없이 이 방을 보기만 할 수 있어요. 고친
+          내용은 같은 링크에 바로 반영돼요
+        </p>
+      </div>
+      {token && (
+        <input
+          readOnly
+          aria-label="공유 링크"
+          value={linkOf(token)}
+          onFocus={(e) => e.currentTarget.select()}
+          className="h-11 w-full min-w-0 rounded-sm border border-border bg-surface px-3 text-base text-ink-muted"
+        />
+      )}
+      <div className="flex flex-col gap-2">
+        <button
+          type="button"
+          disabled={busy !== null || share.isPending}
+          onClick={copy}
+          className={`${ACTION} bg-primary text-white hover:bg-primary-hover`}
+        >
+          {busy === "copy" ? (
+            <LoaderCircle size={20} className="animate-spin" aria-hidden />
+          ) : (
+            <Link2 size={20} aria-hidden />
+          )}
+          링크 복사
+        </button>
+        {KAKAO_KEY && (
+          <button
+            type="button"
+            disabled={busy !== null || share.isPending}
+            onClick={kakao}
+            className={`${ACTION} border border-border bg-canvas text-ink hover:bg-surface`}
+          >
+            <MessageCircle size={20} aria-hidden />
+            카카오톡으로 공유
+          </button>
+        )}
+      </div>
+      {token && (
+        <button
+          type="button"
+          disabled={disable.isPending}
+          onClick={turnOff}
+          className="h-11 w-full rounded-sm text-sm font-semibold text-danger hover:bg-danger-soft disabled:opacity-60"
+        >
+          공유 끄기
+        </button>
+      )}
+    </>
+  );
+}

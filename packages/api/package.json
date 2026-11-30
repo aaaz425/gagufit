@@ -2,7 +2,10 @@
   "name": "@gagufit/api",
   "private": true,
   "type": "module",
-  "exports": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server.ts"
+  },
   "scripts": {
     "lint": "eslint",
     "typecheck": "tsc --noEmit",

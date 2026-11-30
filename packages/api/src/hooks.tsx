@@ -5,6 +5,7 @@ import type { ApiClient } from "./client";
 import { listProducts } from "./products";
 import { createRoom, deleteRoom, getRoom, listRooms, saveRoom } from "./rooms";
 import { ensureSession } from "./session";
+import { disableShare, enableShare, getShare, getSharedRoom } from "./shares";
 
 export const productKeys = {
   list: ["products", "list"] as const,
@@ -13,6 +14,8 @@ export const productKeys = {
 export const roomKeys = {
   list: ["rooms", "list"] as const,
   detail: (id: string) => ["rooms", "detail", id] as const,
+  share: (id: string) => ["rooms", "share", id] as const,
+  shared: (token: string) => ["rooms", "shared", token] as const,
 };
 
 const ApiContext = createContext<ApiClient | null>(null);
@@ -111,5 +114,53 @@ export function useDeleteRoom() {
       qc.removeQueries({ queryKey: roomKeys.detail(id) });
       return qc.invalidateQueries({ queryKey: roomKeys.list });
     },
+  });
+}
+
+// 내 방의 공유 토큰 - 꺼져 있으면 null
+export function useRoomShare(roomId: string) {
+  const client = useClient();
+  return useQuery({
+    queryKey: roomKeys.share(roomId),
+    queryFn: async () => {
+      await ensureSession(client);
+      return getShare(client, roomId);
+    },
+  });
+}
+
+// 켜기는 기존 토큰이 있으면 그대로 돌려줌 - 결과를 캐시에 바로 반영
+export function useEnableShare(roomId: string) {
+  const client = useClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      await ensureSession(client);
+      return enableShare(client, roomId);
+    },
+    onSuccess: (token) => qc.setQueryData(roomKeys.share(roomId), token),
+  });
+}
+
+export function useDisableShare(roomId: string) {
+  const client = useClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      await ensureSession(client);
+      return disableShare(client, roomId);
+    },
+    onSuccess: () => qc.setQueryData(roomKeys.share(roomId), null),
+  });
+}
+
+// 로그인 없이 읽음 - ensureSession을 부르지 않음
+export function useSharedRoomQuery(token: string) {
+  const client = useClient();
+  return useQuery({
+    queryKey: roomKeys.shared(token),
+    queryFn: () => getSharedRoom(client, token),
+    // 열 때마다 서버 원본
+    gcTime: 0,
   });
 }

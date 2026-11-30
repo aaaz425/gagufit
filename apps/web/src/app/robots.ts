@@ -3,7 +3,11 @@ import { SITE_URL } from "@/site/constants";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/rooms", "/settings"] },
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      disallow: ["/rooms", "/settings"],
+    },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

@@ -37,6 +37,7 @@ function currentInsets(desktop: boolean) {
     desktop,
     leftOpen: s.leftOpen,
     selected: true,
+    readOnly: s.readOnly,
   });
 }
 
@@ -47,10 +48,12 @@ export function PlanCanvas({ compact }: { compact: boolean }) {
   const sheet = useEditor((s) => s.sheet);
   const dragging = useEditor((s) => s.dragging);
   const leftOpen = useEditor((s) => s.leftOpen);
+  const readOnly = useEditor((s) => s.readOnly);
   const insets = canvasInsets({
     desktop: !compact,
     leftOpen,
     selected: selection !== null,
+    readOnly,
   });
 
   const boxRef = useRef<HTMLDivElement>(null);
@@ -207,12 +210,14 @@ export function PlanCanvas({ compact }: { compact: boolean }) {
                   scale={view.scale}
                   angle={view.angle}
                 />
-                <OpeningHandles
-                  room={room}
-                  opening={selectedOpening}
-                  scale={view.scale}
-                  angle={view.angle}
-                />
+                {!readOnly && (
+                  <OpeningHandles
+                    room={room}
+                    opening={selectedOpening}
+                    scale={view.scale}
+                    angle={view.angle}
+                  />
+                )}
               </>
             )}
             {dragging && selectedFurniture && (
@@ -234,7 +239,7 @@ export function PlanCanvas({ compact }: { compact: boolean }) {
         )}
       </svg>
 
-      {box && size && !dragging && sheet !== "props" && (
+      {box && size && !readOnly && !dragging && sheet !== "props" && (
         <SelectionToolbar
           box={box}
           center={outside}
@@ -248,7 +253,7 @@ export function PlanCanvas({ compact }: { compact: boolean }) {
         />
       )}
 
-      {room.furniture.length === 0 && roomCenter && !selection && (
+      {room.furniture.length === 0 && roomCenter && !selection && !readOnly && (
         <EmptyHint at={roomCenter} compact={compact} />
       )}
 
