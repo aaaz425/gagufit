@@ -64,13 +64,18 @@ export function PropertiesPanel({
   showActions?: boolean;
 }) {
   const room = useRoom();
+  const readOnly = useEditor((s) => s.readOnly);
   if (selection.kind === "furniture") {
     const f = room.furniture.find((item) => item.id === selection.id);
-    return f ? (
+    if (!f) return null;
+    return readOnly ? (
+      <FurnitureInfo furniture={f} />
+    ) : (
       <FurnitureProps room={room} furniture={f} showActions={showActions} />
-    ) : null;
+    );
   }
   const o = room.openings.find((item) => item.id === selection.id);
+  if (o && readOnly) return <OpeningInfo opening={o} />;
   return o ? (
     <OpeningProps room={room} opening={o} showActions={showActions} />
   ) : null;
@@ -94,6 +99,84 @@ function Header({
         </h2>
         {subtitle && <p className="text-xs text-ink-muted">{subtitle}</p>}
       </div>
+    </div>
+  );
+}
+
+function Facts({ rows }: { rows: [label: string, value: string][] }) {
+  return (
+    <dl className="flex flex-col">
+      {rows.map(([label, value]) => (
+        <div
+          key={label}
+          className="flex items-baseline justify-between gap-3 border-b border-border py-3 last:border-b-0"
+        >
+          <dt className="text-sm text-ink-muted">{label}</dt>
+          <dd className="text-sm font-semibold text-ink tabular-nums">
+            {value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** 공유 보기 - 가구 정보만, 고치는 입력 없음 */
+function FurnitureInfo({ furniture: f }: { furniture: PlacedFurniture }) {
+  const preset = presetOf(f.presetId);
+  const rows: [string, string][] = [
+    ["크기", `${f.size.width} × ${f.size.depth} × ${f.size.height} cm`],
+    ["회전", `${displayAngle(f.rotation)}°`],
+  ];
+  if (f.price !== undefined)
+    rows.unshift(["내 가격", `${f.price.toLocaleString("ko-KR")}원`]);
+  return (
+    <div className="flex flex-col gap-4">
+      <Header
+        icon={
+          <FurnitureThumb
+            category={preset?.category}
+            size={f.size}
+            color={FURNITURE_COLORS[f.color].hex}
+            px={44}
+          />
+        }
+        title={placedName(f)}
+        subtitle={
+          f.product
+            ? preset
+              ? CATEGORY_LABELS[preset.category]
+              : "기타"
+            : undefined
+        }
+      />
+      {f.product && <ProductOffers productId={f.product.id} />}
+      <Facts rows={rows} />
+    </div>
+  );
+}
+
+function OpeningInfo({ opening: o }: { opening: Opening }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <Header
+        icon={
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary">
+            <OpeningIcon opening={o} size={22} />
+          </span>
+        }
+        title={OPENING_LABELS[o.kind]}
+        subtitle={`${o.kind === "window" ? "창문" : "문"} · ${wallLabel(o.wall)}`}
+      />
+      <Facts
+        rows={[
+          ["크기", `${o.width} × ${o.height} cm`],
+          ["벽 왼쪽 끝에서", `${o.offset} cm`],
+          ...(o.kind === "window"
+            ? ([["바닥에서", `${o.sill} cm`]] as [string, string][])
+            : []),
+        ]}
+      />
     </div>
   );
 }

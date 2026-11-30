@@ -30,6 +30,7 @@ export function View3D({ compact }: { compact: boolean }) {
   const leftOpen = useEditor((s) => s.leftOpen);
   const sheet = useEditor((s) => s.sheet);
   const dragging = useEditor((s) => s.dragging);
+  const readOnly = useEditor((s) => s.readOnly);
   const select = useEditor((s) => s.select);
   const preview = useEditor((s) => s.preview);
   const commit = useEditor((s) => s.commit);
@@ -73,8 +74,9 @@ export function View3D({ compact }: { compact: boolean }) {
         desktop: !compact,
         leftOpen,
         selected: selection !== null,
+        readOnly,
       }),
-    [compact, leftOpen, selection],
+    [compact, leftOpen, selection, readOnly],
   );
   const selectedId = selection?.kind === "furniture" ? selection.id : null;
   const warningTones = warnedFurnitureTones(room);
@@ -93,8 +95,9 @@ export function View3D({ compact }: { compact: boolean }) {
         onCopy={onCopy}
         onDragMove={onDragMove}
         onDragEnd={onDragEnd}
+        readOnly={readOnly}
       />
-      {selectedId && anchor && !dragging && sheet !== "props" && (
+      {selectedId && anchor && !readOnly && !dragging && sheet !== "props" && (
         <SelectionToolbar
           box={anchor.box}
           bounds={{

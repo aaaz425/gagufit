@@ -17,8 +17,8 @@ export type Selection = { kind: "furniture" | "opening"; id: string } | null;
 
 export type PanelTab = "furniture" | "room";
 
-/** 모바일 바텀시트 - props는 선택 대상 전체 속성, quote는 견적 목록 */
-type Sheet = PanelTab | "props" | "quote" | null;
+/** 모바일 바텀시트 - props는 선택 대상 전체 속성, quote는 견적 목록, share는 공유 */
+type Sheet = PanelTab | "props" | "quote" | "share" | null;
 
 export type Toast = { message: string; undo?: boolean };
 
@@ -37,10 +37,12 @@ type EditorState = {
   /** 도면에서 끄는 중 - 실행 취소 막음 */
   dragging: boolean;
   saveStatus: SaveStatus;
+  /** 공유 보기 - 방을 바꾸는 동작(update·preview·commit·nudge·undo·redo)이 모두 무시됨 */
+  readOnly: boolean;
   /** 2D 화면 회전 도 - 방향키가 화면 기준으로 움직이게, 2D가 아니면 0 */
   planAngle: number;
 
-  load: (room: Room) => void;
+  load: (room: Room, readOnly?: boolean) => void;
   /** 기록 한 단계 */
   update: (next: Room) => void;
   /** 끌기 중 - 기록 안 함 */
@@ -72,10 +74,12 @@ export const useEditor = create<EditorState>()((set) => ({
   toast: null,
   dragging: false,
   saveStatus: "saved",
+  readOnly: false,
   planAngle: 0,
 
-  load: (room) =>
+  load: (room, readOnly = false) =>
     set({
+      readOnly,
       saveStatus: "saved",
       history: history.create(room),
       selection: null,
@@ -89,7 +93,7 @@ export const useEditor = create<EditorState>()((set) => ({
   // 새 편집이 생기면 삭제 토스트의 실행 취소 대상이 달라져 닫음
   update: (next) =>
     set((s) =>
-      next === s.history.present
+      s.readOnly || next === s.history.present
         ? {}
         : {
             history: history.push(s.history, next),
@@ -98,7 +102,7 @@ export const useEditor = create<EditorState>()((set) => ({
     ),
   nudge: (next, merge) =>
     set((s) =>
-      next === s.history.present
+      s.readOnly || next === s.history.present
         ? {}
         : {
             history: merge
@@ -109,13 +113,13 @@ export const useEditor = create<EditorState>()((set) => ({
     ),
   preview: (next) =>
     set((s) =>
-      next === s.history.present
+      s.readOnly || next === s.history.present
         ? {}
         : { history: history.replace(s.history, next) },
     ),
   commit: (before) =>
     set((s) =>
-      before === s.history.present
+      s.readOnly || before === s.history.present
         ? {}
         : {
             history: history.commit(s.history, before),
@@ -124,7 +128,7 @@ export const useEditor = create<EditorState>()((set) => ({
     ),
   undo: () =>
     set((s) => {
-      if (s.dragging) return {};
+      if (s.readOnly || s.dragging) return {};
       const next = history.undo(s.history);
       return {
         history: next,
@@ -134,7 +138,7 @@ export const useEditor = create<EditorState>()((set) => ({
     }),
   redo: () =>
     set((s) => {
-      if (s.dragging) return {};
+      if (s.readOnly || s.dragging) return {};
       const next = history.redo(s.history);
       return {
         history: next,
