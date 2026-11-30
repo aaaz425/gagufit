@@ -22,7 +22,7 @@ type View =
   | { kind: "message"; text: string };
 
 const LINK_BUTTON =
-  "flex h-11 items-center justify-center rounded-sm border border-border bg-canvas px-5 text-sm font-semibold text-ink hover:bg-surface";
+  "flex h-11 items-center rounded-sm bg-primary px-6 text-base font-semibold text-white hover:bg-primary-hover";
 
 function readUrl() {
   const query = new URLSearchParams(location.search);
@@ -55,7 +55,19 @@ export function CallbackView() {
       try {
         if (error || !code) {
           if (!code && !error) return router.replace("/");
-          setView({ kind: "message", text: "로그인하지 못했어요" });
+          // 소셜 동의 화면에서 취소
+          const cancelled = error === "access_denied";
+          const withdraw = pending?.intent === "withdraw";
+          setView({
+            kind: "message",
+            text: cancelled
+              ? withdraw
+                ? "탈퇴를 취소했어요"
+                : "로그인을 취소했어요"
+              : withdraw
+                ? "탈퇴하지 못했어요. 다시 시도해 주세요"
+                : "로그인하지 못했어요",
+          });
           return;
         }
         if (pending?.intent === "withdraw") {
@@ -112,12 +124,12 @@ export function CallbackView() {
   const next = readPending()?.next ?? "/";
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-surface px-6 text-center">
+    <main className="flex flex-1 flex-col items-center justify-center gap-6 px-4 py-16 text-center">
       {view.kind === "message" && (
         <>
-          <p role="alert" className="text-base font-medium text-ink">
+          <h1 role="alert" className="text-2xl font-bold md:text-[28px]">
             {view.text}
-          </p>
+          </h1>
           <Link href={next} onClick={clearPending} className={LINK_BUTTON}>
             돌아가기
           </Link>
