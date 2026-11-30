@@ -1,10 +1,17 @@
 "use client";
 
-import { useRooms, type RoomSummary } from "@gagufit/api";
+import {
+  pendingHandoffCount,
+  useAccount,
+  useRooms,
+  type RoomSummary,
+} from "@gagufit/api";
 import { CloudOff } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { exitDelay } from "@/motion";
+import { HandoffModal, handoffSnoozed } from "@/auth/HandoffModal";
+import { LoginModal } from "@/auth/LoginModal";
 import { ANON_RETENTION_DAYS } from "@/site/constants";
 import { DeleteModal } from "./DeleteModal";
 import { NewRoomCard, RoomCard } from "./RoomCard";
@@ -12,6 +19,17 @@ import { TemplateModal } from "./TemplateModal";
 
 export function RoomList() {
   const rooms = useRooms();
+  const account = useAccount();
+  const [loginOpen, setLoginOpen] = useState(false);
+  // 로그인 뒤 "다음에"를 고른 이 기기 방 - 목록을 열 때마다 다시 물음
+  const [handoffDone, setHandoffDone] = useState(false);
+  const handoffCount =
+    !handoffDone &&
+    !handoffSnoozed() &&
+    account.data &&
+    !account.data.isAnonymous
+      ? pendingHandoffCount()
+      : 0;
   const [deleting, setDeleting] = useState<RoomSummary | null>(null);
   // 지운 카드를 퇴장 효과 동안만 제자리에 남김
   const [leaving, setLeaving] = useState<{
@@ -29,10 +47,26 @@ export function RoomList() {
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-4 py-6 md:px-10 md:py-10">
         <header className="flex flex-col gap-2 pb-2">
           <h1 className="text-2xl font-extrabold text-ink">내 방</h1>
-          <p className="text-sm text-balance text-ink-muted">
-            로그인 없이 만든 방은 {ANON_RETENTION_DAYS}일간 접속하지 않으면
-            삭제돼요
-          </p>
+          {account.data && !account.data.isAnonymous ? (
+            <p className="text-sm text-balance text-ink-muted">
+              방은 내 계정에 저장돼요. 다른 기기에서도 로그인하면 이어볼 수
+              있어요
+            </p>
+          ) : (
+            <p className="text-sm text-balance text-ink-muted">
+              로그인하지 않으면 방이 {ANON_RETENTION_DAYS}일 뒤 삭제될 수
+              있어요.{" "}
+              {account.data && (
+                <button
+                  type="button"
+                  onClick={() => setLoginOpen(true)}
+                  className="font-semibold text-primary hover:text-ink"
+                >
+                  로그인
+                </button>
+              )}
+            </p>
+          )}
         </header>
 
         {rooms.isError ? (
@@ -76,6 +110,13 @@ export function RoomList() {
       <Suspense>
         <NewRoomModal />
       </Suspense>
+      {loginOpen && <LoginModal onClose={() => setLoginOpen(false)} />}
+      {handoffCount > 0 && (
+        <HandoffModal
+          count={handoffCount}
+          onDone={() => setHandoffDone(true)}
+        />
+      )}
       {deleting && (
         <DeleteModal
           id={deleting.id}

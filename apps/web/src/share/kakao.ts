@@ -1,4 +1,4 @@
-// 카카오 JS SDK - 공유 버튼을 누를 때만 불러옴, 로그인은 쓰지 않음
+// 카카오 JS SDK - 공유 버튼·탈퇴 때만 불러옴, 로그인은 Supabase OAuth가 처리
 const SDK_URL = "https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js";
 
 type KakaoLink = { mobileWebUrl: string; webUrl: string };
@@ -6,6 +6,10 @@ type KakaoLink = { mobileWebUrl: string; webUrl: string };
 type KakaoSdk = {
   isInitialized: () => boolean;
   init: (key: string) => void;
+  Auth: { setAccessToken: (token: string) => void };
+  API: {
+    request: (options: { url: string }) => Promise<unknown>;
+  };
   Share: {
     sendDefault: (options: {
       objectType: "feed";
@@ -94,4 +98,29 @@ export async function copyText(text: Promise<string>) {
     // 아래 writeText로 다시 시도
   }
   await navigator.clipboard.writeText(await text);
+}
+
+const UNLINK_URL = "https://kapi.kakao.com/v1/user/unlink";
+
+/** 카카오 연결 끊기 - 사용자 액세스 토큰만 씀(Admin 키 없음), 브라우저 호출이 막히면 JS SDK로 다시 시도, 실패하면 false */
+export async function unlinkKakao(accessToken: string): Promise<boolean> {
+  try {
+    const res = await fetch(UNLINK_URL, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    return res.ok;
+  } catch {
+    // CORS 등으로 막힘 - 아래 SDK로
+  }
+  if (!KAKAO_KEY) return false;
+  try {
+    const kakao = await loadSdk();
+    initKakao(kakao);
+    kakao.Auth.setAccessToken(accessToken);
+    await kakao.API.request({ url: "/v1/user/unlink" });
+    return true;
+  } catch {
+    return false;
+  }
 }

@@ -1,8 +1,11 @@
 "use client";
 
+import { useAccount } from "@gagufit/api";
 import { Armchair } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { LoginModal } from "@/auth/LoginModal";
 import { Container } from "./Container";
 
 const LINKS = [
@@ -11,9 +14,11 @@ const LINKS = [
   { href: "/settings", label: "설정", path: "/settings" },
 ];
 
-/** 로그인 자리는 2차까지 숨김 */
+/** 로그인은 익명일 때만 보임 - 로그인 뒤 계정은 설정에서 */
 export function SiteNav() {
   const pathname = usePathname();
+  const account = useAccount();
+  const [loginOpen, setLoginOpen] = useState(false);
   return (
     <header className="border-b border-border bg-canvas">
       <Container className="flex h-14 items-center justify-between">
@@ -46,8 +51,21 @@ export function SiteNav() {
               </span>
             );
           })}
+          {account.data?.isAnonymous && (
+            <span className="flex items-center">
+              <span aria-hidden className="h-3.5 w-px bg-border" />
+              <button
+                type="button"
+                onClick={() => setLoginOpen(true)}
+                className="flex h-11 items-center px-3 text-sm font-semibold text-primary hover:text-ink md:px-4"
+              >
+                로그인
+              </button>
+            </span>
+          )}
         </nav>
       </Container>
+      {loginOpen && <LoginModal onClose={() => setLoginOpen(false)} />}
     </header>
   );
 }
