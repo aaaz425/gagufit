@@ -17,8 +17,7 @@ type View =
   | { kind: "working" }
   // 이 기기 익명 방을 연동·폐기할지 묻는 중
   | { kind: "choose"; count: number }
-  | { kind: "message"; text: string }
-  | { kind: "withdrawn"; kakaoUnlinked: boolean | null };
+  | { kind: "message"; text: string };
 
 const LINK_BUTTON =
   "flex h-11 items-center justify-center rounded-sm border border-border bg-canvas px-5 text-sm font-semibold text-ink hover:bg-surface";
@@ -64,7 +63,9 @@ export function CallbackView() {
             : null;
           await deleteAccount.mutateAsync();
           clearPending();
-          setView({ kind: "withdrawn", kakaoUnlinked });
+          router.replace(
+            kakaoUnlinked === false ? "/withdrawn?kakao=failed" : "/withdrawn",
+          );
           return;
         }
         const count = await complete.mutateAsync(code);
@@ -108,20 +109,6 @@ export function CallbackView() {
           </p>
           <Link href={next} onClick={clearPending} className={LINK_BUTTON}>
             돌아가기
-          </Link>
-        </>
-      )}
-      {view.kind === "withdrawn" && (
-        <>
-          <p className="text-base font-medium text-ink">탈퇴를 마쳤어요</p>
-          {view.kakaoUnlinked === false && (
-            <p className="max-w-sm text-sm text-balance text-ink-muted">
-              카카오 연결은 끊지 못했어요. 카카오 계정의 연결된 서비스 관리에서
-              직접 끊을 수 있어요
-            </p>
-          )}
-          <Link href="/" className={LINK_BUTTON}>
-            홈으로
           </Link>
         </>
       )}

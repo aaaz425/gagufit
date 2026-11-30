@@ -7,6 +7,7 @@ import {
   useStartWithdrawReauth,
 } from "@gagufit/api";
 import { LoaderCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LoginModal } from "@/auth/LoginModal";
 import { PROVIDER_LABELS } from "@/auth/providers";
@@ -27,8 +28,6 @@ export function AccountSection() {
   const account = useAccount();
   const [loginOpen, setLoginOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
-  // 탈퇴가 끝나면 익명 화면으로 바뀌므로 안내는 여기서 들고 있음
-  const [withdrawn, setWithdrawn] = useState(false);
   const signOut = useSignOut();
 
   if (!account.data) {
@@ -43,12 +42,7 @@ export function AccountSection() {
 
   if (account.data.isAnonymous) {
     return (
-      <div className="flex flex-col items-start gap-2 py-2">
-        {withdrawn && (
-          <p role="status" className="text-sm font-medium text-ink">
-            탈퇴를 마쳤어요
-          </p>
-        )}
+      <div className="flex flex-col items-start py-2">
         <button
           type="button"
           onClick={() => setLoginOpen(true)}
@@ -94,7 +88,6 @@ export function AccountSection() {
         <WithdrawModal
           hasKakao={account.data.providers.includes("kakao")}
           onClose={() => setWithdrawOpen(false)}
-          onWithdrawn={() => setWithdrawn(true)}
         />
       )}
     </>
@@ -104,12 +97,11 @@ export function AccountSection() {
 function WithdrawModal({
   hasKakao,
   onClose,
-  onWithdrawn,
 }: {
   hasKakao: boolean;
   onClose: () => void;
-  onWithdrawn: () => void;
 }) {
+  const router = useRouter();
   const reauth = useStartWithdrawReauth();
   const del = useDeleteAccount();
   const pending = reauth.isPending || del.isPending;
@@ -137,7 +129,9 @@ function WithdrawModal({
               savePending({ next: "/", provider: "kakao", intent: "withdraw" });
               reauth.mutate(callbackUrl());
             } else {
-              del.mutateAsync().then(onWithdrawn, () => {});
+              del.mutate(undefined, {
+                onSuccess: () => router.replace("/withdrawn"),
+              });
             }
           }}
           className={`${BUTTON_DANGER} gap-2`}
