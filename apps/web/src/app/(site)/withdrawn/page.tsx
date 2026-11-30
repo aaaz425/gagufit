@@ -21,7 +21,7 @@ export default async function WithdrawnPage({
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 px-4 py-16 text-center">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold md:text-[28px]">탈퇴를 마쳤어요</h1>
+        <h1 className="text-xl font-bold">탈퇴를 마쳤어요</h1>
         <p className="text-base text-ink-muted">
           계정과 저장한 방을 모두 삭제했어요
         </p>

@@ -19,7 +19,8 @@ type View =
   | { kind: "working" }
   // 이 기기 익명 방을 연동·폐기할지 묻는 중
   | { kind: "choose"; count: number }
-  | { kind: "message"; text: string };
+  // 취소는 오류가 아니라 status, 실패만 alert
+  | { kind: "message"; text: string; cancelled?: boolean };
 
 const LINK_BUTTON =
   "flex h-11 items-center rounded-sm bg-primary px-6 text-base font-semibold text-white hover:bg-primary-hover";
@@ -60,6 +61,7 @@ export function CallbackView() {
           const withdraw = pending?.intent === "withdraw";
           setView({
             kind: "message",
+            cancelled,
             text: cancelled
               ? withdraw
                 ? "탈퇴를 취소했어요"
@@ -127,9 +129,12 @@ export function CallbackView() {
     <main className="flex flex-1 flex-col items-center justify-center gap-6 px-4 py-16 text-center">
       {view.kind === "message" && (
         <>
-          <h1 role="alert" className="text-2xl font-bold md:text-[28px]">
+          <p
+            role={view.cancelled ? "status" : "alert"}
+            className="text-xl font-bold"
+          >
             {view.text}
-          </h1>
+          </p>
           <Link href={next} onClick={clearPending} className={LINK_BUTTON}>
             돌아가기
           </Link>
