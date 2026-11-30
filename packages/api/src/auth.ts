@@ -12,6 +12,18 @@ const SUPABASE_PROVIDERS = {
 
 export type AuthProvider = keyof typeof SUPABASE_PROVIDERS;
 
+// 구글은 브라우저에 계정이 하나면 확인 없이 넘어가서 매번 계정을 고르게 함
+const AUTH_QUERY: Partial<Record<AuthProvider, Record<string, string>>> = {
+  google: { prompt: "select_account" },
+};
+
+function oauthOptions(provider: AuthProvider, redirectTo: string) {
+  return {
+    provider: SUPABASE_PROVIDERS[provider],
+    options: { redirectTo, queryParams: AUTH_QUERY[provider] },
+  };
+}
+
 export function isAuthProvider(value: unknown): value is AuthProvider {
   return typeof value === "string" && Object.hasOwn(SUPABASE_PROVIDERS, value);
 }
@@ -53,10 +65,9 @@ export async function signInWithProvider(
 ): Promise<void> {
   const { data } = await client.auth.getSession();
   if (data.session?.user.is_anonymous) await stashRoomHandoff(client);
-  const { error } = await client.auth.signInWithOAuth({
-    provider: SUPABASE_PROVIDERS[provider],
-    options: { redirectTo },
-  });
+  const { error } = await client.auth.signInWithOAuth(
+    oauthOptions(provider, redirectTo),
+  );
   if (error) throw error;
 }
 
@@ -87,12 +98,13 @@ export async function completeSignIn(
   return pendingHandoffCount();
 }
 
-// 탈퇴 전 카카오 재인증 - 연결 끊기에 쓸 액세스 토큰은 로그인 직후에만 받을 수 있음
+// 탈퇴 전 재인증 - 연결 끊기에 쓸 소셜 액세스 토큰은 로그인 직후에만 받을 수 있음
 // 재인증 결과가 지금 계정과 같은지 확인하려고 계정 번호를 세션 동안만 들고 있음
 const WITHDRAW_KEY = "gagufit:withdraw-user";
 
 export async function startWithdrawReauth(
   client: ApiClient,
+  provider: AuthProvider,
   redirectTo: string,
 ): Promise<void> {
   const { data } = await client.auth.getSession();
@@ -100,15 +112,35 @@ export async function startWithdrawReauth(
   const s = browserStorage("session");
   if (!id || !s) throw new Error("no-session");
   s.setItem(WITHDRAW_KEY, id);
-  const { error } = await client.auth.signInWithOAuth({
-    provider: SUPABASE_PROVIDERS.kakao,
-    options: { redirectTo },
-  });
+  const { error } = await client.auth.signInWithOAuth(
+    oauthOptions(provider, redirectTo),
+  );
   if (error) throw error;
 }
 
-// 다른 카카오 계정으로 돌아오면(또는 기록이 없으면) "account-mismatch"로 막음 - 엉뚱한 계정을 지우지 않게
-// 이때 새로 생긴 다른 계정은 지우지 않고 이 기기에서만 로그아웃해 새 익명 세션으로 돌아감
+// 재인증에서 다른 소셜 계정을 고른 경우 - 그 계정이 이번에 새로 생겼으면 지웠고 연결 끊기용 토큰을 담음
+export class WithdrawMismatchError extends Error {
+  constructor(readonly strayProviderToken: string | null) {
+    super("account-mismatch");
+  }
+}
+
+// 방금 만들어진 빈 계정 - 재인증 실수로 생긴 계정만 지우고 기존 다른 계정은 건드리지 않음
+const FRESH_MS = 60_000;
+
+async function isFreshEmptyAccount(
+  client: ApiClient,
+  createdAt: string,
+): Promise<boolean> {
+  if (Date.now() - Date.parse(createdAt) > FRESH_MS) return false;
+  const { count, error } = await client
+    .from("rooms")
+    .select("id", { count: "exact", head: true });
+  return !error && count === 0;
+}
+
+// 다른 소셜 계정으로 돌아오면(또는 기록이 없으면) 막음 - 엉뚱한 계정을 지우지 않게
+// 이 기기에서 로그아웃해 새 익명 세션으로 돌아감
 export async function finishWithdrawReauth(
   client: ApiClient,
   code: string,
@@ -119,9 +151,14 @@ export async function finishWithdrawReauth(
   const { data, error } = await client.auth.exchangeCodeForSession(code);
   if (error) throw error;
   if (!expected || data.user.id !== expected) {
+    const fresh = await isFreshEmptyAccount(client, data.user.created_at);
+    // 지우지 못해도 탈퇴 중단 안내는 그대로 - 빈 계정이 남을 뿐
+    const deleted = fresh && !(await client.rpc("delete_account")).error;
     await client.auth.signOut({ scope: "local" });
     await ensureSession(client);
-    throw new Error("account-mismatch");
+    throw new WithdrawMismatchError(
+      deleted ? (data.session.provider_token ?? null) : null,
+    );
   }
   return { providerToken: data.session.provider_token ?? null };
 }

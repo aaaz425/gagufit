@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type AuthProvider,
   useAccount,
   useDeleteAccount,
   useSignOut,
@@ -86,7 +87,7 @@ export function AccountSection() {
       </button>
       {withdrawOpen && (
         <WithdrawModal
-          hasKakao={account.data.providers.includes("kakao")}
+          provider={account.data.providers[0]}
           onClose={() => setWithdrawOpen(false)}
         />
       )}
@@ -94,13 +95,15 @@ export function AccountSection() {
   );
 }
 
+// 계정마다 소셜 수단은 하나 - 수동 연결을 막아 둠
 function WithdrawModal({
-  hasKakao,
+  provider,
   onClose,
 }: {
-  hasKakao: boolean;
+  provider: AuthProvider | undefined;
   onClose: () => void;
 }) {
+  const label = provider && PROVIDER_LABELS[provider];
   const router = useRouter();
   const reauth = useStartWithdrawReauth();
   const del = useDeleteAccount();
@@ -109,8 +112,10 @@ function WithdrawModal({
     <Modal title="회원 탈퇴할까요?" onClose={onClose} locked={pending}>
       <div className="flex flex-col gap-2 px-6 pt-2 text-sm text-ink-muted">
         <p>계정과 저장한 방이 모두 삭제되고 되돌릴 수 없어요</p>
-        {hasKakao && (
-          <p>카카오 연결도 끊기 위해 카카오 로그인을 한 번 더 해요</p>
+        {label && (
+          <p>
+            {label} 연결도 끊기 위해 {label} 로그인을 한 번 더 해요
+          </p>
         )}
       </div>
       {(reauth.isError || del.isError) && (
@@ -124,10 +129,10 @@ function WithdrawModal({
           type="button"
           disabled={pending}
           onClick={() => {
-            if (hasKakao) {
-              // 카카오 재인증 뒤 콜백 화면이 연결 끊기·삭제를 이어서 처리
-              savePending({ next: "/", provider: "kakao", intent: "withdraw" });
-              reauth.mutate(callbackUrl());
+            if (provider) {
+              // 재인증 뒤 콜백 화면이 연결 끊기·삭제를 이어서 처리
+              savePending({ next: "/", provider, intent: "withdraw" });
+              reauth.mutate({ provider, redirectTo: callbackUrl() });
             } else {
               del.mutate(undefined, {
                 onSuccess: () => router.replace("/withdrawn"),
@@ -139,7 +144,7 @@ function WithdrawModal({
           {pending && (
             <LoaderCircle size={16} className="animate-spin" aria-hidden />
           )}
-          {hasKakao ? "카카오 로그인 후 탈퇴" : "탈퇴"}
+          {label ? `${label} 로그인 후 탈퇴` : "탈퇴"}
         </button>
       </ModalActions>
     </Modal>

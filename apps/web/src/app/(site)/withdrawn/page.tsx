@@ -1,18 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PROVIDER_LABELS } from "@/auth/providers";
 
 export const metadata: Metadata = {
   title: "탈퇴 완료",
   robots: { index: false },
 };
 
-/** 탈퇴 완료 - 카카오(콜백 뒤)·구글(바로 삭제) 모두 여기로 */
+/** 탈퇴 완료 - 재인증·연결 끊기·삭제를 마친 콜백 화면이 보냄 */
 export default async function WithdrawnPage({
   searchParams,
 }: {
-  searchParams: Promise<{ kakao?: string }>;
+  searchParams: Promise<{ "unlink-failed"?: string }>;
 }) {
-  const { kakao } = await searchParams;
+  const failed = (await searchParams)["unlink-failed"];
+  const label =
+    failed && Object.hasOwn(PROVIDER_LABELS, failed)
+      ? PROVIDER_LABELS[failed as keyof typeof PROVIDER_LABELS]
+      : null;
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-6 px-4 py-16 text-center">
       <div className="flex flex-col gap-2">
@@ -20,9 +25,9 @@ export default async function WithdrawnPage({
         <p className="text-base text-ink-muted">
           계정과 저장한 방을 모두 삭제했어요
         </p>
-        {kakao === "failed" && (
+        {label && (
           <p className="max-w-sm text-sm text-balance text-ink-muted">
-            카카오 연결은 끊지 못했어요. 카카오 계정의 연결된 서비스 관리에서
+            {label} 연결은 끊지 못했어요. {label} 계정 설정의 연결된 서비스에서
             직접 끊을 수 있어요
           </p>
         )}

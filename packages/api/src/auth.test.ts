@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { completeSignIn, isAuthProvider, signInWithProvider } from "./auth";
+import {
+  completeSignIn,
+  finishWithdrawReauth,
+  isAuthProvider,
+  signInWithProvider,
+  WithdrawMismatchError,
+} from "./auth";
 import type { ApiClient } from "./client";
 import { claimRoomHandoff, pendingHandoffCount } from "./handoff";
 
@@ -51,6 +57,16 @@ describe("signInWithProvider", () => {
     await signInWithProvider(client, "google", { redirectTo });
     expect(rpc).not.toHaveBeenCalled();
   });
+
+  it("구글은 매번 계정을 고르게 함", async () => {
+    stubLocalStorage();
+    const { client, auth } = fakeClient({ is_anonymous: false }, 0);
+    await signInWithProvider(client, "google", { redirectTo });
+    expect(auth.signInWithOAuth).toHaveBeenCalledWith({
+      provider: "custom:google",
+      options: { redirectTo, queryParams: { prompt: "select_account" } },
+    });
+  });
 });
 
 describe("handoff", () => {
@@ -83,6 +99,45 @@ describe("handoff", () => {
       { redirectTo },
     );
     expect(pendingHandoffCount()).toBe(2);
+  });
+});
+
+describe("finishWithdrawReauth", () => {
+  // 탈퇴하려던 계정은 "me", 재인증에서 다른 계정으로 돌아온 경우
+  function mismatch(createdAt: string, ownRooms: number) {
+    vi.stubGlobal("sessionStorage", {
+      getItem: () => "me",
+      setItem: () => {},
+      removeItem: () => {},
+    });
+    const { client, auth, rpc } = fakeClient(null, ownRooms);
+    Object.assign(auth, {
+      exchangeCodeForSession: async () => ({
+        data: {
+          user: { id: "other", created_at: createdAt },
+          session: { provider_token: "ptok" },
+        },
+        error: null,
+      }),
+      signOut: async () => ({ error: null }),
+      signInAnonymously: async () => ({ error: null }),
+    });
+    return { run: () => finishWithdrawReauth(client, "code"), rpc };
+  }
+
+  it("다른 계정이 방금 생긴 빈 계정이면 지우고 연결 끊기 토큰을 넘김", async () => {
+    const { run, rpc } = mismatch(new Date().toISOString(), 0);
+    const e = await run().catch((x: unknown) => x);
+    expect(e).toBeInstanceOf(WithdrawMismatchError);
+    expect((e as WithdrawMismatchError).strayProviderToken).toBe("ptok");
+    expect(rpc).toHaveBeenCalledWith("delete_account");
+  });
+
+  it("다른 계정이 기존 계정이면 지우지 않음", async () => {
+    const { run, rpc } = mismatch("2026-01-01T00:00:00Z", 0);
+    const e = await run().catch((x: unknown) => x);
+    expect((e as WithdrawMismatchError).strayProviderToken).toBeNull();
+    expect(rpc).not.toHaveBeenCalled();
   });
 });
 

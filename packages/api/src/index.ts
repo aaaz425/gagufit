@@ -1,6 +1,11 @@
 export { createApiClient, type ApiClient } from "./client";
 export { ensureSession } from "./session";
-export { isAuthProvider, type Account, type AuthProvider } from "./auth";
+export {
+  isAuthProvider,
+  WithdrawMismatchError,
+  type Account,
+  type AuthProvider,
+} from "./auth";
 export { pendingHandoffCount } from "./handoff";
 export {
   createRoom,

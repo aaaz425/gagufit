@@ -4,14 +4,16 @@ import {
   useCompleteSignIn,
   useDeleteAccount,
   useFinishWithdrawReauth,
+  WithdrawMismatchError,
 } from "@gagufit/api";
 import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { unlinkKakao } from "@/share/kakao";
 import { HandoffModal } from "./HandoffModal";
+import { PROVIDER_LABELS } from "./providers";
 import { clearPending, readPending } from "./redirect";
+import { unlinkProvider } from "./unlink";
 
 type View =
   | { kind: "working" }
@@ -58,13 +60,15 @@ export function CallbackView() {
         }
         if (pending?.intent === "withdraw") {
           const { providerToken } = await finishWithdraw.mutateAsync(code);
-          const kakaoUnlinked = providerToken
-            ? await unlinkKakao(providerToken)
-            : null;
+          const provider = pending.provider;
+          const unlinked =
+            !provider ||
+            (providerToken !== null &&
+              (await unlinkProvider(provider, providerToken)));
           await deleteAccount.mutateAsync();
           clearPending();
           router.replace(
-            kakaoUnlinked === false ? "/withdrawn?kakao=failed" : "/withdrawn",
+            unlinked ? "/withdrawn" : `/withdrawn?unlink-failed=${provider}`,
           );
           return;
         }
@@ -76,11 +80,18 @@ export function CallbackView() {
         clearPending();
         router.replace(next);
       } catch (e) {
-        const mismatch = e instanceof Error && e.message === "account-mismatch";
+        const mismatch = e instanceof WithdrawMismatchError;
+        // 실수로 고른 계정이 새로 생겨 지웠으면 그 소셜 연결도 끊음 - 실패해도 안내는 같음
+        if (mismatch && e.strayProviderToken && pending?.provider) {
+          await unlinkProvider(pending.provider, e.strayProviderToken);
+        }
+        const label = pending?.provider
+          ? PROVIDER_LABELS[pending.provider]
+          : "소셜";
         setView({
           kind: "message",
           text: mismatch
-            ? "다른 카카오 계정이라 탈퇴를 멈췄어요. 처음 로그인한 카카오 계정으로 다시 시도해 주세요"
+            ? `다른 ${label} 계정이라 탈퇴를 멈췄어요. 처음 로그인한 ${label} 계정으로 다시 시도해 주세요`
             : pending?.intent === "withdraw"
               ? "탈퇴하지 못했어요. 다시 시도해 주세요"
               : "로그인하지 못했어요",

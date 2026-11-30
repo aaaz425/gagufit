@@ -256,7 +256,11 @@ export function useCompleteSignIn() {
 export function useStartWithdrawReauth() {
   const client = useClient();
   return useMutation({
-    mutationFn: (redirectTo: string) => startWithdrawReauth(client, redirectTo),
+    mutationFn: ({
+      provider,
+      redirectTo,
+    }: { provider: AuthProvider } & SignInOptions) =>
+      startWithdrawReauth(client, provider, redirectTo),
   });
 }
 
