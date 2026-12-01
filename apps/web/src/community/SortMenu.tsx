@@ -52,12 +52,21 @@ export function SortMenu<T extends string>({
   };
 
   return (
-    <div ref={ref} className="relative shrink-0">
+    <div
+      ref={ref}
+      className="relative shrink-0"
+      onBlur={(e) => {
+        // Tab으로 메뉴 밖에 나가면 닫음
+        if (open && !e.currentTarget.contains(e.relatedTarget as Node | null))
+          setOpen(false);
+      }}
+    >
       <button
         ref={trigger}
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-label={`정렬: ${options[value]}`}
         onClick={() => setOpen((v) => !v)}
         className="flex h-10 items-center gap-1 rounded-sm px-2 text-sm font-semibold text-ink hover:bg-canvas"
       >

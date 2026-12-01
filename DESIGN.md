@@ -125,6 +125,7 @@ shadow:
   - 치수 입력은 오른쪽에 단위 고정 표시
   - 검색 입력은 왼쪽 search 아이콘
 - 칩 - 카테고리, on `primary-soft` + `primary` 글자, off `surface` + `ink-muted`
+  - `surface` 바탕 위에서는 off `canvas` + `border` + `ink`
 - 로고 - `primary` 바탕 `sm` 사각형 안 흰 armchair 아이콘 + "gagufit" 800
 - 상단 내비 - 글자 링크를 1px `border` 세로선으로 구분, 현재 화면만 `ink` 700
 - 방 카드 - 탑뷰 썸네일 + 이름 + 수정일, `raised`, 누르면 편집기

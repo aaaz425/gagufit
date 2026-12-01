@@ -234,12 +234,12 @@ function PostBody({
           />
           <button
             type="button"
-            onClick={() =>
-              document
-                .getElementById("comments-title")
-                ?.scrollIntoView({ behavior: "smooth", block: "start" })
-            }
-            className={`${PILL} bg-canvas text-ink-muted hover:text-ink`}
+            onClick={() => {
+              const title = document.getElementById("comments-title");
+              title?.scrollIntoView({ behavior: "smooth", block: "start" });
+              title?.focus({ preventScroll: true });
+            }}
+            className={`${PILL} bg-canvas text-ink-muted hover:bg-surface`}
           >
             <MessageCircle size={16} aria-hidden />
             <span className="sr-only">댓글</span>
@@ -263,15 +263,15 @@ function PostBody({
           </p>
         )}
 
-        {post.description && (
-          <p className="text-base break-words whitespace-pre-wrap text-ink">
-            {post.description}
-          </p>
-        )}
-
         {copy.isError && (
           <p role="alert" className="text-sm text-danger">
             방을 복사하지 못했어요. 다시 시도해 주세요
+          </p>
+        )}
+
+        {post.description && (
+          <p className="text-base break-words whitespace-pre-wrap text-ink">
+            {post.description}
           </p>
         )}
 
@@ -331,16 +331,16 @@ function LikeButton({
     <button
       type="button"
       aria-pressed={post.liked}
-      aria-label="추천"
       disabled={pending}
       onClick={onToggle}
       className={`${PILL} enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:border-transparent disabled:bg-surface disabled:text-ink-subtle ${
         post.liked
           ? "border-transparent bg-primary-soft font-semibold text-primary"
-          : "bg-canvas text-ink-muted enabled:hover:text-ink"
+          : "bg-canvas text-ink-muted enabled:hover:bg-surface"
       }`}
     >
       {icon}
+      <span className="sr-only">추천</span>
       {post.likeCount}
     </button>
   );
