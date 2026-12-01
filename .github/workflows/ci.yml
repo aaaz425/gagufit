@@ -37,3 +37,6 @@ jobs:
           fi
       - if: steps.code.outputs.changed == 'true'
         run: pnpm turbo run lint typecheck test build
+      - if: steps.code.outputs.changed == 'true'
+        continue-on-error: true
+        run: pnpm -s measure:functions >> "$GITHUB_STEP_SUMMARY"
