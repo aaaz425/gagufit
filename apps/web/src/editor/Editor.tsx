@@ -23,7 +23,7 @@ import { View3D } from "./View3D";
 
 const DESKTOP_QUERY = "(min-width: 768px)";
 
-function useIsDesktop() {
+export function useIsDesktop() {
   return useSyncExternalStore(
     (onChange) => {
       const mq = window.matchMedia(DESKTOP_QUERY);

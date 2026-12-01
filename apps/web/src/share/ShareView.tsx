@@ -1,33 +1,28 @@
 "use client";
 
 import { useProducts, useSharedRoomQuery } from "@gagufit/api";
+import type { Room } from "@gagufit/core";
 import { CloudOff, LinkIcon } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { EditorLayout } from "@/editor/Editor";
+import { useState } from "react";
 import { EditorLoading } from "@/editor/EditorLoading";
-import { useEditor } from "@/editor/store";
 import { SiteShell } from "@/site/SiteShell";
+import { RoomViewer } from "./RoomViewer";
 
 /** 공유 링크로 연 방 - 로그인 없이, 편집기 화면을 읽기 전용으로 */
 export function ShareView({ token }: { token: string }) {
-  const load = useEditor((s) => s.load);
   const query = useSharedRoomQuery(token);
   // 상품 참고가·링크 카드용 - 방과 동시에 요청
   useProducts();
-  const [ready, setReady] = useState(false);
+  // 새로 받은 값으로 한 번 연 뒤에는 다시 받아도 화면을 바꾸지 않음
+  const [opened, setOpened] = useState<Room | null>(null);
 
   const record = query.data;
   // 캐시된 이전 값이 아니라 새로 받은 값으로 열기
   const fresh = query.isSuccess && !query.isFetching;
-  useEffect(() => {
-    if (ready || !fresh || !record) return;
-    load(record.room, true);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- 불러온 방을 스토어에 옮긴 뒤 화면을 여는 신호
-    setReady(true);
-  }, [ready, fresh, record, load]);
+  if (!opened && fresh && record) setOpened(record.room);
 
-  if (ready) return <EditorLayout roomId={null} />;
+  if (opened) return <RoomViewer room={opened} />;
   if (query.isError) return <LoadError onRetry={() => query.refetch()} />;
   if (fresh && record === null) return <ShareGone />;
   return <EditorLoading />;

@@ -1,0 +1,56 @@
+"use client";
+
+import type { Room } from "@gagufit/core";
+import { useEffect, useState } from "react";
+import { EditorLayout, useIsDesktop } from "@/editor/Editor";
+import { EditorLoading } from "@/editor/EditorLoading";
+import { PlanCanvas } from "@/editor/plan/PlanCanvas";
+import { useEditor } from "@/editor/store";
+import { Toast } from "@/editor/Toast";
+import { ViewSwitch } from "@/editor/TopBar";
+import { View3D } from "@/editor/View3D";
+
+/** 방을 읽기 전용 2D·3D로 보여 줌 - 공유 보기(화면 전체)와 게시글(상자 안)이 함께 씀 */
+export function RoomViewer({
+  room,
+  embedded = false,
+}: {
+  room: Room;
+  /** 상자 안에 넣는 모양 - 아니면 편집기 화면 전체 */
+  embedded?: boolean;
+}) {
+  const load = useEditor((s) => s.load);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    load(room, true);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 불러온 방을 스토어에 옮긴 뒤 화면을 여는 신호
+    setReady(true);
+  }, [room, load]);
+
+  if (!ready) return embedded ? <EmbeddedLoading /> : <EditorLoading />;
+  return embedded ? <EmbeddedView /> : <EditorLayout roomId={null} />;
+}
+
+const BOX = "relative h-[min(60dvh,520px)] min-h-[320px] overflow-hidden";
+
+function EmbeddedLoading() {
+  return <div aria-hidden className={`${BOX} bg-surface`} />;
+}
+
+function EmbeddedView() {
+  const desktop = useIsDesktop();
+  const view = useEditor((s) => s.view);
+  return (
+    <div className={BOX}>
+      {view === "2d" ? (
+        <PlanCanvas compact={!desktop} embedded />
+      ) : (
+        <View3D compact={!desktop} embedded />
+      )}
+      <div className="absolute top-3 right-3 z-10">
+        <ViewSwitch />
+      </div>
+      <Toast bottom={16} />
+    </div>
+  );
+}
