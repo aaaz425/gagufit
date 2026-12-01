@@ -9,10 +9,9 @@ import { LoginModal } from "@/auth/LoginModal";
 import { Container } from "./Container";
 
 const LINKS = [
-  { href: "/rooms?new=1", label: "방 만들기", path: null },
-  { href: "/rooms", label: "마이룸", path: "/rooms" },
-  { href: "/community", label: "쇼룸", path: "/community" },
-  { href: "/settings", label: "설정", path: "/settings" },
+  { href: "/rooms", label: "마이룸" },
+  { href: "/community", label: "쇼룸" },
+  { href: "/settings", label: "설정" },
 ];
 
 /** 로그인은 익명일 때만 보임 - 로그인 뒤 계정은 설정에서 */
@@ -35,8 +34,7 @@ export function SiteNav() {
         <nav aria-label="주 메뉴" className="flex items-center">
           {LINKS.map((link, i) => {
             const current =
-              link.path !== null &&
-              (pathname === link.path || pathname.startsWith(`${link.path}/`));
+              pathname === link.href || pathname.startsWith(`${link.href}/`);
             return (
               <span key={link.href} className="flex items-center">
                 {i > 0 && <span aria-hidden className="h-3.5 w-px bg-border" />}
