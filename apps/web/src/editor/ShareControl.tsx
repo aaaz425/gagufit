@@ -87,8 +87,9 @@ function SharePopover({
   );
 }
 
-// 빈 방일 때 비활성 버튼의 툴팁
+// 비활성 버튼의 툴팁
 const EMPTY_HINT = "가구를 하나 이상 놓아야 해요";
+const UNSAVED_HINT = "저장이 끝나면 할 수 있어요";
 
 const ACTION =
   "flex h-11 w-full items-center justify-center gap-2 rounded-sm text-sm font-semibold disabled:opacity-60";
@@ -103,8 +104,11 @@ export function ShareBody({ roomId }: { roomId: string }) {
   const [busy, setBusy] = useState<"copy" | "kakao" | null>(null);
   const token = share.data ?? null;
   const empty = room.furniture.length === 0;
+  // 서버에 저장된 방으로 링크·글을 만들기 때문에 저장이 끝난 뒤에만
+  const unsaved = useEditor((s) => s.saveStatus !== "saved");
+  const hint = empty ? EMPTY_HINT : unsaved ? UNSAVED_HINT : undefined;
   // 이미 켜진 링크는 그대로 쓰고, 새로 켜는 것만 막음
-  const noShare = empty && !token;
+  const noShare = hint !== undefined && !token;
   useEffect(preloadKakao, []);
 
   const issue = async () => {
@@ -158,7 +162,7 @@ export function ShareBody({ roomId }: { roomId: string }) {
           type="button"
           disabled={busy !== null || share.isPending || noShare}
           onClick={copy}
-          title={noShare ? EMPTY_HINT : undefined}
+          title={noShare ? hint : undefined}
           className={`${ACTION} bg-primary text-white hover:bg-primary-hover`}
         >
           {busy === "copy" ? (
@@ -173,7 +177,7 @@ export function ShareBody({ roomId }: { roomId: string }) {
             type="button"
             disabled={busy !== null || share.isPending || noShare}
             onClick={kakao}
-            title={noShare ? EMPTY_HINT : undefined}
+            title={noShare ? hint : undefined}
             className={`${ACTION} bg-[#FEE500] text-[#191919] hover:brightness-95`}
           >
             <KakaoSymbol />
@@ -181,10 +185,10 @@ export function ShareBody({ roomId }: { roomId: string }) {
           </button>
         )}
       </div>
-      {empty ? (
+      {hint ? (
         <span
           aria-disabled="true"
-          title={EMPTY_HINT}
+          title={hint}
           className={`${ACTION} bg-surface text-ink-subtle`}
         >
           <Upload size={20} aria-hidden />

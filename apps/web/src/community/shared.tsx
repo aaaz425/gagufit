@@ -121,9 +121,12 @@ export function markFromList(id: string): void {
   }
 }
 
-export function openedFromList(id: string): boolean {
+// 읽으면 지움 - 남아 있으면 다른 경로로 같은 글에 들어와도 엉뚱한 곳으로 돌아감
+export function takeFromList(id: string): boolean {
   try {
-    return sessionStorage.getItem(FROM_LIST_KEY) === id;
+    const fromList = sessionStorage.getItem(FROM_LIST_KEY) === id;
+    sessionStorage.removeItem(FROM_LIST_KEY);
+    return fromList;
   } catch {
     return false;
   }

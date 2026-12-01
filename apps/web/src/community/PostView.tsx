@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Modal, ModalCancel } from "@/rooms/Modal";
 import { RoomViewer } from "@/share/RoomViewer";
 import { CommentSection } from "./CommentSection";
@@ -29,7 +29,7 @@ import {
   ConfirmDeleteModal,
   errorMessage,
   Badge,
-  openedFromList,
+  takeFromList,
   PageToast,
   useLoginGate,
 } from "./shared";
@@ -118,6 +118,10 @@ function PostBody({ post }: { post: PostDetail }) {
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const del = useDeletePost(post.id);
+  const fromList = useRef(false);
+  useEffect(() => {
+    if (takeFromList(post.id)) fromList.current = true;
+  }, [post.id]);
 
   // 방이 만들어진 뒤 편집기로 이동하는 동안도 막음
   const copying = copy.isPending || copy.isSuccess;
@@ -134,7 +138,7 @@ function PostBody({ post }: { post: PostDetail }) {
             href="/community"
             onClick={(e) => {
               // 목록에서 왔으면 브라우저 뒤로 가기와 같게
-              if (!openedFromList(post.id)) return;
+              if (!fromList.current) return;
               e.preventDefault();
               router.back();
             }}
@@ -208,7 +212,7 @@ function PostBody({ post }: { post: PostDetail }) {
                 type="button"
                 disabled={copying}
                 onClick={copyToMine}
-                className="flex h-11 items-center gap-2 rounded-sm bg-canvas px-3 text-sm font-semibold text-ink shadow-raised hover:bg-surface disabled:text-ink-subtle disabled:hover:bg-canvas md:h-9"
+                className="flex h-11 items-center gap-2 rounded-sm bg-canvas px-3 text-sm font-semibold text-ink shadow-raised hover:bg-surface disabled:bg-surface disabled:text-ink-subtle md:h-9"
               >
                 {copying && (
                   <LoaderCircle
@@ -217,7 +221,7 @@ function PostBody({ post }: { post: PostDetail }) {
                     aria-hidden
                   />
                 )}
-                내 방으로 복사
+                마이룸으로 복사
               </button>
             }
           />
