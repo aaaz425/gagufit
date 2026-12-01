@@ -213,12 +213,9 @@ function Form({ roomId }: { roomId: string }) {
 
   return (
     <div className="flex flex-col gap-6 rounded-md bg-canvas p-4 shadow-raised md:p-6">
-      <div className="flex flex-col gap-1.5">
-        <span className="block aspect-4/3 max-w-sm overflow-hidden rounded-sm bg-surface">
-          <RoomThumb room={record.room} />
-        </span>
-        <p className="text-xs text-ink-muted">지금 저장된 방 그대로 올라가요</p>
-      </div>
+      <span className="block aspect-4/3 max-w-sm overflow-hidden rounded-sm bg-surface">
+        <RoomThumb room={record.room} />
+      </span>
       <PostForm
         initial={{ title: record.room.name, description: "" }}
         submitLabel="올리기"
