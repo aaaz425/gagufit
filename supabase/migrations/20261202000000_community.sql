@@ -122,8 +122,9 @@ create table public.posts (
   description text not null default '' check (char_length(btrim(description)) <= 500),
   data jsonb not null check (
     octet_length(data::text) <= 50000
-    and jsonb_typeof(data -> 'schemaVersion') = 'number'
-    and jsonb_typeof(data -> 'room') = 'object'
+    -- 키가 없으면 null이라 check를 통과하므로 coalesce
+    and coalesce(jsonb_typeof(data -> 'schemaVersion') = 'number', false)
+    and coalesce(jsonb_typeof(data -> 'room') = 'object', false)
   ),
   -- 신고 5명 이상이면 자동으로 켜짐, 해제는 DB에서만
   hidden boolean not null default false,
