@@ -14,11 +14,8 @@ import {
   ChevronLeft,
   CloudOff,
   EyeOff,
-  Flag,
   LoaderCircle,
-  Pencil,
   SearchX,
-  Trash2,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -27,7 +24,12 @@ import { Modal, ModalCancel } from "@/rooms/Modal";
 import { RoomViewer } from "@/share/RoomViewer";
 import { CommentSection } from "./CommentSection";
 import { PostForm } from "./PostForm";
-import { ConfirmDeleteModal, errorMessage, useLoginGate } from "./shared";
+import {
+  ConfirmDeleteModal,
+  errorMessage,
+  MineBadge,
+  useLoginGate,
+} from "./shared";
 
 /** /community/[id] - 방 보기, 설명, 복사·신고, 댓글 */
 export function PostView({ id }: { id: string }) {
@@ -102,6 +104,9 @@ function Notice({
   );
 }
 
+const TEXT_BUTTON =
+  "flex h-11 items-center rounded-sm px-3 text-sm font-medium text-ink-muted hover:bg-surface hover:text-ink";
+
 function PostBody({ post }: { post: PostDetail }) {
   const router = useRouter();
   const gate = useLoginGate();
@@ -121,13 +126,46 @@ function PostBody({ post }: { post: PostDetail }) {
   return (
     <div className="flex flex-1 flex-col bg-surface">
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:px-10 md:py-10">
-        <Link
-          href="/community"
-          className="-ml-2 flex h-11 w-fit items-center gap-1 rounded-sm px-2 text-sm font-medium text-ink-muted hover:text-ink"
-        >
-          <ChevronLeft size={20} aria-hidden />
-          커뮤니티
-        </Link>
+        <div className="flex items-center justify-between gap-2">
+          <Link
+            href="/community"
+            className="-ml-2 flex h-11 w-fit items-center gap-1 rounded-sm px-2 text-sm font-medium text-ink-muted hover:text-ink"
+          >
+            <ChevronLeft size={20} aria-hidden />
+            집들이
+          </Link>
+          <div className="-mr-3 flex items-center">
+            {post.mine ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setEditing(true)}
+                  className={TEXT_BUTTON}
+                >
+                  수정
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleting(true)}
+                  className="flex h-11 items-center rounded-sm px-3 text-sm font-medium text-danger hover:bg-danger-soft"
+                >
+                  삭제
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                disabled={report.isSuccess || report.isPending}
+                onClick={() => {
+                  if (gate.pass()) report.mutate(post.id);
+                }}
+                className={`${TEXT_BUTTON} disabled:text-ink-subtle disabled:hover:bg-transparent`}
+              >
+                {report.isSuccess ? "신고했어요" : "신고"}
+              </button>
+            )}
+          </div>
+        </div>
 
         {post.hidden && (
           <p
@@ -145,6 +183,7 @@ function PostBody({ post }: { post: PostDetail }) {
           </h1>
           <p className="flex items-center gap-2 text-sm text-ink-muted">
             <span className="min-w-0 truncate">{post.nickname}</span>
+            {post.mine && <MineBadge />}
             <span aria-hidden className="h-3 w-px shrink-0 bg-border" />
             <span className="tabular-nums">
               {formatTimestamp(post.createdAt)}
@@ -153,7 +192,27 @@ function PostBody({ post }: { post: PostDetail }) {
         </header>
 
         <div className="overflow-hidden rounded-md border border-border bg-canvas">
-          <RoomViewer room={post.room} embedded />
+          <RoomViewer
+            room={post.room}
+            embedded
+            action={
+              <button
+                type="button"
+                disabled={copying}
+                onClick={copyToMine}
+                className="flex h-11 items-center gap-2 rounded-sm bg-canvas px-3 text-sm font-semibold text-ink shadow-raised hover:bg-surface disabled:text-ink-subtle disabled:hover:bg-canvas md:h-9"
+              >
+                {copying && (
+                  <LoaderCircle
+                    size={16}
+                    className="animate-spin"
+                    aria-hidden
+                  />
+                )}
+                내 방으로 복사
+              </button>
+            }
+          />
         </div>
 
         {post.description && (
@@ -162,51 +221,6 @@ function PostBody({ post }: { post: PostDetail }) {
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={copying}
-            onClick={copyToMine}
-            className="flex h-11 items-center gap-2 rounded-sm bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover disabled:bg-surface disabled:text-ink-subtle disabled:hover:bg-surface"
-          >
-            {copying && (
-              <LoaderCircle size={16} className="animate-spin" aria-hidden />
-            )}
-            내 방으로 복사
-          </button>
-          {post.mine ? (
-            <>
-              <button
-                type="button"
-                onClick={() => setEditing(true)}
-                className="flex h-11 items-center gap-1.5 rounded-sm border border-border bg-canvas px-4 text-sm font-semibold text-ink hover:bg-surface"
-              >
-                <Pencil size={16} aria-hidden />
-                수정
-              </button>
-              <button
-                type="button"
-                onClick={() => setDeleting(true)}
-                className="flex h-11 items-center gap-1.5 rounded-sm px-4 text-sm font-semibold text-danger hover:bg-danger-soft"
-              >
-                <Trash2 size={16} aria-hidden />
-                삭제
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              disabled={report.isSuccess || report.isPending}
-              onClick={() => {
-                if (gate.pass()) report.mutate(post.id);
-              }}
-              className="ml-auto flex h-11 items-center gap-1.5 rounded-sm px-3 text-sm text-ink-muted hover:bg-canvas hover:text-ink disabled:text-ink-subtle disabled:hover:bg-transparent"
-            >
-              <Flag size={16} aria-hidden />
-              {report.isSuccess ? "신고했어요" : "신고"}
-            </button>
-          )}
-        </div>
         {copy.isError && (
           <p role="alert" className="text-sm text-danger">
             방을 복사하지 못했어요. 다시 시도해 주세요

@@ -9,13 +9,14 @@ import {
   type Comment,
 } from "@gagufit/api";
 import { formatTimestamp } from "@gagufit/core";
-import { Flag, LoaderCircle, Trash2 } from "lucide-react";
+import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import {
   ConfirmDeleteModal,
   Counter,
   errorMessage,
   FIELD,
+  MineBadge,
   useLoginGate,
 } from "./shared";
 
@@ -156,6 +157,7 @@ function CommentItem({
         <span className="min-w-0 truncate font-semibold text-ink">
           {comment.nickname}
         </span>
+        {comment.mine && <MineBadge label="내 댓글" />}
         <span className="shrink-0 tabular-nums">
           {formatTimestamp(comment.createdAt)}
         </span>
@@ -163,11 +165,10 @@ function CommentItem({
           {comment.mine ? (
             <button
               type="button"
-              aria-label="댓글 삭제"
               onClick={onDelete}
-              className="flex size-11 items-center justify-center rounded-sm text-ink-muted hover:bg-danger-soft hover:text-danger"
+              className="flex h-11 items-center rounded-sm px-3 text-xs font-medium text-danger hover:bg-danger-soft"
             >
-              <Trash2 size={16} aria-hidden />
+              삭제
             </button>
           ) : (
             <button
@@ -176,9 +177,8 @@ function CommentItem({
               onClick={() => {
                 if (gate.pass()) report.mutate(comment.id);
               }}
-              className="flex h-11 items-center gap-1 rounded-sm px-2 text-xs text-ink-muted hover:bg-surface hover:text-ink disabled:text-ink-subtle disabled:hover:bg-transparent"
+              className="flex h-11 items-center rounded-sm px-3 text-xs font-medium text-ink-muted hover:bg-surface hover:text-ink disabled:text-ink-subtle disabled:hover:bg-transparent"
             >
-              <Flag size={16} aria-hidden />
               {reported ? "신고함" : "신고"}
             </button>
           )}
