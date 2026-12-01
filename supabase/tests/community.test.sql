@@ -1,7 +1,7 @@
 -- 커뮤니티 권한·제한 테스트 - 로컬에서 `supabase test db`로 실행, 끝에 롤백해 데이터를 남기지 않음
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(17);
+select plan(18);
 
 -- 계정: a 작성자, b 다른 사람, c 글 도배, d 댓글 도배, e 신고 도배, r1~r5 신고자, anon 익명
 insert into auth.users (id, is_anonymous)
@@ -129,6 +129,10 @@ insert into public.reports (post_id) values ('10000000-0000-4000-8000-0000000000
 select throws_ok(
   $$insert into public.reports (post_id) values ('10000000-0000-4000-8000-000000000001')$$,
   '23505', null, '같은 글을 두 번 신고할 수 없음'
+);
+select is(
+  (select reported from public.posts_public where id = '10000000-0000-4000-8000-000000000001'),
+  true, '내가 신고한 글은 reported가 true'
 );
 select pg_temp.as_user('00000000-0000-4000-8000-000000000007');
 insert into public.reports (post_id) values ('10000000-0000-4000-8000-000000000001');

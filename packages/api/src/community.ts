@@ -56,6 +56,8 @@ export type PostSummary = {
   mine: boolean;
   /** 신고로 숨겨짐 - 작성자에게만 보임 */
   hidden: boolean;
+  /** 내가 이미 신고함 */
+  reported: boolean;
   room: Room;
 };
 
@@ -73,10 +75,11 @@ type PostRow = {
   nickname: string;
   mine: boolean;
   comment_count: number;
+  reported: boolean;
 };
 
 const LIST_COLUMNS =
-  "id, title, data, created_at, hidden, nickname, mine, comment_count";
+  "id, title, data, created_at, hidden, nickname, mine, comment_count, reported";
 
 function toSummary(r: PostRow): PostSummary {
   return {
@@ -87,6 +90,7 @@ function toSummary(r: PostRow): PostSummary {
     createdAt: r.created_at,
     mine: r.mine,
     hidden: r.hidden,
+    reported: r.reported,
     room: migrate(r.data).room,
   };
 }
@@ -207,6 +211,8 @@ export type Comment = {
   mine: boolean;
   /** 신고로 숨겨짐 - 작성자에게만 보임 */
   hidden: boolean;
+  /** 내가 이미 신고함 */
+  reported: boolean;
 };
 
 // 오래된 순 - 대댓글 없음
@@ -217,7 +223,7 @@ export async function listComments(
   if (!UUID.test(postId)) return [];
   const { data, error } = await client
     .from("post_comments_public")
-    .select("id, body, nickname, created_at, mine, hidden")
+    .select("id, body, nickname, created_at, mine, hidden, reported")
     .eq("post_id", postId)
     .order("created_at", { ascending: true })
     .order("id", { ascending: true })
@@ -230,6 +236,7 @@ export async function listComments(
     createdAt: r.created_at,
     mine: r.mine,
     hidden: r.hidden,
+    reported: r.reported,
   }));
 }
 

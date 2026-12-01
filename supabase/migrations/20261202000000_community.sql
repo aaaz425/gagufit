@@ -321,7 +321,12 @@ select
   (
     select count(*) from public.post_comments c
     where c.post_id = p.id and not c.hidden
-  )::int as comment_count
+  )::int as comment_count,
+  -- 내가 이미 신고했는지 - 다른 사람의 신고는 알 수 없음
+  exists (
+    select 1 from public.reports r
+    where r.post_id = p.id and r.reporter_id = (select auth.uid())
+  ) as reported
 from public.posts p
 join public.profiles pr on pr.user_id = p.author_id
 where not p.hidden or p.author_id = (select auth.uid());
@@ -334,7 +339,11 @@ select
   c.created_at,
   c.hidden,
   pr.nickname,
-  c.author_id = (select auth.uid()) as mine
+  c.author_id = (select auth.uid()) as mine,
+  exists (
+    select 1 from public.reports r
+    where r.comment_id = c.id and r.reporter_id = (select auth.uid())
+  ) as reported
 from public.post_comments c
 join public.posts p on p.id = c.post_id
 join public.profiles pr on pr.user_id = c.author_id

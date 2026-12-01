@@ -59,6 +59,7 @@ const row = (i: number) => ({
   nickname: "포근한소파1234",
   mine: false,
   comment_count: 0,
+  reported: false,
 });
 
 describe("listPosts", () => {

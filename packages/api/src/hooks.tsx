@@ -404,14 +404,23 @@ export function useDeleteComment(postId: string) {
   });
 }
 
+// 신고 여부(reported)가 목록·상세·댓글에 들어 있어 함께 다시 읽음
 export function useReportPost() {
   const client = useClient();
-  return useMutation({ mutationFn: (id: string) => reportPost(client, id) });
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => reportPost(client, id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["community"] }),
+  });
 }
 
 export function useReportComment() {
   const client = useClient();
-  return useMutation({ mutationFn: (id: string) => reportComment(client, id) });
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => reportComment(client, id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["community"] }),
+  });
 }
 
 export function useNickname(enabled: boolean) {
