@@ -184,7 +184,7 @@ export function ShareBody({ roomId }: { roomId: string }) {
         className={`${ACTION} border border-border bg-canvas text-ink hover:bg-surface`}
       >
         <Upload size={20} aria-hidden />
-        게시판에 올리기
+        집들이에 올리기
       </Link>
       {token && (
         <button

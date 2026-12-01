@@ -65,7 +65,7 @@ export function PostView({ id }: { id: string }) {
             href="/community"
             className="flex h-11 items-center rounded-sm bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover"
           >
-            커뮤니티로
+            집들이로
           </Link>
         }
       />

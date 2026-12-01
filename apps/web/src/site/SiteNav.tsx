@@ -11,7 +11,7 @@ import { Container } from "./Container";
 const LINKS = [
   { href: "/rooms?new=1", label: "방 만들기", path: null },
   { href: "/rooms", label: "내 방", path: "/rooms" },
-  { href: "/community", label: "커뮤니티", path: "/community" },
+  { href: "/community", label: "집들이", path: "/community" },
   { href: "/settings", label: "설정", path: "/settings" },
 ];
 

@@ -4,7 +4,7 @@ import { EyeOff, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { RoomThumb } from "@/rooms/RoomThumb";
 
-/** 게시판 카드 - 방 썸네일 + 제목 + 닉네임 + 댓글 수 + 날짜 */
+/** 집들이 카드 - 방 썸네일 + 제목 + 닉네임 + 댓글 수 + 날짜 */
 export function PostCard({ post }: { post: PostSummary }) {
   return (
     <Link
