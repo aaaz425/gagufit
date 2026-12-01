@@ -58,10 +58,14 @@ Supabase 운영 프로젝트 + Vercel + gagufit.com
 7. 함수 리전 서울 - 직접
    - Settings > Functions > Function Region `Seoul, South Korea (icn1)`
    - `vercel.json` 추가 없이 대시보드로만 지정
-8. 문서만 바뀐 커밋은 빌드 생략 - 직접
+8. main 외 브랜치·문서만 바뀐 커밋은 빌드 생략 - 직접
    - Settings > Git > Ignored Build Step > Custom
-   - `git diff --quiet HEAD^ HEAD -- ':/' ':/!*.md' ':/!.claude' ':/!docs'`
+   - `[ "$VERCEL_GIT_COMMIT_REF" != "main" ] || git diff --quiet HEAD^ HEAD -- ':/' ':/!*.md' ':/!.claude' ':/!docs'`
    - 종료 코드 0이면 빌드 생략, `:/`는 Root Directory와 상관없이 저장소 루트 기준
+   - main 외 브랜치는 항상 생략 - Preview 배포 없음, 필요하면 대시보드에서 수동 배포
+   - 이유 - 배포마다 함수가 쌓여 Hobby Functions Storage 10GB 한도를 채움 (`docs/perf/function-bundle.md`)
+   - Settings > Environment Variables의 "Automatically Expose System Environment Variables" 켜짐 확인 (`VERCEL_GIT_COMMIT_REF` 필요)
+   - 적용 여부 미확인 - 써 보고 결과를 여기에 기록 예정
 9. 환경변수 - 직접
    - Settings > Environment Variables, Production에 입력
    - `NEXT_PUBLIC_*`는 빌드 때 박힘 - 값 변경 시 재배포
