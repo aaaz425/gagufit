@@ -11,6 +11,7 @@ import {
 import { formatTimestamp } from "@gagufit/core";
 import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
+import { ReportButton } from "./ReportButton";
 import {
   ConfirmDeleteModal,
   Counter,
@@ -150,7 +151,6 @@ function CommentItem({
   onDelete: () => void;
 }) {
   const report = useReportComment();
-  const reported = report.isSuccess;
   return (
     <li className="flex flex-col gap-1 border-b border-border py-3">
       <div className="flex items-center gap-2 text-xs text-ink-muted">
@@ -171,16 +171,13 @@ function CommentItem({
               삭제
             </button>
           ) : (
-            <button
-              type="button"
-              disabled={reported || report.isPending}
-              onClick={() => {
-                if (gate.pass()) report.mutate(comment.id);
-              }}
-              className="flex h-11 items-center rounded-sm px-3 text-xs font-medium text-ink-muted hover:bg-surface hover:text-ink disabled:text-ink-subtle disabled:hover:bg-transparent"
-            >
-              {reported ? "신고함" : "신고"}
-            </button>
+            <ReportButton
+              target="댓글"
+              reported={comment.reported}
+              gate={gate}
+              className="flex h-11 items-center rounded-sm px-3 text-xs font-medium text-ink-muted hover:bg-surface hover:text-ink"
+              report={() => report.mutateAsync(comment.id)}
+            />
           )}
         </span>
       </div>
@@ -192,11 +189,6 @@ function CommentItem({
       <p className="text-sm break-words whitespace-pre-wrap text-ink">
         {comment.body}
       </p>
-      {report.isError && (
-        <p role="alert" className="text-xs text-danger">
-          {errorMessage(report.error, "신고하지 못했어요. 다시 시도해 주세요")}
-        </p>
-      )}
     </li>
   );
 }

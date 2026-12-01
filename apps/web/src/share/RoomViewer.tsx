@@ -6,7 +6,6 @@ import { EditorLayout, useIsDesktop } from "@/editor/Editor";
 import { EditorLoading } from "@/editor/EditorLoading";
 import { PlanCanvas } from "@/editor/plan/PlanCanvas";
 import { useEditor } from "@/editor/store";
-import { Toast } from "@/editor/Toast";
 import { ViewSwitch } from "@/editor/TopBar";
 import { View3D } from "@/editor/View3D";
 
@@ -56,11 +55,11 @@ function EmbeddedView({ action }: { action?: ReactNode }) {
       ) : (
         <View3D compact={!desktop} embedded />
       )}
-      <div className="absolute top-3 left-3 z-10">
+      {/* 캔버스(surface) 위에서도 토글 바탕이 보이게 편집기 상단 바처럼 canvas 바탕에 올림 */}
+      <div className="absolute top-3 left-3 z-10 rounded-full bg-canvas shadow-raised">
         <ViewSwitch />
       </div>
       {action && <div className="absolute top-3 right-3 z-10">{action}</div>}
-      <Toast bottom={16} />
     </div>
   );
 }

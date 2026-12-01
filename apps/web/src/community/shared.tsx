@@ -4,6 +4,7 @@ import { CommunityError, useAccount } from "@gagufit/api";
 import { LoaderCircle } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { LoginModal } from "@/auth/LoginModal";
+import { Toast } from "@/editor/Toast";
 import { BUTTON_DANGER, Modal, ModalActions, ModalCancel } from "@/rooms/Modal";
 
 /** 쓰기 오류 문구 - 도배 제한·로그인 필요는 이유를 알려 줌 */
@@ -98,5 +99,14 @@ export function MineBadge({ label = "내 글" }: { label?: string }) {
     <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary">
       {label}
     </span>
+  );
+}
+
+/** 쇼룸 화면 토스트 - 편집기 토스트를 화면 아래 가운데에 고정해 재사용, showToast는 편집기 스토어 */
+export function PageToast() {
+  return (
+    <div className="pointer-events-none fixed inset-0 z-40">
+      <Toast bottom={24} />
+    </div>
   );
 }

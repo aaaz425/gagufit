@@ -24,10 +24,12 @@ import { Modal, ModalCancel } from "@/rooms/Modal";
 import { RoomViewer } from "@/share/RoomViewer";
 import { CommentSection } from "./CommentSection";
 import { PostForm } from "./PostForm";
+import { ReportButton } from "./ReportButton";
 import {
   ConfirmDeleteModal,
   errorMessage,
   MineBadge,
+  PageToast,
   useLoginGate,
 } from "./shared";
 
@@ -178,16 +180,13 @@ function PostBody({ post }: { post: PostDetail }) {
                   </button>
                 </>
               ) : (
-                <button
-                  type="button"
-                  disabled={report.isSuccess || report.isPending}
-                  onClick={() => {
-                    if (gate.pass()) report.mutate(post.id);
-                  }}
-                  className={`${TEXT_BUTTON} disabled:text-ink-subtle disabled:hover:bg-transparent`}
-                >
-                  {report.isSuccess ? "신고했어요" : "신고"}
-                </button>
+                <ReportButton
+                  target="글"
+                  reported={post.reported}
+                  gate={gate}
+                  className={TEXT_BUTTON}
+                  report={() => report.mutateAsync(post.id)}
+                />
               )}
             </div>
           </div>
@@ -228,14 +227,6 @@ function PostBody({ post }: { post: PostDetail }) {
             방을 복사하지 못했어요. 다시 시도해 주세요
           </p>
         )}
-        {report.isError && (
-          <p role="alert" className="text-sm text-danger">
-            {errorMessage(
-              report.error,
-              "신고하지 못했어요. 다시 시도해 주세요",
-            )}
-          </p>
-        )}
 
         <hr className="border-border" />
         <CommentSection postId={post.id} />
@@ -260,6 +251,7 @@ function PostBody({ post }: { post: PostDetail }) {
         />
       )}
       {gate.modal}
+      <PageToast />
     </div>
   );
 }
