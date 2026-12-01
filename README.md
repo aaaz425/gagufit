@@ -15,14 +15,15 @@ pnpm dev
 
 ## 명령어
 
-| 명령어           | 내용          |
-| ---------------- | ------------- |
-| `pnpm dev`       | 개발 서버     |
-| `pnpm build`     | 빌드          |
-| `pnpm lint`      | ESLint        |
-| `pnpm typecheck` | 타입 검사     |
-| `pnpm test`      | 테스트        |
-| `pnpm format`    | Prettier 적용 |
+| 명령어             | 내용                        |
+| ------------------ | --------------------------- |
+| `pnpm dev`         | 개발 서버                   |
+| `pnpm build`       | 빌드                        |
+| `pnpm lint`        | ESLint                      |
+| `pnpm typecheck`   | 타입 검사                   |
+| `pnpm test`        | 테스트                      |
+| `pnpm format`      | Prettier 적용               |
+| `supabase test db` | DB 테스트(pgTAP), 로컬 전용 |
 
 ## 문서
 
