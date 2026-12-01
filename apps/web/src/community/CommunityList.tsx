@@ -67,12 +67,12 @@ export function CommunityList() {
           </Link>
         </header>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-start gap-2">
           <div className="relative min-w-0 flex-1">
             <div
               role="group"
               aria-label="방 크기"
-              className="flex [scrollbar-width:none] gap-2 overflow-x-auto pr-8 [&::-webkit-scrollbar]:hidden"
+              className="chip-scroll flex gap-2 overflow-x-auto pr-8"
             >
               {(Object.keys(AREA_FILTERS) as AreaFilter[]).map((key) => (
                 <Chip
