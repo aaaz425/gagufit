@@ -31,7 +31,7 @@ export function ComposeView() {
           <ChevronLeft size={20} aria-hidden />
           쇼룸
         </Link>
-        <h1 className="text-2xl font-extrabold text-ink">쇼룸에 올리기</h1>
+        <h1 className="sr-only">쇼룸에 올리기</h1>
 
         {!account.data ? (
           <div aria-hidden className="h-40 rounded-md bg-canvas" />
@@ -39,10 +39,6 @@ export function ComposeView() {
           <div className="flex flex-col items-start gap-3 rounded-md bg-canvas p-6 shadow-raised">
             <p className="text-base font-bold text-ink">
               로그인하면 방을 올릴 수 있어요
-            </p>
-            <p className="text-sm text-ink-muted">
-              올린 글에는 자동으로 정해진 닉네임이 표시돼요. 닉네임은 설정에서
-              바꿀 수 있어요
             </p>
             <button
               type="button"
@@ -217,12 +213,12 @@ function Form({ roomId }: { roomId: string }) {
 
   return (
     <div className="flex flex-col gap-6 rounded-md bg-canvas p-4 shadow-raised md:p-6">
-      <span className="block aspect-4/3 max-w-sm overflow-hidden rounded-sm bg-surface">
-        <RoomThumb room={record.room} />
-      </span>
-      <p className="text-sm text-ink-muted">
-        지금 저장된 방 그대로 올라가요. 올린 뒤에 방을 고쳐도 글은 바뀌지 않아요
-      </p>
+      <div className="flex flex-col gap-1.5">
+        <span className="block aspect-4/3 max-w-sm overflow-hidden rounded-sm bg-surface">
+          <RoomThumb room={record.room} />
+        </span>
+        <p className="text-xs text-ink-muted">지금 저장된 방 그대로 올라가요</p>
+      </div>
       <PostForm
         initial={{ title: record.room.name, description: "" }}
         submitLabel="올리기"

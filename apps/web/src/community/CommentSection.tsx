@@ -49,9 +49,7 @@ export function CommentSection({ postId }: { postId: string }) {
           </button>
         </p>
       ) : list && list.length === 0 ? (
-        <p className="py-4 text-sm text-ink-muted">
-          아직 댓글이 없어요. 첫 댓글을 남겨 보세요
-        </p>
+        <p className="py-4 text-sm text-ink-muted">아직 댓글이 없어요</p>
       ) : (
         <ul className="flex flex-col">
           {list?.map((c) => (
@@ -108,11 +106,7 @@ function CommentForm({ postId, gate }: { postId: string; gate: Gate }) {
         aria-label="댓글"
         value={body}
         rows={3}
-        placeholder={
-          gate.anonymous
-            ? "댓글을 남겨요. 등록할 때 로그인이 필요해요"
-            : "댓글을 남겨요"
-        }
+        placeholder="댓글을 남겨요"
         onChange={(e) => setBody(e.target.value)}
         className={`${FIELD} resize-y py-2`}
       />

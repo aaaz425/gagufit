@@ -17,7 +17,7 @@ export function CommunityList() {
           <div className="flex min-w-0 flex-col gap-2">
             <h1 className="text-2xl font-extrabold text-ink">쇼룸</h1>
             <p className="text-sm text-balance text-ink-muted">
-              다른 사람의 방을 구경하고 내 방으로 가져와 보세요
+              다른 사람의 방을 구경해요
             </p>
           </div>
           <Link
@@ -48,9 +48,6 @@ export function CommunityList() {
             </span>
             <p className="text-base font-bold text-ink">
               아직 올라온 방이 없어요
-            </p>
-            <p className="text-sm text-ink-muted">
-              첫 번째로 내 방을 올려 보세요
             </p>
           </div>
         ) : (

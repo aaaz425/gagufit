@@ -115,9 +115,8 @@ function NicknameForm({
           <Counter value={value} max={COMMUNITY_LIMITS.nickname.max} />
         </div>
         <p className="text-xs text-ink-muted">
-          {COMMUNITY_LIMITS.nickname.min}~{COMMUNITY_LIMITS.nickname.max}자,
-          한글·영문·숫자만 쓸 수 있고 단어 사이 공백은 하나만 넣을 수 있어요.
-          다른 사람과 겹치는 이름은 쓸 수 없어요
+          한글·영문·숫자, {COMMUNITY_LIMITS.nickname.min}~
+          {COMMUNITY_LIMITS.nickname.max}자
         </p>
       </div>
       <ModalActions>

@@ -48,7 +48,6 @@ export function ReportButton({
           onClose={() => setOpen(false)}
         >
           <ConfirmBody
-            target={target}
             report={report}
             onDone={() => showToast({ message: "신고했어요" })}
           />
@@ -59,11 +58,9 @@ export function ReportButton({
 }
 
 function ConfirmBody({
-  target,
   report,
   onDone,
 }: {
-  target: string;
   report: () => Promise<unknown>;
   onDone: () => void;
 }) {
@@ -85,9 +82,6 @@ function ConfirmBody({
   };
   return (
     <>
-      <p className="px-6 pt-2 text-sm text-ink-muted">
-        서로 다른 5명이 신고하면 이 {target}은 다른 사람에게 보이지 않게 돼요
-      </p>
       {error && (
         <p role="alert" className="px-6 pt-2 text-sm text-danger">
           {error}

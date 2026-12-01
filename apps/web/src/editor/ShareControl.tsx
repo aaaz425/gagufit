@@ -184,7 +184,7 @@ export function ShareBody({ roomId }: { roomId: string }) {
       </div>
       {empty && (
         <p className="text-sm text-ink-muted">
-          가구를 하나 이상 놓아야 공유하거나 쇼룸에 올릴 수 있어요
+          가구를 하나 이상 놓아야 공유할 수 있어요
         </p>
       )}
       {empty ? (
