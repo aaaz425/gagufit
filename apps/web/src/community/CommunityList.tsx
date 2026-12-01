@@ -57,19 +57,13 @@ export function CommunityList() {
   return (
     <div className="flex flex-1 flex-col bg-surface">
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-6 md:px-10 md:py-10">
-        <header className="flex items-end justify-between gap-3 pb-2">
-          <div className="flex min-w-0 flex-col gap-2">
-            <h1 className="text-2xl font-extrabold text-ink">쇼룸</h1>
-            <p className="text-sm text-balance text-ink-muted">
-              다른 사람의 방을 구경해요
-            </p>
-          </div>
+        <header className="flex items-center justify-between gap-3 pb-2">
+          <h1 className="min-w-0 text-2xl font-extrabold text-ink">쇼룸</h1>
           <Link
             href="/community/new"
             className="flex h-11 shrink-0 items-center gap-1.5 rounded-sm bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover"
           >
-            <Plus size={20} aria-hidden />
-            쇼룸에 올리기
+            <Plus size={20} aria-hidden />내 방 올리기
           </Link>
         </header>
 
