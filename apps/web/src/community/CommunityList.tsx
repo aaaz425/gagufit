@@ -1,13 +1,51 @@
 "use client";
 
-import { usePosts } from "@gagufit/api";
+import {
+  AREA_FILTERS,
+  usePosts,
+  type AreaFilter,
+  type PostSort,
+} from "@gagufit/api";
 import { CloudOff, LoaderCircle, Plus, Users } from "lucide-react";
+import type { ReactNode } from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { PostCard } from "./PostCard";
 
-/** /community - 다른 사람이 올린 방, 최신순 20개씩 */
+const SORTS: Record<PostSort, string> = {
+  latest: "최신순",
+  likes: "추천순",
+  comments: "댓글 많은 순",
+};
+
+/** URL 쿼리 값이 모르는 값이면 기본값 */
+function pick<T extends string>(
+  value: string | null,
+  options: Record<T, unknown>,
+  fallback: T,
+): T {
+  return value !== null && Object.hasOwn(options, value)
+    ? (value as T)
+    : fallback;
+}
+
+/** /community - 다른 사람이 올린 방, 20개씩, 정렬·평수 구간은 URL 쿼리에 남김 */
 export function CommunityList() {
-  const posts = usePosts();
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const sort = pick(params.get("sort"), SORTS, "latest");
+  const area = pick(params.get("area"), AREA_FILTERS, "all");
+  const posts = usePosts({ sort, area });
+  const setParam = (key: "sort" | "area", value: string, fallback: string) => {
+    const next = new URLSearchParams(params.toString());
+    if (value === fallback) next.delete(key);
+    else next.set(key, value);
+    const query = next.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
+    });
+  };
   const list = posts.data?.pages.flatMap((p) => p.posts);
 
   return (
@@ -29,6 +67,31 @@ export function CommunityList() {
           </Link>
         </header>
 
+        <div className="flex flex-col gap-2">
+          <ChipRow label="정렬">
+            {(Object.keys(SORTS) as PostSort[]).map((key) => (
+              <Chip
+                key={key}
+                on={sort === key}
+                onClick={() => setParam("sort", key, "latest")}
+              >
+                {SORTS[key]}
+              </Chip>
+            ))}
+          </ChipRow>
+          <ChipRow label="방 크기">
+            {(Object.keys(AREA_FILTERS) as AreaFilter[]).map((key) => (
+              <Chip
+                key={key}
+                on={area === key}
+                onClick={() => setParam("area", key, "all")}
+              >
+                {AREA_FILTERS[key].label}
+              </Chip>
+            ))}
+          </ChipRow>
+        </div>
+
         {posts.isError ? (
           <div className="flex flex-col items-center gap-3 py-16 text-center">
             <CloudOff size={28} className="text-ink-muted" aria-hidden />
@@ -47,7 +110,9 @@ export function CommunityList() {
               <Users size={28} aria-hidden />
             </span>
             <p className="text-base font-bold text-ink">
-              아직 올라온 방이 없어요
+              {area === "all"
+                ? "아직 올라온 방이 없어요"
+                : "조건에 맞는 방이 없어요"}
             </p>
           </div>
         ) : (
@@ -89,6 +154,39 @@ export function CommunityList() {
         )}
       </main>
     </div>
+  );
+}
+
+function ChipRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+      {children}
+    </div>
+  );
+}
+
+function Chip({
+  on,
+  onClick,
+  children,
+}: {
+  on: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={`h-10 rounded-full px-4 text-sm transition-colors duration-(--duration-fast) active:scale-[0.97] ${
+        on
+          ? "bg-primary-soft font-semibold text-primary"
+          : "bg-surface font-medium text-ink-muted hover:text-ink"
+      }`}
+    >
+      {children}
+    </button>
   );
 }
 

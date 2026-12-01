@@ -6,6 +6,7 @@ import {
   usePost,
   useProducts,
   useReportPost,
+  useSetLike,
   useUpdatePost,
   type PostDetail,
 } from "@gagufit/api";
@@ -14,6 +15,7 @@ import {
   ChevronLeft,
   CloudOff,
   EyeOff,
+  Heart,
   LoaderCircle,
   SearchX,
 } from "lucide-react";
@@ -132,6 +134,7 @@ function PostBody({
   const gate = useLoginGate();
   const copy = useCreateRoom();
   const report = useReportPost();
+  const like = useSetLike(post.id);
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const del = useDeletePost(post.id);
@@ -243,6 +246,32 @@ function PostBody({
         {post.description && (
           <p className="text-base break-words whitespace-pre-wrap text-ink">
             {post.description}
+          </p>
+        )}
+
+        <button
+          type="button"
+          aria-pressed={post.liked}
+          disabled={like.isPending}
+          onClick={() => {
+            if (gate.pass()) like.mutate(!post.liked);
+          }}
+          className={`flex h-11 w-fit items-center gap-2 rounded-full px-4 text-sm tabular-nums transition-colors duration-(--duration-fast) active:scale-[0.97] ${
+            post.liked
+              ? "bg-primary-soft font-semibold text-primary"
+              : "bg-surface font-medium text-ink-muted hover:text-ink"
+          }`}
+        >
+          <Heart
+            size={16}
+            fill={post.liked ? "currentColor" : "none"}
+            aria-hidden
+          />
+          추천 {post.likeCount}
+        </button>
+        {like.isError && (
+          <p role="alert" className="text-sm text-danger">
+            {errorMessage(like.error, "추천하지 못했어요. 다시 시도해 주세요")}
           </p>
         )}
 
