@@ -13,6 +13,7 @@ import { useState } from "react";
 import { LoginModal } from "@/auth/LoginModal";
 import { PROVIDER_LABELS } from "@/auth/providers";
 import { callbackUrl, savePending } from "@/auth/redirect";
+import { markWithdrawn } from "@/auth/withdrawn";
 import {
   BUTTON_DANGER,
   BUTTON_PRIMARY,
@@ -135,7 +136,10 @@ function WithdrawModal({
               reauth.mutate({ provider, redirectTo: callbackUrl() });
             } else {
               del.mutate(undefined, {
-                onSuccess: () => router.replace("/withdrawn"),
+                onSuccess: () => {
+                  markWithdrawn();
+                  router.replace("/withdrawn");
+                },
               });
             }
           }}

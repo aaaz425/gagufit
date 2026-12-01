@@ -14,6 +14,7 @@ import { HandoffModal } from "./HandoffModal";
 import { PROVIDER_LABELS } from "./providers";
 import { clearPending, readPending } from "./redirect";
 import { unlinkProvider } from "./unlink";
+import { markWithdrawn } from "./withdrawn";
 
 type View =
   | { kind: "working" }
@@ -81,9 +82,8 @@ export function CallbackView() {
               (await unlinkProvider(provider, providerToken)));
           await deleteAccount.mutateAsync();
           clearPending();
-          router.replace(
-            unlinked ? "/withdrawn" : `/withdrawn?unlink-failed=${provider}`,
-          );
+          markWithdrawn(unlinked ? null : provider);
+          router.replace("/withdrawn");
           return;
         }
         const count = await complete.mutateAsync(code);
