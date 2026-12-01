@@ -152,7 +152,7 @@ export function useDeleteRoom() {
   });
 }
 
-// 내 방의 공유 토큰 - 꺼져 있으면 null
+// 마이룸의 공유 토큰 - 꺼져 있으면 null
 export function useRoomShare(roomId: string) {
   const client = useClient();
   return useQuery({
@@ -434,12 +434,11 @@ export function useReportComment() {
   });
 }
 
-export function useNickname(enabled: boolean) {
+export function useNickname() {
   const client = useClient();
   return useQuery({
     queryKey: communityKeys.nickname,
     queryFn: () => getNickname(client),
-    enabled,
   });
 }
 

@@ -14,7 +14,7 @@ import {
 } from "./community";
 
 const room: Room = {
-  name: "내 방",
+  name: "마이룸",
   width: 300,
   depth: 300,
   height: 240,
@@ -142,6 +142,13 @@ describe("입력 검증", () => {
 });
 
 describe("서버 오류 구분", () => {
+  it("갱신된 행이 없는 댓글 수정은 unavailable", async () => {
+    const { client } = fake({ data: [] });
+    await expect(updateComment(client, "c", "고침")).rejects.toMatchObject({
+      kind: "unavailable",
+    });
+  });
+
   it("도배 제한", async () => {
     const { client } = fake({
       error: { code: "P0001", message: "rate_limited" },

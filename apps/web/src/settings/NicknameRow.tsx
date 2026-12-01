@@ -19,7 +19,7 @@ import {
 
 /** 설정 > 계정 - 쇼룸에 표시되는 닉네임, 소셜 계정 이름·사진은 받지 않음 */
 export function NicknameRow() {
-  const nickname = useNickname(true);
+  const nickname = useNickname();
   const [open, setOpen] = useState(false);
   return (
     <>

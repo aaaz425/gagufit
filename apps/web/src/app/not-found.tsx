@@ -31,7 +31,7 @@ export default function NotFound() {
             href="/rooms"
             className="flex h-11 items-center rounded-sm border border-border bg-canvas px-6 text-base font-semibold text-ink hover:bg-surface"
           >
-            내 방
+            마이룸
           </Link>
         </div>
       </main>

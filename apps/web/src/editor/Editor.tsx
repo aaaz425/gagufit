@@ -107,7 +107,7 @@ function LoadError({ onRetry }: { onRetry: () => void }) {
           href="/rooms"
           className="flex h-11 items-center rounded-sm border border-border bg-canvas px-5 text-sm font-semibold text-ink"
         >
-          내 방 목록으로
+          마이룸으로
         </Link>
         <button
           type="button"
@@ -139,7 +139,7 @@ function NotFound({
         href="/rooms"
         className="flex h-11 items-center rounded-sm bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover"
       >
-        내 방 목록으로
+        마이룸으로
       </Link>
     </main>
   );

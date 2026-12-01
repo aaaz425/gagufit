@@ -262,18 +262,20 @@ export async function addComment(
   if (error) fail(error);
 }
 
-// 본인의 숨겨지지 않은 댓글만 - 아니면 아무것도 바뀌지 않음
+// 본인의 숨겨지지 않은 댓글만 - 갱신된 행이 없으면(숨겨졌거나 지워짐) unavailable
 export async function updateComment(
   client: ApiClient,
   id: string,
   body: string,
 ): Promise<void> {
   const text = checked(body, LIMITS.comment);
-  const { error } = await client
+  const { data, error } = await client
     .from("post_comments")
     .update({ body: text })
-    .eq("id", id);
+    .eq("id", id)
+    .select("id");
   if (error) fail(error);
+  if (data.length === 0) throw new CommunityError("unavailable");
 }
 
 export async function deleteComment(

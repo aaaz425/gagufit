@@ -19,7 +19,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { Modal, ModalCancel } from "@/rooms/Modal";
 import { RoomViewer } from "@/share/RoomViewer";
 import { CommentSection } from "./CommentSection";
@@ -29,7 +35,7 @@ import {
   ConfirmDeleteModal,
   errorMessage,
   Badge,
-  openedFromList,
+  takeFromList,
   PageToast,
   useLoginGate,
 } from "./shared";
@@ -40,8 +46,13 @@ export function PostView({ id }: { id: string }) {
   // 방 보기의 상품 참고가·링크 카드용
   useProducts();
   const post = query.data;
+  // 글 읽기에 실패해도 표시가 남지 않게 바로 마운트되는 여기서 읽음
+  const fromList = useRef(false);
+  useEffect(() => {
+    if (takeFromList(id)) fromList.current = true;
+  }, [id]);
 
-  if (post) return <PostBody post={post} />;
+  if (post) return <PostBody post={post} fromList={fromList} />;
   if (query.isError)
     return (
       <Notice
@@ -110,7 +121,13 @@ function Notice({
 const TEXT_BUTTON =
   "flex h-11 items-center rounded-sm px-3 text-sm font-medium text-ink-muted hover:bg-surface hover:text-ink";
 
-function PostBody({ post }: { post: PostDetail }) {
+function PostBody({
+  post,
+  fromList,
+}: {
+  post: PostDetail;
+  fromList: RefObject<boolean>;
+}) {
   const router = useRouter();
   const gate = useLoginGate();
   const copy = useCreateRoom();
@@ -134,7 +151,7 @@ function PostBody({ post }: { post: PostDetail }) {
             href="/community"
             onClick={(e) => {
               // 목록에서 왔으면 브라우저 뒤로 가기와 같게
-              if (!openedFromList(post.id)) return;
+              if (!fromList.current) return;
               e.preventDefault();
               router.back();
             }}
@@ -208,7 +225,7 @@ function PostBody({ post }: { post: PostDetail }) {
                 type="button"
                 disabled={copying}
                 onClick={copyToMine}
-                className="flex h-11 items-center gap-2 rounded-sm bg-canvas px-3 text-sm font-semibold text-ink shadow-raised hover:bg-surface disabled:text-ink-subtle disabled:hover:bg-canvas md:h-9"
+                className="flex h-11 items-center gap-2 rounded-sm bg-canvas px-3 text-sm font-semibold text-ink shadow-raised hover:bg-surface disabled:bg-surface disabled:text-ink-subtle md:h-9"
               >
                 {copying && (
                   <LoaderCircle
@@ -217,7 +234,7 @@ function PostBody({ post }: { post: PostDetail }) {
                     aria-hidden
                   />
                 )}
-                내 방으로 복사
+                마이룸으로 복사
               </button>
             }
           />

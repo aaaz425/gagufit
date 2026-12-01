@@ -46,7 +46,7 @@ export function RoomList() {
     <div className="flex flex-1 flex-col bg-surface">
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-4 py-6 md:px-10 md:py-10">
         <header className="flex flex-col gap-2 pb-2">
-          <h1 className="text-2xl font-extrabold text-ink">내 방</h1>
+          <h1 className="text-2xl font-extrabold text-ink">마이룸</h1>
           {account.data && !account.data.isAnonymous ? (
             <p className="text-sm text-balance text-ink-muted">
               방은 내 계정에 저장돼요. 다른 기기에서도 로그인하면 이어볼 수
