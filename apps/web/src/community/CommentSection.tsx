@@ -18,7 +18,7 @@ import {
   Counter,
   errorMessage,
   FIELD,
-  MineBadge,
+  Badge,
   useLoginGate,
 } from "./shared";
 
@@ -156,7 +156,7 @@ function CommentItem({
         <span className="min-w-0 truncate font-semibold text-ink">
           {comment.nickname}
         </span>
-        {comment.byPostAuthor && <MineBadge label="작성자" />}
+        {comment.byPostAuthor && <Badge>작성자</Badge>}
         <span className="shrink-0 tabular-nums">
           {formatTimestamp(comment.createdAt)}
         </span>

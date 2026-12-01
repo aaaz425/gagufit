@@ -93,11 +93,10 @@ export function ConfirmDeleteModal({
   );
 }
 
-/** 내가 쓴 글 표시 - 닉네임 옆 */
-export function MineBadge({ label = "내 글" }: { label?: string }) {
+export function Badge({ children }: { children: ReactNode }) {
   return (
     <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary">
-      {label}
+      {children}
     </span>
   );
 }

@@ -28,7 +28,7 @@ import { ReportButton } from "./ReportButton";
 import {
   ConfirmDeleteModal,
   errorMessage,
-  MineBadge,
+  Badge,
   openedFromList,
   PageToast,
   useLoginGate,
@@ -162,7 +162,7 @@ function PostBody({ post }: { post: PostDetail }) {
           <div className="flex items-center justify-between gap-2">
             <p className="flex min-w-0 items-center gap-2 text-sm text-ink-muted">
               <span className="min-w-0 truncate">{post.nickname}</span>
-              {post.mine && <MineBadge />}
+              {post.mine && <Badge>내 글</Badge>}
               <span aria-hidden className="h-3 w-px shrink-0 bg-border" />
               <span className="tabular-nums">
                 {formatTimestamp(post.createdAt)}

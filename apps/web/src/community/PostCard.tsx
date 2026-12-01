@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { usePresence } from "@/motion";
 import { RoomThumb } from "@/rooms/RoomThumb";
-import { ConfirmDeleteModal, markFromList, MineBadge } from "./shared";
+import { ConfirmDeleteModal, markFromList, Badge } from "./shared";
 
 /** 쇼룸 카드 - 큰 방 썸네일 + 제목 + 닉네임 + 댓글 수 + 날짜, 내 글은 ⋮ 메뉴로 삭제 */
 export function PostCard({ post }: { post: PostSummary }) {
@@ -38,7 +38,7 @@ export function PostCard({ post }: { post: PostSummary }) {
           </span>
           <span className="flex items-center gap-2 text-sm text-ink-muted">
             <span className="min-w-0 truncate">{post.nickname}</span>
-            {post.mine && <MineBadge />}
+            {post.mine && <Badge>내 글</Badge>}
             <span aria-hidden className="h-3 w-px shrink-0 bg-border" />
             <span className="shrink-0 tabular-nums">
               {formatTimestamp(post.createdAt)}
