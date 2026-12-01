@@ -2,14 +2,20 @@
 
 import { useDeletePost, type PostSummary } from "@gagufit/api";
 import { formatTimestamp } from "@gagufit/core";
-import { EyeOff, MessageCircle, MoreVertical, Trash2 } from "lucide-react";
+import {
+  EyeOff,
+  Heart,
+  MessageCircle,
+  MoreVertical,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { usePresence } from "@/motion";
 import { RoomThumb } from "@/rooms/RoomThumb";
 import { ConfirmDeleteModal, markFromList, Badge } from "./shared";
 
-/** 쇼룸 카드 - 큰 방 썸네일 + 제목 + 닉네임 + 댓글 수 + 날짜, 내 글은 ⋮ 메뉴로 삭제 */
+/** 쇼룸 카드 - 큰 방 썸네일 + 제목 + 닉네임 + 추천·댓글 수 + 날짜, 내 글은 ⋮ 메뉴로 삭제 */
 export function PostCard({ post }: { post: PostSummary }) {
   return (
     <div className="relative rounded-md bg-canvas shadow-raised transition-shadow duration-(--duration-fast) ease-enter hover:shadow-floating">
@@ -43,10 +49,17 @@ export function PostCard({ post }: { post: PostSummary }) {
             <span className="shrink-0 tabular-nums">
               {formatTimestamp(post.createdAt)}
             </span>
-            <span className="ml-auto flex shrink-0 items-center gap-1 tabular-nums">
-              <MessageCircle size={14} aria-hidden />
-              <span className="sr-only">댓글</span>
-              {post.commentCount}
+            <span className="ml-auto flex shrink-0 items-center gap-3 tabular-nums">
+              <span className="flex items-center gap-1">
+                <Heart size={14} aria-hidden />
+                <span className="sr-only">추천</span>
+                {post.likeCount}
+              </span>
+              <span className="flex items-center gap-1">
+                <MessageCircle size={14} aria-hidden />
+                <span className="sr-only">댓글</span>
+                {post.commentCount}
+              </span>
             </span>
           </span>
         </span>

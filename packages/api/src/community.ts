@@ -14,6 +14,10 @@ export const NICKNAME_PATTERN = /^[가-힣A-Za-z0-9]+( [가-힣A-Za-z0-9]+)*$/;
 
 export const POSTS_PAGE_SIZE = 20;
 
+// 서버가 주는 timestamptz 문자열 - 커서가 or 필터에 들어가므로 이 모양만 허용
+const TIMESTAMP =
+  /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}(:?\d{2})?)$/;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // 로그인 필요 - 익명 계정은 쓰기 불가, 사용 불가 - 숨겨졌거나 지워진 글
@@ -51,6 +55,9 @@ export type PostSummary = {
   title: string;
   nickname: string;
   commentCount: number;
+  likeCount: number;
+  /** 내가 추천함 */
+  liked: boolean;
   createdAt: string;
   /** 내가 쓴 글 */
   mine: boolean;
@@ -75,11 +82,13 @@ type PostRow = {
   nickname: string;
   mine: boolean;
   comment_count: number;
+  like_count: number;
+  liked: boolean;
   reported: boolean;
 };
 
 const LIST_COLUMNS =
-  "id, title, data, created_at, hidden, nickname, mine, comment_count, reported";
+  "id, title, data, created_at, hidden, nickname, mine, comment_count, like_count, liked, reported";
 
 function toSummary(r: PostRow): PostSummary {
   return {
@@ -87,6 +96,8 @@ function toSummary(r: PostRow): PostSummary {
     title: r.title,
     nickname: r.nickname,
     commentCount: r.comment_count,
+    likeCount: r.like_count,
+    liked: r.liked,
     createdAt: r.created_at,
     mine: r.mine,
     hidden: r.hidden,
@@ -95,28 +106,72 @@ function toSummary(r: PostRow): PostSummary {
   };
 }
 
-// 커서 - 마지막 글의 "만든 시각|id", 시각은 서버가 준 문자열 그대로
-function decodeCursor(cursor: string): { at: string; id: string } {
-  const [at, id] = cursor.split("|");
-  if (!at || !UUID.test(id ?? "")) throw new CommunityError("invalid");
-  return { at, id };
+export type PostSort = "latest" | "likes" | "comments";
+
+const SORT_COLUMN = { likes: "like_count", comments: "comment_count" } as const;
+
+/** 방 면적 구간(평) - 경계값은 아래 구간에 포함, 3평은 "3평 이하" */
+export const AREA_FILTERS = {
+  all: { label: "전체" },
+  "to-3": { label: "3평 이하", max: 3 },
+  "3-5": { label: "3~5평", min: 3, max: 5 },
+  "5-8": { label: "5~8평", min: 5, max: 8 },
+  "from-8": { label: "8평 이상", min: 8 },
+} as const satisfies Record<
+  string,
+  { label: string; min?: number; max?: number }
+>;
+
+export type AreaFilter = keyof typeof AREA_FILTERS;
+
+// 1평 = 3.3058㎡
+const CM2_PER_PYEONG = 33058;
+
+export type PostListOptions = {
+  sort?: PostSort;
+  area?: AreaFilter;
+  cursor?: string | null;
+};
+
+// 커서 - 마지막 글의 "정렬값|만든 시각|id", 최신순은 정렬값 없이 "만든 시각|id", 시각은 서버가 준 문자열 그대로
+function decodeCursor(
+  cursor: string,
+  sorted: boolean,
+): { value: string; at: string; id: string } {
+  const parts = cursor.split("|");
+  const [value, at, id] = sorted ? parts : ["", ...parts];
+  if (
+    parts.length !== (sorted ? 3 : 2) ||
+    !TIMESTAMP.test(at ?? "") ||
+    !UUID.test(id ?? "") ||
+    (sorted && !/^\d+$/.test(value))
+  )
+    throw new CommunityError("invalid");
+  return { value, at, id };
 }
 
-// 최신순 20개 - 커서가 있으면 그 글보다 오래된 것부터
+// 20개 - 정렬값이 같으면 최신 먼저, 커서가 있으면 그 글 다음부터
 export async function listPosts(
   client: ApiClient,
-  cursor?: string | null,
+  { sort = "latest", area = "all", cursor }: PostListOptions = {},
 ): Promise<PostPage> {
-  let query = client
-    .from("posts_public")
-    .select(LIST_COLUMNS)
+  const column = sort === "latest" ? null : SORT_COLUMN[sort];
+  let query = client.from("posts_public").select(LIST_COLUMNS);
+  const { min, max } = AREA_FILTERS[area] as { min?: number; max?: number };
+  if (min !== undefined) query = query.gt("area_cm2", min * CM2_PER_PYEONG);
+  if (max !== undefined) query = query.lte("area_cm2", max * CM2_PER_PYEONG);
+  if (column) query = query.order(column, { ascending: false });
+  query = query
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .limit(POSTS_PAGE_SIZE + 1);
   if (cursor) {
-    const { at, id } = decodeCursor(cursor);
+    const { value, at, id } = decodeCursor(cursor, column !== null);
+    const older = `created_at.lt."${at}",and(created_at.eq."${at}",id.lt.${id})`;
     query = query.or(
-      `created_at.lt."${at}",and(created_at.eq."${at}",id.lt.${id})`,
+      column
+        ? `${column}.lt.${value},and(${column}.eq.${value},created_at.lt."${at}"),and(${column}.eq.${value},created_at.eq."${at}",id.lt.${id})`
+        : older,
     );
   }
   const { data, error } = await query;
@@ -131,12 +186,10 @@ export async function listPosts(
       return [];
     }
   });
+  if (rows.length <= POSTS_PAGE_SIZE) return { posts, nextCursor: null };
   const last = page[page.length - 1];
-  return {
-    posts,
-    nextCursor:
-      rows.length > POSTS_PAGE_SIZE ? `${last.created_at}|${last.id}` : null,
-  };
+  const value = column ? `${last[column]}|` : "";
+  return { posts, nextCursor: `${value}${last.created_at}|${last.id}` };
 }
 
 // 없거나 숨겨졌거나 uuid 형식이 아니거나 못 여는 글이면 null
@@ -203,6 +256,18 @@ export async function updatePost(
 export async function deletePost(client: ApiClient, id: string): Promise<void> {
   const { error } = await client.from("posts").delete().eq("id", id);
   if (error) fail(error);
+}
+
+// 이미 추천한 글도 성공으로 봄 - 고유 제약 위반, 취소는 내 추천만 지워짐
+export async function setLike(
+  client: ApiClient,
+  postId: string,
+  liked: boolean,
+): Promise<void> {
+  const { error } = liked
+    ? await client.from("post_likes").insert({ post_id: postId })
+    : await client.from("post_likes").delete().eq("post_id", postId);
+  if (error && error.code !== "23505") fail(error);
 }
 
 export type Comment = {

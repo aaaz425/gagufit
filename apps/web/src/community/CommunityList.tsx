@@ -1,33 +1,100 @@
 "use client";
 
-import { usePosts } from "@gagufit/api";
+import {
+  AREA_FILTERS,
+  usePosts,
+  type AreaFilter,
+  type PostSort,
+} from "@gagufit/api";
 import { CloudOff, LoaderCircle, Plus, Users } from "lucide-react";
+import type { ReactNode } from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { PostCard } from "./PostCard";
+import { SortMenu } from "./SortMenu";
 
-/** /community - 다른 사람이 올린 방, 최신순 20개씩 */
+const SORTS: Record<PostSort, string> = {
+  latest: "최신순",
+  likes: "추천순",
+  comments: "댓글 많은 순",
+};
+
+/** URL 쿼리 값이 모르는 값이면 기본값 */
+function pick<T extends string>(
+  value: string | null,
+  options: Record<T, unknown>,
+  fallback: T,
+): T {
+  return value !== null && Object.hasOwn(options, value)
+    ? (value as T)
+    : fallback;
+}
+
+/** /community - 다른 사람이 올린 방, 20개씩, 정렬·평수 구간은 URL 쿼리에 남김 */
 export function CommunityList() {
-  const posts = usePosts();
-  const list = posts.data?.pages.flatMap((p) => p.posts);
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const sort = pick(params.get("sort"), SORTS, "latest");
+  const area = pick(params.get("area"), AREA_FILTERS, "all");
+  const posts = usePosts({ sort, area });
+  const setParam = (key: "sort" | "area", value: string, fallback: string) => {
+    const next = new URLSearchParams(params.toString());
+    if (value === fallback) next.delete(key);
+    else next.set(key, value);
+    const query = next.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
+    });
+  };
+  // 페이지 사이에 순서가 바뀌면 같은 글이 다시 올 수 있어 id로 한 번만
+  const list = posts.data && [
+    ...new Map(
+      posts.data.pages.flatMap((p) => p.posts).map((post) => [post.id, post]),
+    ).values(),
+  ];
 
   return (
     <div className="flex flex-1 flex-col bg-surface">
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-6 md:px-10 md:py-10">
-        <header className="flex items-end justify-between gap-3 pb-2">
-          <div className="flex min-w-0 flex-col gap-2">
-            <h1 className="text-2xl font-extrabold text-ink">쇼룸</h1>
-            <p className="text-sm text-balance text-ink-muted">
-              다른 사람의 방을 구경해요
-            </p>
-          </div>
+        <header className="flex items-center justify-between gap-3 pb-2">
+          <h1 className="min-w-0 text-2xl font-extrabold text-ink">쇼룸</h1>
           <Link
             href="/community/new"
             className="flex h-11 shrink-0 items-center gap-1.5 rounded-sm bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover"
           >
-            <Plus size={20} aria-hidden />
-            쇼룸에 올리기
+            <Plus size={20} aria-hidden />내 방 올리기
           </Link>
         </header>
+
+        <div className="flex items-start gap-2">
+          <div className="relative min-w-0 flex-1">
+            <div
+              role="group"
+              aria-label="방 크기"
+              className="chip-scroll flex gap-2 overflow-x-auto pr-8"
+            >
+              {(Object.keys(AREA_FILTERS) as AreaFilter[]).map((key) => (
+                <Chip
+                  key={key}
+                  on={area === key}
+                  onClick={() => setParam("area", key, "all")}
+                >
+                  {AREA_FILTERS[key].label}
+                </Chip>
+              ))}
+            </div>
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-linear-to-r from-transparent to-surface"
+            />
+          </div>
+          <SortMenu
+            options={SORTS}
+            value={sort}
+            onChange={(key) => setParam("sort", key, "latest")}
+          />
+        </div>
 
         {posts.isError ? (
           <div className="flex flex-col items-center gap-3 py-16 text-center">
@@ -47,7 +114,9 @@ export function CommunityList() {
               <Users size={28} aria-hidden />
             </span>
             <p className="text-base font-bold text-ink">
-              아직 올라온 방이 없어요
+              {area === "all"
+                ? "아직 올라온 방이 없어요"
+                : "조건에 맞는 방이 없어요"}
             </p>
           </div>
         ) : (
@@ -89,6 +158,31 @@ export function CommunityList() {
         )}
       </main>
     </div>
+  );
+}
+
+function Chip({
+  on,
+  onClick,
+  children,
+}: {
+  on: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={`h-10 shrink-0 rounded-full border px-4 text-sm whitespace-nowrap transition-colors duration-(--duration-fast) active:scale-[0.97] ${
+        on
+          ? "border-transparent bg-primary-soft font-semibold text-primary"
+          : "border-border bg-canvas font-medium text-ink hover:bg-surface"
+      }`}
+    >
+      {children}
+    </button>
   );
 }
 

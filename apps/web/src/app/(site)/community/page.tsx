@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { CommunityList } from "@/community/CommunityList";
 
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function CommunityPage() {
-  return <CommunityList />;
+  // useSearchParams는 Suspense 안에서 써야 정적 빌드가 됨
+  return (
+    <Suspense>
+      <CommunityList />
+    </Suspense>
+  );
 }

@@ -1,7 +1,7 @@
 -- 커뮤니티 권한·제한 테스트 - 로컬에서 `supabase test db`로 실행, 끝에 롤백해 데이터를 남기지 않음
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(27);
+select plan(31);
 
 -- 계정: a 작성자, b 다른 사람, c 글 도배, d 댓글 도배, e 신고 도배, r1~r5 신고자, anon 익명
 insert into auth.users (id, is_anonymous)
@@ -280,6 +280,34 @@ select throws_ok(
     '가' || chr(160) || '나'
   ),
   '23514', null, '보이지 않는 공백이 든 닉네임은 안 됨'
+);
+reset role;
+
+-- 추천 - 같은 글 중복 불가, 숨겨진 글 불가, 내 글 불가, 익명 불가
+select pg_temp.as_user('00000000-0000-4000-8000-000000000002');
+insert into public.post_likes (post_id) values ('10000000-0000-4000-8000-000000000002');
+select throws_ok(
+  $$insert into public.post_likes (post_id) values ('10000000-0000-4000-8000-000000000002')$$,
+  '23505', null, '같은 글을 두 번 추천할 수 없음'
+);
+reset role;
+update public.posts set hidden = true where id = '10000000-0000-4000-8000-000000000003';
+select pg_temp.as_user('00000000-0000-4000-8000-000000000002');
+select throws_ok(
+  $$insert into public.post_likes (post_id) values ('10000000-0000-4000-8000-000000000003')$$,
+  'P0001', 'post_unavailable', '숨겨진 글은 추천할 수 없음'
+);
+reset role;
+select pg_temp.as_user('00000000-0000-4000-8000-000000000001');
+select throws_ok(
+  $$insert into public.post_likes (post_id) values ('10000000-0000-4000-8000-000000000005')$$,
+  'P0001', 'post_unavailable', '내 글은 추천할 수 없음'
+);
+reset role;
+select pg_temp.as_user('00000000-0000-4000-8000-000000000099', true);
+select throws_ok(
+  $$insert into public.post_likes (post_id) values ('10000000-0000-4000-8000-000000000004')$$,
+  '42501', null, '익명 계정은 추천할 수 없음'
 );
 reset role;
 

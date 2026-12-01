@@ -252,3 +252,26 @@ svg[data-dragging] * {
       12 12,
     grab;
 }
+
+/* 가로 칩 줄 - 터치는 스크롤바 숨김, 마우스는 칩 아래 얇은 막대 */
+.chip-scroll {
+  scrollbar-width: none;
+}
+.chip-scroll::-webkit-scrollbar {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .chip-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+    padding-bottom: 6px;
+  }
+  .chip-scroll::-webkit-scrollbar {
+    display: block;
+    height: 5px;
+  }
+  .chip-scroll::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: var(--color-border);
+  }
+}
