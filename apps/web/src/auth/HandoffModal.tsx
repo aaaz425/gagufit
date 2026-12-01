@@ -8,7 +8,7 @@ import {
   ModalActions,
 } from "@/rooms/Modal";
 
-// "다음에"를 고른 뒤 탭을 닫기 전까지 다시 묻지 않음 - 새 탭에서 내 방 목록을 열면 다시 물음
+// "다음에"를 고른 뒤 탭을 닫기 전까지 다시 묻지 않음 - 새 탭에서 마이룸 목록을 열면 다시 물음
 const LATER_KEY = "gagufit:handoff-later";
 
 export function handoffSnoozed(): boolean {
@@ -27,7 +27,7 @@ function snooze(): void {
   }
 }
 
-/** 로그인 뒤 이 기기 익명 방 처리 - 다음에 고르면 내 방 목록에서 다시 물음 */
+/** 로그인 뒤 이 기기 익명 방 처리 - 다음에 고르면 마이룸 목록에서 다시 물음 */
 export function HandoffModal({
   count,
   onDone,

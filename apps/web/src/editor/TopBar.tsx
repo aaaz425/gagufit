@@ -51,8 +51,8 @@ export function TopBar({
     >
       <Link
         href="/rooms"
-        aria-label="내 방 목록으로"
-        title="내 방 목록으로"
+        aria-label="마이룸으로"
+        title="마이룸으로"
         className="flex size-11 shrink-0 items-center justify-center rounded-sm text-ink hover:bg-surface"
       >
         <ChevronLeft size={compact ? 22 : 20} />

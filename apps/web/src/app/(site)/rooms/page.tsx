@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { RoomList } from "@/rooms/RoomList";
 
 export const metadata: Metadata = {
-  title: "내 방",
+  title: "마이룸",
   description: "만든 방을 모아 보고 이어서 편집해요",
 };
 

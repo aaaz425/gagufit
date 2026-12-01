@@ -4,7 +4,7 @@ import { CURRENT_SCHEMA_VERSION, migrate, type SavedRoom } from "./schema";
 const saved: SavedRoom = {
   schemaVersion: 3,
   room: {
-    name: "내 방",
+    name: "마이룸",
     width: 300,
     depth: 400,
     height: 240,
