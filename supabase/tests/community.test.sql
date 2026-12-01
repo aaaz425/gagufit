@@ -1,7 +1,7 @@
 -- 커뮤니티 권한·제한 테스트 - 로컬에서 `supabase test db`로 실행, 끝에 롤백해 데이터를 남기지 않음
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(25);
+select plan(27);
 
 -- 계정: a 작성자, b 다른 사람, c 글 도배, d 댓글 도배, e 신고 도배, r1~r5 신고자, anon 익명
 insert into auth.users (id, is_anonymous)
@@ -55,6 +55,22 @@ values
    '{"schemaVersion": 1, "room": {"furniture": []}}'),
   ('30000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000001', 'full',
    '{"schemaVersion": 1, "room": {"furniture": [{}]}}');
+-- 숨겨진 글 23과 그 글에 달린 b의 댓글
+insert into public.posts (id, author_id, title, data, hidden)
+values (
+  '10000000-0000-4000-8000-000000000023',
+  '00000000-0000-4000-8000-000000000001',
+  'hidden post',
+  '{"schemaVersion": 1, "room": {"furniture": [{}]}}',
+  true
+);
+insert into public.post_comments (id, post_id, author_id, body)
+values (
+  '20000000-0000-4000-8000-000000000003',
+  '10000000-0000-4000-8000-000000000023',
+  '00000000-0000-4000-8000-000000000002',
+  'on hidden'
+);
 set local session_replication_role = origin;
 
 select is(
@@ -113,6 +129,14 @@ select isnt(
   null, '본인 댓글을 고치면 edited_at이 채워짐'
 );
 
+select pg_temp.as_user('00000000-0000-4000-8000-000000000002');
+update public.post_comments set body = 'edited' where id = '20000000-0000-4000-8000-000000000003';
+reset role;
+select is(
+  (select body from public.post_comments where id = '20000000-0000-4000-8000-000000000003'),
+  'on hidden', '숨겨진 글의 댓글은 작성자도 고칠 수 없음'
+);
+
 -- 글 작성자가 단 댓글 표시 - 글 1은 a의 글, 댓글 1은 b의 댓글
 select pg_temp.as_user('00000000-0000-4000-8000-000000000001');
 insert into public.post_comments (post_id, body)
@@ -139,6 +163,11 @@ select 'p' || i, '{"schemaVersion":1,"room":{"furniture":[{}]}}' from generate_s
 select throws_ok(
   $$insert into public.posts (title, data) values ('p6', '{"schemaVersion":1,"room":{"furniture":[{}]}}')$$,
   'P0001', 'rate_limited', '글은 시간당 5개까지'
+);
+delete from public.posts where author_id = '00000000-0000-4000-8000-000000000003';
+select throws_ok(
+  $$insert into public.posts (title, data) values ('p7', '{"schemaVersion":1,"room":{"furniture":[{}]}}')$$,
+  'P0001', 'rate_limited', '올린 글을 지워도 한도는 그대로'
 );
 reset role;
 
