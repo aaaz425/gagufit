@@ -29,13 +29,17 @@ export function canvasInsets({
   leftOpen,
   selected,
   readOnly = false,
+  embedded = false,
 }: {
   desktop: boolean;
   leftOpen: boolean;
   selected: boolean;
   /** 공유 보기 - 왼쪽 패널 없음 */
   readOnly?: boolean;
+  /** 게시글 안에 넣은 보기 - 패널 없음 */
+  embedded?: boolean;
 }): Insets {
+  if (embedded) return { left: 0, right: 0, top: 0, bottom: 0 };
   if (desktop) {
     return {
       left: readOnly ? 0 : leftOpen ? PANEL_WIDTH : COLLAPSED_PANEL_WIDTH,

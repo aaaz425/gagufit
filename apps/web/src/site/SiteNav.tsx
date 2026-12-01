@@ -11,6 +11,7 @@ import { Container } from "./Container";
 const LINKS = [
   { href: "/rooms?new=1", label: "방 만들기", path: null },
   { href: "/rooms", label: "내 방", path: "/rooms" },
+  { href: "/community", label: "쇼룸", path: "/community" },
   { href: "/settings", label: "설정", path: "/settings" },
 ];
 
@@ -33,7 +34,9 @@ export function SiteNav() {
         </Link>
         <nav aria-label="주 메뉴" className="flex items-center">
           {LINKS.map((link, i) => {
-            const current = link.path === pathname;
+            const current =
+              link.path !== null &&
+              (pathname === link.path || pathname.startsWith(`${link.path}/`));
             return (
               <span key={link.href} className="flex items-center">
                 {i > 0 && <span aria-hidden className="h-3.5 w-px bg-border" />}

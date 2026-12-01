@@ -24,7 +24,13 @@ const Room3D = dynamic(() => import("./view3d/Room3D"), {
 });
 
 /** 3D 보기 - 선택·이동·툴바, 각도는 툴바 90°와 속성 패널 */
-export function View3D({ compact }: { compact: boolean }) {
+export function View3D({
+  compact,
+  embedded = false,
+}: {
+  compact: boolean;
+  embedded?: boolean;
+}) {
   const room = useRoom();
   const selection = useEditor((s) => s.selection);
   const leftOpen = useEditor((s) => s.leftOpen);
@@ -75,8 +81,9 @@ export function View3D({ compact }: { compact: boolean }) {
         leftOpen,
         selected: selection !== null,
         readOnly,
+        embedded,
       }),
-    [compact, leftOpen, selection, readOnly],
+    [compact, leftOpen, selection, readOnly, embedded],
   );
   const selectedId = selection?.kind === "furniture" ? selection.id : null;
   const warningTones = warnedFurnitureTones(room);

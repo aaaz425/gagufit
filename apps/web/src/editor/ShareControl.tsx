@@ -1,7 +1,8 @@
 "use client";
 
 import { useDisableShare, useEnableShare, useRoomShare } from "@gagufit/api";
-import { Link2, LoaderCircle, Share2 } from "lucide-react";
+import { Link2, LoaderCircle, Share2, Upload } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "@/motion";
 import { copyText, KAKAO_KEY, preloadKakao, shareToKakao } from "@/share/kakao";
@@ -86,6 +87,9 @@ function SharePopover({
   );
 }
 
+// 빈 방일 때 비활성 버튼의 툴팁
+const EMPTY_HINT = "가구를 하나 이상 놓아야 해요";
+
 const ACTION =
   "flex h-11 w-full items-center justify-center gap-2 rounded-sm text-sm font-semibold disabled:opacity-60";
 
@@ -98,6 +102,9 @@ export function ShareBody({ roomId }: { roomId: string }) {
   const disable = useDisableShare(roomId);
   const [busy, setBusy] = useState<"copy" | "kakao" | null>(null);
   const token = share.data ?? null;
+  const empty = room.furniture.length === 0;
+  // 이미 켜진 링크는 그대로 쓰고, 새로 켜는 것만 막음
+  const noShare = empty && !token;
   useEffect(preloadKakao, []);
 
   const issue = async () => {
@@ -136,13 +143,7 @@ export function ShareBody({ roomId }: { roomId: string }) {
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h2 className="text-base font-semibold text-ink">방 공유</h2>
-        <p className="text-sm text-pretty break-keep text-ink-muted">
-          링크를 받은 사람은 로그인 없이 이 방을 보기만 할 수 있어요. 고친
-          내용은 같은 링크에 바로 반영돼요
-        </p>
-      </div>
+      <h2 className="text-base font-semibold text-ink">방 공유</h2>
       {token && (
         <input
           readOnly
@@ -155,8 +156,9 @@ export function ShareBody({ roomId }: { roomId: string }) {
       <div className="flex flex-col gap-2">
         <button
           type="button"
-          disabled={busy !== null || share.isPending}
+          disabled={busy !== null || share.isPending || noShare}
           onClick={copy}
+          title={noShare ? EMPTY_HINT : undefined}
           className={`${ACTION} bg-primary text-white hover:bg-primary-hover`}
         >
           {busy === "copy" ? (
@@ -169,8 +171,9 @@ export function ShareBody({ roomId }: { roomId: string }) {
         {KAKAO_KEY && (
           <button
             type="button"
-            disabled={busy !== null || share.isPending}
+            disabled={busy !== null || share.isPending || noShare}
             onClick={kakao}
+            title={noShare ? EMPTY_HINT : undefined}
             className={`${ACTION} bg-[#FEE500] text-[#191919] hover:brightness-95`}
           >
             <KakaoSymbol />
@@ -178,6 +181,24 @@ export function ShareBody({ roomId }: { roomId: string }) {
           </button>
         )}
       </div>
+      {empty ? (
+        <span
+          aria-disabled="true"
+          title={EMPTY_HINT}
+          className={`${ACTION} bg-surface text-ink-subtle`}
+        >
+          <Upload size={20} aria-hidden />
+          쇼룸에 올리기
+        </span>
+      ) : (
+        <Link
+          href={`/community/new?room=${roomId}`}
+          className={`${ACTION} border border-border bg-canvas text-ink hover:bg-surface`}
+        >
+          <Upload size={20} aria-hidden />
+          쇼룸에 올리기
+        </Link>
+      )}
       {token && (
         <button
           type="button"

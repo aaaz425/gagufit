@@ -1,5 +1,10 @@
 import type { Room } from "@gagufit/core";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { createContext, useContext, type ReactNode } from "react";
 import type { ApiClient } from "./client";
 import { listProducts } from "./products";
@@ -15,6 +20,22 @@ import {
   type AuthProvider,
   type SignInOptions,
 } from "./auth";
+import {
+  addComment,
+  createPost,
+  deleteComment,
+  deletePost,
+  getNickname,
+  getPost,
+  listComments,
+  listPosts,
+  reportComment,
+  reportPost,
+  updateComment,
+  updateNickname,
+  updatePost,
+  type PostInput,
+} from "./community";
 import { claimRoomHandoff, discardRoomHandoff } from "./handoff";
 import { ensureSession } from "./session";
 import { disableShare, enableShare, getShare, getSharedRoom } from "./shares";
@@ -194,6 +215,7 @@ function useResetAfterAccountChange() {
     Promise.all([
       qc.invalidateQueries({ queryKey: accountKey }),
       qc.resetQueries({ queryKey: ["rooms"] }),
+      qc.resetQueries({ queryKey: ["community"] }),
     ]);
 }
 
@@ -271,5 +293,164 @@ export function useFinishWithdrawReauth() {
     mutationFn: (code: string) => finishWithdrawReauth(client, code),
     // 불일치로 로그아웃된 경우 화면의 계정·방 정보를 새 익명 세션 기준으로 정리
     onError: reset,
+  });
+}
+
+export const communityKeys = {
+  posts: ["community", "posts"] as const,
+  post: (id: string) => ["community", "post", id] as const,
+  comments: (postId: string) => ["community", "comments", postId] as const,
+  nickname: ["community", "nickname"] as const,
+};
+
+// 최신순 커서 방식 - 더 보기는 fetchNextPage
+export function usePosts() {
+  const client = useClient();
+  return useInfiniteQuery({
+    queryKey: communityKeys.posts,
+    initialPageParam: null as string | null,
+    queryFn: async ({ pageParam }) => {
+      await ensureSession(client);
+      return listPosts(client, pageParam);
+    },
+    getNextPageParam: (last) => last.nextCursor,
+  });
+}
+
+export function usePost(id: string) {
+  const client = useClient();
+  return useQuery({
+    queryKey: communityKeys.post(id),
+    queryFn: async () => {
+      await ensureSession(client);
+      return getPost(client, id);
+    },
+  });
+}
+
+export function useCreatePost() {
+  const client = useClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ input, room }: { input: PostInput; room: Room }) => {
+      await ensureSession(client);
+      return createPost(client, input, room);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: communityKeys.posts }),
+  });
+}
+
+export function useUpdatePost(id: string) {
+  const client = useClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: PostInput) => updatePost(client, id, input),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: communityKeys.post(id) }),
+        qc.invalidateQueries({ queryKey: communityKeys.posts }),
+      ]),
+  });
+}
+
+export function useDeletePost(id: string) {
+  const client = useClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => deletePost(client, id),
+    onSuccess: () => {
+      qc.removeQueries({ queryKey: communityKeys.post(id) });
+      return qc.invalidateQueries({ queryKey: communityKeys.posts });
+    },
+  });
+}
+
+export function useComments(postId: string) {
+  const client = useClient();
+  return useQuery({
+    queryKey: communityKeys.comments(postId),
+    queryFn: async () => {
+      await ensureSession(client);
+      return listComments(client, postId);
+    },
+  });
+}
+
+// 댓글 수가 목록·상세에 보이므로 함께 다시 읽음
+function useRefreshComments(postId: string) {
+  const qc = useQueryClient();
+  return () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: communityKeys.comments(postId) }),
+      qc.invalidateQueries({ queryKey: communityKeys.post(postId) }),
+      qc.invalidateQueries({ queryKey: communityKeys.posts }),
+    ]);
+}
+
+export function useAddComment(postId: string) {
+  const client = useClient();
+  const refresh = useRefreshComments(postId);
+  return useMutation({
+    mutationFn: (body: string) => addComment(client, postId, body),
+    onSuccess: refresh,
+  });
+}
+
+export function useUpdateComment(postId: string) {
+  const client = useClient();
+  const refresh = useRefreshComments(postId);
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: string }) =>
+      updateComment(client, id, body),
+    onSuccess: refresh,
+  });
+}
+
+export function useDeleteComment(postId: string) {
+  const client = useClient();
+  const refresh = useRefreshComments(postId);
+  return useMutation({
+    mutationFn: (id: string) => deleteComment(client, id),
+    onSuccess: refresh,
+  });
+}
+
+// 신고 여부(reported)가 목록·상세·댓글에 들어 있어 함께 다시 읽음
+export function useReportPost() {
+  const client = useClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => reportPost(client, id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["community"] }),
+  });
+}
+
+export function useReportComment() {
+  const client = useClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => reportComment(client, id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["community"] }),
+  });
+}
+
+export function useNickname(enabled: boolean) {
+  const client = useClient();
+  return useQuery({
+    queryKey: communityKeys.nickname,
+    queryFn: () => getNickname(client),
+    enabled,
+  });
+}
+
+export function useUpdateNickname() {
+  const client = useClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (nickname: string) => updateNickname(client, nickname),
+    onSuccess: (result) => {
+      if (result.status === "saved")
+        return qc.invalidateQueries({ queryKey: ["community"] });
+    },
   });
 }
