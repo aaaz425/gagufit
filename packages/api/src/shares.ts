@@ -5,7 +5,7 @@ import type { RoomRecord } from "./rooms";
 // enable_room_share가 만드는 base64url 24바이트
 const TOKEN = /^[A-Za-z0-9_-]{32}$/;
 
-// 링크를 켬 - 이미 켜져 있으면 같은 토큰, 내 방이 아니면 null
+// 링크를 켬 - 이미 켜져 있으면 같은 토큰, 마이룸이 아니거나 가구가 없는 빈 방을 새로 켜면 null
 export async function enableShare(
   client: ApiClient,
   roomId: string,

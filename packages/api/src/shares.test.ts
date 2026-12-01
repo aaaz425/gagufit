@@ -4,7 +4,7 @@ import type { ApiClient } from "./client";
 import { getSharedRoom } from "./shares";
 
 const room: Room = {
-  name: "내 방",
+  name: "마이룸",
   width: 300,
   depth: 300,
   height: 240,
