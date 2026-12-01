@@ -16,6 +16,7 @@ import {
   CloudOff,
   EyeOff,
   Heart,
+  MessageCircle,
   LoaderCircle,
   SearchX,
 } from "lucide-react";
@@ -28,7 +29,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { Modal, ModalCancel } from "@/rooms/Modal";
+import { BUTTON_PRIMARY, Modal, ModalCancel } from "@/rooms/Modal";
 import { RoomViewer } from "@/share/RoomViewer";
 import { CommentSection } from "./CommentSection";
 import { PostForm } from "./PostForm";
@@ -220,58 +221,51 @@ function PostBody({
         </header>
 
         <div className="overflow-hidden rounded-md border border-border shadow-raised">
-          <RoomViewer
-            room={post.room}
-            embedded
-            action={
-              <button
-                type="button"
-                disabled={copying}
-                onClick={copyToMine}
-                className="flex h-11 items-center gap-2 rounded-sm bg-canvas px-3 text-sm font-semibold text-ink shadow-raised hover:bg-surface disabled:bg-surface disabled:text-ink-subtle md:h-9"
-              >
-                {copying && (
-                  <LoaderCircle
-                    size={16}
-                    className="animate-spin"
-                    aria-hidden
-                  />
-                )}
-                마이룸으로 복사
-              </button>
-            }
-          />
+          <RoomViewer room={post.room} embedded />
         </div>
+
+        <div className="flex items-center gap-2">
+          <LikeButton
+            post={post}
+            pending={like.isPending}
+            onToggle={() => {
+              if (gate.pass()) like.mutate(!post.liked);
+            }}
+          />
+          <button
+            type="button"
+            onClick={() =>
+              document
+                .getElementById("comments-title")
+                ?.scrollIntoView({ behavior: "smooth", block: "start" })
+            }
+            className={`${PILL} bg-canvas text-ink-muted hover:text-ink`}
+          >
+            <MessageCircle size={16} aria-hidden />
+            <span className="sr-only">댓글</span>
+            {post.commentCount}
+          </button>
+          <button
+            type="button"
+            disabled={copying}
+            onClick={copyToMine}
+            className={`${BUTTON_PRIMARY} ml-auto shrink-0 gap-2 px-4`}
+          >
+            {copying && (
+              <LoaderCircle size={16} className="animate-spin" aria-hidden />
+            )}
+            마이룸으로 복사
+          </button>
+        </div>
+        {like.isError && (
+          <p role="alert" className="text-sm text-danger">
+            {errorMessage(like.error, "추천하지 못했어요. 다시 시도해 주세요")}
+          </p>
+        )}
 
         {post.description && (
           <p className="text-base break-words whitespace-pre-wrap text-ink">
             {post.description}
-          </p>
-        )}
-
-        <button
-          type="button"
-          aria-pressed={post.liked}
-          disabled={like.isPending || post.hidden}
-          onClick={() => {
-            if (gate.pass()) like.mutate(!post.liked);
-          }}
-          className={`flex h-11 w-fit items-center gap-2 rounded-full px-4 text-sm tabular-nums transition-colors duration-(--duration-fast) enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-surface disabled:font-medium disabled:text-ink-subtle ${
-            post.liked
-              ? "bg-primary-soft font-semibold text-primary"
-              : "bg-surface font-medium text-ink-muted enabled:hover:text-ink"
-          }`}
-        >
-          <Heart
-            size={16}
-            fill={post.liked ? "currentColor" : "none"}
-            aria-hidden
-          />
-          추천 {post.likeCount}
-        </button>
-        {like.isError && (
-          <p role="alert" className="text-sm text-danger">
-            {errorMessage(like.error, "추천하지 못했어요. 다시 시도해 주세요")}
           </p>
         )}
 
@@ -306,6 +300,49 @@ function PostBody({
       {gate.modal}
       <PageToast />
     </div>
+  );
+}
+
+const PILL =
+  "flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-border px-4 text-sm font-medium tabular-nums transition-colors duration-(--duration-fast)";
+
+/** 추천 토글 알약 - 내 글·숨겨진 글은 누를 수 없고 수만 보임 */
+function LikeButton({
+  post,
+  pending,
+  onToggle,
+}: {
+  post: PostDetail;
+  pending: boolean;
+  onToggle: () => void;
+}) {
+  const icon = (
+    <Heart size={16} fill={post.liked ? "currentColor" : "none"} aria-hidden />
+  );
+  if (post.mine || post.hidden)
+    return (
+      <span className={`${PILL} bg-canvas text-ink-muted`}>
+        {icon}
+        <span className="sr-only">추천</span>
+        {post.likeCount}
+      </span>
+    );
+  return (
+    <button
+      type="button"
+      aria-pressed={post.liked}
+      aria-label="추천"
+      disabled={pending}
+      onClick={onToggle}
+      className={`${PILL} enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:border-transparent disabled:bg-surface disabled:text-ink-subtle ${
+        post.liked
+          ? "border-transparent bg-primary-soft font-semibold text-primary"
+          : "bg-canvas text-ink-muted enabled:hover:text-ink"
+      }`}
+    >
+      {icon}
+      {post.likeCount}
+    </button>
   );
 }
 

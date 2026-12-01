@@ -22,7 +22,7 @@ revoke all on public.post_likes from anon, authenticated;
 grant select, delete on public.post_likes to authenticated;
 grant insert (post_id) on public.post_likes to authenticated;
 
--- 숨겨졌거나 없는 글은 추천 불가 - 남의 글은 표를 직접 못 읽어 트리거에서 확인
+-- 숨겨졌거나 없는 글, 내 글은 추천 불가 - 남의 글은 표를 직접 못 읽어 트리거에서 확인
 create function public.post_likes_before_insert() returns trigger
 language plpgsql
 security definer
@@ -30,7 +30,8 @@ set search_path = ''
 as $$
 begin
   if not exists (
-    select 1 from public.posts where id = new.post_id and not hidden
+    select 1 from public.posts
+    where id = new.post_id and not hidden and author_id <> new.user_id
   ) then
     raise exception 'post_unavailable' using errcode = 'P0001';
   end if;

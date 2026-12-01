@@ -1,7 +1,7 @@
 "use client";
 
 import type { Room } from "@gagufit/core";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { EditorLayout, useIsDesktop } from "@/editor/Editor";
 import { EditorLoading } from "@/editor/EditorLoading";
 import { PlanCanvas } from "@/editor/plan/PlanCanvas";
@@ -13,13 +13,10 @@ import { View3D } from "@/editor/View3D";
 export function RoomViewer({
   room,
   embedded = false,
-  action,
 }: {
   room: Room;
   /** 상자 안에 넣는 모양 - 아니면 편집기 화면 전체 */
   embedded?: boolean;
-  /** 상자 안 오른쪽 위에 띄울 버튼 - 보기 전환은 왼쪽 위 */
-  action?: ReactNode;
 }) {
   const load = useEditor((s) => s.load);
   const [ready, setReady] = useState(false);
@@ -30,11 +27,7 @@ export function RoomViewer({
   }, [room, load]);
 
   if (!ready) return embedded ? <EmbeddedLoading /> : <EditorLoading />;
-  return embedded ? (
-    <EmbeddedView action={action} />
-  ) : (
-    <EditorLayout roomId={null} />
-  );
+  return embedded ? <EmbeddedView /> : <EditorLayout roomId={null} />;
 }
 
 // 캔버스 포커스 링이 상자 모서리와 같은 둥글기를 따르게
@@ -45,7 +38,7 @@ function EmbeddedLoading() {
   return <div aria-hidden className={`${BOX} bg-surface`} />;
 }
 
-function EmbeddedView({ action }: { action?: ReactNode }) {
+function EmbeddedView() {
   const desktop = useIsDesktop();
   const view = useEditor((s) => s.view);
   return (
@@ -59,7 +52,6 @@ function EmbeddedView({ action }: { action?: ReactNode }) {
       <div className="absolute top-3 left-3 z-10 rounded-full bg-canvas shadow-raised">
         <ViewSwitch />
       </div>
-      {action && <div className="absolute top-3 right-3 z-10">{action}</div>}
     </div>
   );
 }

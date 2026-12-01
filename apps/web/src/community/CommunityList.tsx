@@ -11,6 +11,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { PostCard } from "./PostCard";
+import { SortMenu } from "./SortMenu";
 
 const SORTS: Record<PostSort, string> = {
   latest: "최신순",
@@ -72,29 +73,33 @@ export function CommunityList() {
           </Link>
         </header>
 
-        <div className="flex flex-col gap-2">
-          <ChipRow label="정렬">
-            {(Object.keys(SORTS) as PostSort[]).map((key) => (
-              <Chip
-                key={key}
-                on={sort === key}
-                onClick={() => setParam("sort", key, "latest")}
-              >
-                {SORTS[key]}
-              </Chip>
-            ))}
-          </ChipRow>
-          <ChipRow label="방 크기">
-            {(Object.keys(AREA_FILTERS) as AreaFilter[]).map((key) => (
-              <Chip
-                key={key}
-                on={area === key}
-                onClick={() => setParam("area", key, "all")}
-              >
-                {AREA_FILTERS[key].label}
-              </Chip>
-            ))}
-          </ChipRow>
+        <div className="flex items-center gap-2">
+          <div className="relative min-w-0 flex-1">
+            <div
+              role="group"
+              aria-label="방 크기"
+              className="flex [scrollbar-width:none] gap-2 overflow-x-auto pr-8 [&::-webkit-scrollbar]:hidden"
+            >
+              {(Object.keys(AREA_FILTERS) as AreaFilter[]).map((key) => (
+                <Chip
+                  key={key}
+                  on={area === key}
+                  onClick={() => setParam("area", key, "all")}
+                >
+                  {AREA_FILTERS[key].label}
+                </Chip>
+              ))}
+            </div>
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-linear-to-r from-transparent to-surface"
+            />
+          </div>
+          <SortMenu
+            options={SORTS}
+            value={sort}
+            onChange={(key) => setParam("sort", key, "latest")}
+          />
         </div>
 
         {posts.isError ? (
@@ -162,14 +167,6 @@ export function CommunityList() {
   );
 }
 
-function ChipRow({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
-      {children}
-    </div>
-  );
-}
-
 function Chip({
   on,
   onClick,
@@ -184,10 +181,10 @@ function Chip({
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`h-10 rounded-full px-4 text-sm transition-colors duration-(--duration-fast) active:scale-[0.97] ${
+      className={`h-10 shrink-0 rounded-full border px-4 text-sm whitespace-nowrap transition-colors duration-(--duration-fast) active:scale-[0.97] ${
         on
-          ? "bg-primary-soft font-semibold text-primary"
-          : "bg-surface font-medium text-ink-muted hover:text-ink"
+          ? "border-transparent bg-primary-soft font-semibold text-primary"
+          : "border-border bg-canvas font-medium text-ink hover:bg-surface"
       }`}
     >
       {children}
