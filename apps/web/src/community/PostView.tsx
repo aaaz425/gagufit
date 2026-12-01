@@ -67,7 +67,7 @@ export function PostView({ id }: { id: string }) {
             href="/community"
             className="flex h-11 items-center rounded-sm bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover"
           >
-            집들이로
+            쇼룸로
           </Link>
         }
       />
@@ -132,7 +132,7 @@ function PostBody({ post }: { post: PostDetail }) {
             className="-ml-2 flex h-11 w-fit items-center gap-1 rounded-sm px-2 text-sm font-medium text-ink-muted hover:text-ink"
           >
             <ChevronLeft size={20} aria-hidden />
-            집들이
+            쇼룸
           </Link>
           <div className="-mr-3 flex items-center">
             {post.mine ? (

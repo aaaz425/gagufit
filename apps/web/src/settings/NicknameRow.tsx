@@ -17,7 +17,7 @@ import {
   useModalClose,
 } from "@/rooms/Modal";
 
-/** 설정 > 계정 - 집들이에 표시되는 닉네임, 소셜 계정 이름·사진은 받지 않음 */
+/** 설정 > 계정 - 쇼룸에 표시되는 닉네임, 소셜 계정 이름·사진은 받지 않음 */
 export function NicknameRow() {
   const nickname = useNickname(true);
   const [open, setOpen] = useState(false);

@@ -9,7 +9,7 @@ import { usePresence } from "@/motion";
 import { RoomThumb } from "@/rooms/RoomThumb";
 import { ConfirmDeleteModal, MineBadge } from "./shared";
 
-/** 집들이 카드 - 큰 방 썸네일 + 제목 + 닉네임 + 댓글 수 + 날짜, 내 글은 ⋮ 메뉴로 삭제 */
+/** 쇼룸 카드 - 큰 방 썸네일 + 제목 + 닉네임 + 댓글 수 + 날짜, 내 글은 ⋮ 메뉴로 삭제 */
 export function PostCard({ post }: { post: PostSummary }) {
   return (
     <div className="relative rounded-md bg-canvas shadow-raised transition-shadow duration-(--duration-fast) ease-enter hover:shadow-floating">

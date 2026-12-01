@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PostView } from "@/community/PostView";
 
-export const metadata: Metadata = { title: "집들이 글" };
+export const metadata: Metadata = { title: "쇼룸 글" };
 
 export default async function PostPage({
   params,

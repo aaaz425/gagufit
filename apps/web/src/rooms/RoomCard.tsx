@@ -97,7 +97,7 @@ export function RoomCard({
               className="flex h-10 w-full items-center gap-2 rounded-sm px-3 text-sm font-medium text-ink hover:bg-surface"
             >
               <Upload size={16} aria-hidden />
-              집들이에 올리기
+              쇼룸에 올리기
             </Link>
             <button
               type="button"

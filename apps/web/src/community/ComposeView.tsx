@@ -29,9 +29,9 @@ export function ComposeView() {
           className="-ml-2 flex h-11 w-fit items-center gap-1 rounded-sm px-2 text-sm font-medium text-ink-muted hover:text-ink"
         >
           <ChevronLeft size={20} aria-hidden />
-          집들이
+          쇼룸
         </Link>
-        <h1 className="text-2xl font-extrabold text-ink">집들이에 올리기</h1>
+        <h1 className="text-2xl font-extrabold text-ink">쇼룸에 올리기</h1>
 
         {!account.data ? (
           <div aria-hidden className="h-40 rounded-md bg-canvas" />
