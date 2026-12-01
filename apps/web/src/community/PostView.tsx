@@ -73,9 +73,9 @@ export function PostView({ id }: { id: string }) {
       />
     );
   return (
-    <div className="flex flex-1 flex-col bg-surface" aria-busy>
+    <div className="flex flex-1 flex-col bg-canvas" aria-busy>
       <div className="mx-auto w-full max-w-3xl px-4 py-6 md:px-10 md:py-10">
-        <div aria-hidden className="h-[320px] rounded-md bg-canvas" />
+        <div aria-hidden className="h-[320px] rounded-md bg-surface" />
       </div>
     </div>
   );
@@ -124,7 +124,7 @@ function PostBody({ post }: { post: PostDetail }) {
     });
 
   return (
-    <div className="flex flex-1 flex-col bg-surface">
+    <div className="flex flex-1 flex-col bg-canvas">
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:px-10 md:py-10">
         <div className="flex items-center justify-between gap-2">
           <Link
@@ -134,37 +134,6 @@ function PostBody({ post }: { post: PostDetail }) {
             <ChevronLeft size={20} aria-hidden />
             쇼룸
           </Link>
-          <div className="-mr-3 flex items-center">
-            {post.mine ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setEditing(true)}
-                  className={TEXT_BUTTON}
-                >
-                  수정
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDeleting(true)}
-                  className="flex h-11 items-center rounded-sm px-3 text-sm font-medium text-danger hover:bg-danger-soft"
-                >
-                  삭제
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                disabled={report.isSuccess || report.isPending}
-                onClick={() => {
-                  if (gate.pass()) report.mutate(post.id);
-                }}
-                className={`${TEXT_BUTTON} disabled:text-ink-subtle disabled:hover:bg-transparent`}
-              >
-                {report.isSuccess ? "신고했어요" : "신고"}
-              </button>
-            )}
-          </div>
         </div>
 
         {post.hidden && (
@@ -181,17 +150,50 @@ function PostBody({ post }: { post: PostDetail }) {
           <h1 className="text-xl font-semibold text-balance break-words text-ink">
             {post.title}
           </h1>
-          <p className="flex items-center gap-2 text-sm text-ink-muted">
-            <span className="min-w-0 truncate">{post.nickname}</span>
-            {post.mine && <MineBadge />}
-            <span aria-hidden className="h-3 w-px shrink-0 bg-border" />
-            <span className="tabular-nums">
-              {formatTimestamp(post.createdAt)}
-            </span>
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="flex min-w-0 items-center gap-2 text-sm text-ink-muted">
+              <span className="min-w-0 truncate">{post.nickname}</span>
+              {post.mine && <MineBadge />}
+              <span aria-hidden className="h-3 w-px shrink-0 bg-border" />
+              <span className="tabular-nums">
+                {formatTimestamp(post.createdAt)}
+              </span>
+            </p>
+            <div className="-my-2 -mr-3 flex shrink-0 items-center">
+              {post.mine ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setEditing(true)}
+                    className={TEXT_BUTTON}
+                  >
+                    수정
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleting(true)}
+                    className="flex h-11 items-center rounded-sm px-3 text-sm font-medium text-danger hover:bg-danger-soft"
+                  >
+                    삭제
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  disabled={report.isSuccess || report.isPending}
+                  onClick={() => {
+                    if (gate.pass()) report.mutate(post.id);
+                  }}
+                  className={`${TEXT_BUTTON} disabled:text-ink-subtle disabled:hover:bg-transparent`}
+                >
+                  {report.isSuccess ? "신고했어요" : "신고"}
+                </button>
+              )}
+            </div>
+          </div>
         </header>
 
-        <div className="overflow-hidden rounded-md border border-border bg-canvas">
+        <div className="overflow-hidden rounded-md border border-border shadow-raised">
           <RoomViewer
             room={post.room}
             embedded
