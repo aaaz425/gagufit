@@ -29,6 +29,7 @@ import {
   ConfirmDeleteModal,
   errorMessage,
   MineBadge,
+  openedFromList,
   PageToast,
   useLoginGate,
 } from "./shared";
@@ -131,6 +132,12 @@ function PostBody({ post }: { post: PostDetail }) {
         <div className="flex items-center justify-between gap-2">
           <Link
             href="/community"
+            onClick={(e) => {
+              // 목록에서 왔으면 브라우저 뒤로 가기와 같게
+              if (!openedFromList(post.id)) return;
+              e.preventDefault();
+              router.back();
+            }}
             className="-ml-2 flex h-11 w-fit items-center gap-1 rounded-sm px-2 text-sm font-medium text-ink-muted hover:text-ink"
           >
             <ChevronLeft size={20} aria-hidden />

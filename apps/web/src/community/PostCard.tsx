@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { usePresence } from "@/motion";
 import { RoomThumb } from "@/rooms/RoomThumb";
-import { ConfirmDeleteModal, MineBadge } from "./shared";
+import { ConfirmDeleteModal, markFromList, MineBadge } from "./shared";
 
 /** 쇼룸 카드 - 큰 방 썸네일 + 제목 + 닉네임 + 댓글 수 + 날짜, 내 글은 ⋮ 메뉴로 삭제 */
 export function PostCard({ post }: { post: PostSummary }) {
@@ -15,6 +15,7 @@ export function PostCard({ post }: { post: PostSummary }) {
     <div className="relative rounded-md bg-canvas shadow-raised transition-shadow duration-(--duration-fast) ease-enter hover:shadow-floating">
       <Link
         href={`/community/${post.id}`}
+        onClick={() => markFromList(post.id)}
         className="flex flex-col gap-4 rounded-md p-4"
       >
         <span className="block aspect-4/3 overflow-hidden rounded-sm bg-surface">

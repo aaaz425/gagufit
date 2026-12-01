@@ -110,3 +110,22 @@ export function PageToast() {
     </div>
   );
 }
+
+// 목록에서 연 글이면 상세의 뒤로 링크가 브라우저 뒤로 가기와 같게 - 불러온 페이지 수와 스크롤이 그대로
+const FROM_LIST_KEY = "gagufit:post-from-list";
+
+export function markFromList(id: string): void {
+  try {
+    sessionStorage.setItem(FROM_LIST_KEY, id);
+  } catch {
+    // 못 저장하면 뒤로 링크가 목록을 새로 엶
+  }
+}
+
+export function openedFromList(id: string): boolean {
+  try {
+    return sessionStorage.getItem(FROM_LIST_KEY) === id;
+  } catch {
+    return false;
+  }
+}
