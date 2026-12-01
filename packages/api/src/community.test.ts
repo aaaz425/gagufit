@@ -9,6 +9,7 @@ import {
   getPost,
   listPosts,
   reportPost,
+  setLike,
   updateComment,
   updateNickname,
 } from "./community";
@@ -60,6 +61,8 @@ const row = (i: number) => ({
   nickname: "포근한소파1234",
   mine: false,
   comment_count: 0,
+  like_count: 0,
+  liked: false,
   reported: false,
 });
 
@@ -79,6 +82,47 @@ describe("listPosts", () => {
     expect((await listPosts(client)).nextCursor).toBeNull();
   });
 
+  it("추천순은 정렬값을 커서에 담아 다음 페이지를 이어 읽음", async () => {
+    const rows = Array.from({ length: POSTS_PAGE_SIZE + 1 }, (_, i) => ({
+      ...row(i),
+      like_count: 7,
+    }));
+    const first = fake({ data: rows });
+    const { nextCursor } = await listPosts(first.client, { sort: "likes" });
+    expect(nextCursor).toBe(
+      `7|${rows[POSTS_PAGE_SIZE - 1].created_at}|${rows[POSTS_PAGE_SIZE - 1].id}`,
+    );
+    const next = fake({ data: [] });
+    await listPosts(next.client, { sort: "likes", cursor: nextCursor });
+    const or = next.calls.find((c) => c.method === "or")?.args[0] as string;
+    expect(or).toContain("like_count.lt.7");
+    expect(or).toContain("and(like_count.eq.7,created_at.lt.");
+    expect(
+      next.calls.filter((c) => c.method === "order").map((c) => c.args[0]),
+    ).toEqual(["like_count", "created_at", "id"]);
+  });
+
+  it("정렬값이 숫자가 아닌 커서는 거부", async () => {
+    const { client } = fake({ data: [] });
+    await expect(
+      listPosts(client, {
+        sort: "comments",
+        cursor: `x|2026-12-01T00:00:00+00:00|${row(1).id}`,
+      }),
+    ).rejects.toMatchObject({ kind: "invalid" });
+  });
+
+  it("평 구간은 아래 경계를 포함하고 위 경계는 제외", async () => {
+    const { client, calls } = fake({ data: [] });
+    await listPosts(client, { area: "3-5" });
+    expect(
+      calls.filter((c) => c.method === "gt" || c.method === "lte"),
+    ).toEqual([
+      { method: "gt", args: ["area_cm2", 3 * 33058] },
+      { method: "lte", args: ["area_cm2", 5 * 33058] },
+    ]);
+  });
+
   it("못 여는 글은 건너뜀", async () => {
     const { client } = fake({ data: [{ ...row(1), data: {} }, row(2)] });
     expect((await listPosts(client)).posts.map((p) => p.title)).toEqual([
@@ -88,9 +132,11 @@ describe("listPosts", () => {
 
   it("형식이 다른 커서는 거부", async () => {
     const { client } = fake({ data: [] });
-    await expect(listPosts(client, "broken")).rejects.toMatchObject({
-      kind: "invalid",
-    });
+    await expect(listPosts(client, { cursor: "broken" })).rejects.toMatchObject(
+      {
+        kind: "invalid",
+      },
+    );
   });
 });
 
@@ -174,6 +220,22 @@ describe("서버 오류 구분", () => {
     const { client } = fake({ error: { code: "23505", message: "dup" } });
     expect(await updateNickname(client, "포근한소파")).toEqual({
       status: "taken",
+    });
+  });
+});
+
+describe("setLike", () => {
+  it("이미 추천한 글은 성공으로 처리", async () => {
+    const { client } = fake({ error: { code: "23505", message: "dup" } });
+    await expect(setLike(client, "p", true)).resolves.toBeUndefined();
+  });
+
+  it("숨겨진 글은 unavailable", async () => {
+    const { client } = fake({
+      error: { code: "P0001", message: "post_unavailable" },
+    });
+    await expect(setLike(client, "p", true)).rejects.toMatchObject({
+      kind: "unavailable",
     });
   });
 });

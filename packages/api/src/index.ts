@@ -45,10 +45,13 @@ export {
   CommunityError,
   LIMITS as COMMUNITY_LIMITS,
   NICKNAME_PATTERN,
+  AREA_FILTERS,
+  type AreaFilter,
   type Comment,
   type CommunityErrorKind,
   type PostDetail,
   type PostInput,
+  type PostSort,
   type PostSummary,
 } from "./community";
 export {
@@ -62,6 +65,7 @@ export {
   usePosts,
   useReportComment,
   useReportPost,
+  useSetLike,
   useUpdateComment,
   useUpdateNickname,
   useUpdatePost,

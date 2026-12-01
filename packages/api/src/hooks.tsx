@@ -31,10 +31,12 @@ import {
   listPosts,
   reportComment,
   reportPost,
+  setLike,
   updateComment,
   updateNickname,
   updatePost,
   type PostInput,
+  type PostListOptions,
 } from "./community";
 import { claimRoomHandoff, discardRoomHandoff } from "./handoff";
 import { ensureSession } from "./session";
@@ -303,15 +305,19 @@ export const communityKeys = {
   nickname: ["community", "nickname"] as const,
 };
 
-// 최신순 커서 방식 - 더 보기는 fetchNextPage
-export function usePosts() {
+// 정렬·필터별 커서 방식 - 더 보기는 fetchNextPage
+export function usePosts(options: Omit<PostListOptions, "cursor"> = {}) {
   const client = useClient();
   return useInfiniteQuery({
-    queryKey: communityKeys.posts,
+    queryKey: [
+      ...communityKeys.posts,
+      options.sort ?? "latest",
+      options.area ?? "all",
+    ],
     initialPageParam: null as string | null,
     queryFn: async ({ pageParam }) => {
       await ensureSession(client);
-      return listPosts(client, pageParam);
+      return listPosts(client, { ...options, cursor: pageParam });
     },
     getNextPageParam: (last) => last.nextCursor,
   });
@@ -421,6 +427,16 @@ export function useReportPost() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => reportPost(client, id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["community"] }),
+  });
+}
+
+// 추천 수·여부가 목록·상세에 들어 있어 함께 다시 읽음
+export function useSetLike(postId: string) {
+  const client = useClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (liked: boolean) => setLike(client, postId, liked),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["community"] }),
   });
 }
