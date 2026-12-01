@@ -31,17 +31,24 @@ import {
 import { ZoomControls } from "./ZoomControls";
 
 /** 맞춤 기준 - 선택 시 열리는 패널·요약 바 자리까지 비움 */
-function currentInsets(desktop: boolean) {
+function currentInsets(desktop: boolean, embedded: boolean) {
   const s = useEditor.getState();
   return canvasInsets({
     desktop,
     leftOpen: s.leftOpen,
     selected: true,
     readOnly: s.readOnly,
+    embedded,
   });
 }
 
-export function PlanCanvas({ compact }: { compact: boolean }) {
+export function PlanCanvas({
+  compact,
+  embedded = false,
+}: {
+  compact: boolean;
+  embedded?: boolean;
+}) {
   const room = useRoom();
   const [quality] = useQualitySettings();
   const selection = useEditor((s) => s.selection);
@@ -54,6 +61,7 @@ export function PlanCanvas({ compact }: { compact: boolean }) {
     leftOpen,
     selected: selection !== null,
     readOnly,
+    embedded,
   });
 
   const boxRef = useRef<HTMLDivElement>(null);
@@ -93,7 +101,7 @@ export function PlanCanvas({ compact }: { compact: boolean }) {
       fitView(
         currentRoom(),
         size,
-        fitPadding(!compact, currentInsets(!compact)),
+        fitPadding(!compact, currentInsets(!compact, embedded)),
       ),
     );
   };
@@ -109,7 +117,7 @@ export function PlanCanvas({ compact }: { compact: boolean }) {
         const next = fitView(
           currentRoom(),
           { width, height },
-          fitPadding(!compact, currentInsets(!compact)),
+          fitPadding(!compact, currentInsets(!compact, embedded)),
         );
         viewRef.current = next;
         setViewState(next);
@@ -117,7 +125,7 @@ export function PlanCanvas({ compact }: { compact: boolean }) {
     });
     observer.observe(box);
     return () => observer.disconnect();
-  }, [compact]);
+  }, [compact, embedded]);
 
   // 휠 확대 - preventDefault 위해 passive 아님
   useEffect(() => {

@@ -1,0 +1,93 @@
+"use client";
+
+import { CommunityError, useAccount } from "@gagufit/api";
+import { LoaderCircle } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { LoginModal } from "@/auth/LoginModal";
+import { BUTTON_DANGER, Modal, ModalActions, ModalCancel } from "@/rooms/Modal";
+
+/** 쓰기 오류 문구 - 도배 제한·로그인 필요는 이유를 알려 줌 */
+export function errorMessage(error: unknown, fallback: string): string {
+  if (error instanceof CommunityError) {
+    if (error.kind === "rate-limited")
+      return "너무 자주 올리고 있어요. 잠시 뒤 다시 시도해 주세요";
+    if (error.kind === "login-required") return "로그인한 뒤 이용할 수 있어요";
+    if (error.kind === "unavailable") return "숨겨졌거나 지워진 글이에요";
+  }
+  return fallback;
+}
+
+/** 로그인이 필요한 동작 앞에서 쓰는 관문 - 익명이면 로그인 모달을 띄우고 돌아오면 같은 화면 */
+export function useLoginGate() {
+  const account = useAccount();
+  const [open, setOpen] = useState(false);
+  return {
+    /** 확인 전에는 익명으로 봄 */
+    anonymous: account.data?.isAnonymous ?? true,
+    /** 통과하면 true - 익명이면 로그인 모달을 열고 false */
+    pass: () => {
+      if (account.data && !account.data.isAnonymous) return true;
+      setOpen(true);
+      return false;
+    },
+    modal: open ? <LoginModal onClose={() => setOpen(false)} /> : null,
+  };
+}
+
+export const FIELD =
+  "w-full rounded-sm border border-border bg-canvas px-3 text-base text-ink placeholder:text-ink-subtle";
+
+/** 글자 수 안내 - 입력창 아래 오른쪽 */
+export function Counter({ value, max }: { value: string; max: number }) {
+  return (
+    <span
+      className={`text-xs tabular-nums ${
+        value.trim().length > max ? "text-danger" : "text-ink-muted"
+      }`}
+    >
+      {value.trim().length}/{max}
+    </span>
+  );
+}
+
+/** 지우기 확인 - 제목에 대상 이름, 결과 한 줄 */
+export function ConfirmDeleteModal({
+  title,
+  message,
+  pending,
+  error,
+  onConfirm,
+  onClose,
+}: {
+  title: string;
+  message: ReactNode;
+  pending: boolean;
+  error: boolean;
+  onConfirm: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <Modal title={title} onClose={onClose} locked={pending}>
+      <p className="px-6 pt-2 text-sm text-ink-muted">{message}</p>
+      {error && (
+        <p role="alert" className="px-6 pt-2 text-sm text-danger">
+          지우지 못했어요. 다시 시도해 주세요
+        </p>
+      )}
+      <ModalActions>
+        <ModalCancel disabled={pending} />
+        <button
+          type="button"
+          disabled={pending}
+          onClick={onConfirm}
+          className={`${BUTTON_DANGER} gap-2`}
+        >
+          {pending && (
+            <LoaderCircle size={16} className="animate-spin" aria-hidden />
+          )}
+          {pending ? "지우는 중" : "지우기"}
+        </button>
+      </ModalActions>
+    </Modal>
+  );
+}

@@ -1,7 +1,8 @@
 "use client";
 
 import { useDisableShare, useEnableShare, useRoomShare } from "@gagufit/api";
-import { Link2, LoaderCircle, Share2 } from "lucide-react";
+import { Link2, LoaderCircle, Share2, Upload } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "@/motion";
 import { copyText, KAKAO_KEY, preloadKakao, shareToKakao } from "@/share/kakao";
@@ -178,6 +179,13 @@ export function ShareBody({ roomId }: { roomId: string }) {
           </button>
         )}
       </div>
+      <Link
+        href={`/community/new?room=${roomId}`}
+        className={`${ACTION} border border-border bg-canvas text-ink hover:bg-surface`}
+      >
+        <Upload size={20} aria-hidden />
+        게시판에 올리기
+      </Link>
       {token && (
         <button
           type="button"

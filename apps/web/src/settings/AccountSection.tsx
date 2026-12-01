@@ -21,6 +21,7 @@ import {
   ModalActions,
   ModalCancel,
 } from "@/rooms/Modal";
+import { NicknameRow } from "./NicknameRow";
 
 const SMALL_BUTTON =
   "flex h-11 shrink-0 items-center rounded-sm px-3 text-sm font-semibold text-primary hover:bg-surface disabled:text-ink-subtle disabled:hover:bg-transparent";
@@ -74,6 +75,7 @@ export function AccountSection() {
           {signOut.isPending ? "로그아웃 중" : "로그아웃"}
         </button>
       </div>
+      <NicknameRow />
       {signOut.isError && (
         <p role="alert" className="pt-2 text-sm text-danger">
           로그아웃하지 못했어요. 다시 시도해 주세요
