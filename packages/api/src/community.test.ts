@@ -102,12 +102,20 @@ describe("입력 검증", () => {
     expect(client.from).not.toHaveBeenCalled();
   });
 
+  it("가구가 없는 방은 서버에 보내지 않음", async () => {
+    const { client } = fake({ data: { id: "x" } });
+    await expect(
+      createPost(client, { title: "제목", description: "" }, room),
+    ).rejects.toMatchObject({ kind: "invalid" });
+    expect(client.from).not.toHaveBeenCalled();
+  });
+
   it("앞뒤 공백을 지우고 경계 길이는 통과", async () => {
     const { client, calls } = fake({ data: { id: "x" } });
     await createPost(
       client,
       { title: ` ${"가".repeat(40)} `, description: "나".repeat(500) },
-      room,
+      { ...room, furniture: [{}] as unknown as Room["furniture"] },
     );
     const insert = calls.find((c) => c.method === "insert")?.args[0] as {
       title: string;

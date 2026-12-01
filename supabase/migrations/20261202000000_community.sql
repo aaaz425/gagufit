@@ -125,6 +125,12 @@ create table public.posts (
     -- 키가 없으면 null이라 check를 통과하므로 coalesce
     and coalesce(jsonb_typeof(data -> 'schemaVersion') = 'number', false)
     and coalesce(jsonb_typeof(data -> 'room') = 'object', false)
+    -- 가구가 하나 이상 있는 방만 - 배열이 아니거나 키가 없으면 거부
+    and case
+      when jsonb_typeof(data -> 'room' -> 'furniture') = 'array'
+        then jsonb_array_length(data -> 'room' -> 'furniture') > 0
+      else false
+    end
   ),
   -- 신고 5명 이상이면 자동으로 켜짐, 해제는 DB에서만
   hidden boolean not null default false,

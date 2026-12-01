@@ -99,6 +99,9 @@ export function ShareBody({ roomId }: { roomId: string }) {
   const disable = useDisableShare(roomId);
   const [busy, setBusy] = useState<"copy" | "kakao" | null>(null);
   const token = share.data ?? null;
+  const empty = room.furniture.length === 0;
+  // 이미 켜진 링크는 그대로 쓰고, 새로 켜는 것만 막음
+  const noShare = empty && !token;
   useEffect(preloadKakao, []);
 
   const issue = async () => {
@@ -156,7 +159,7 @@ export function ShareBody({ roomId }: { roomId: string }) {
       <div className="flex flex-col gap-2">
         <button
           type="button"
-          disabled={busy !== null || share.isPending}
+          disabled={busy !== null || share.isPending || noShare}
           onClick={copy}
           className={`${ACTION} bg-primary text-white hover:bg-primary-hover`}
         >
@@ -170,7 +173,7 @@ export function ShareBody({ roomId }: { roomId: string }) {
         {KAKAO_KEY && (
           <button
             type="button"
-            disabled={busy !== null || share.isPending}
+            disabled={busy !== null || share.isPending || noShare}
             onClick={kakao}
             className={`${ACTION} bg-[#FEE500] text-[#191919] hover:brightness-95`}
           >
@@ -179,13 +182,28 @@ export function ShareBody({ roomId }: { roomId: string }) {
           </button>
         )}
       </div>
-      <Link
-        href={`/community/new?room=${roomId}`}
-        className={`${ACTION} border border-border bg-canvas text-ink hover:bg-surface`}
-      >
-        <Upload size={20} aria-hidden />
-        쇼룸에 올리기
-      </Link>
+      {empty && (
+        <p className="text-sm text-ink-muted">
+          가구를 하나 이상 놓아야 공유하거나 쇼룸에 올릴 수 있어요
+        </p>
+      )}
+      {empty ? (
+        <span
+          aria-disabled="true"
+          className={`${ACTION} cursor-not-allowed bg-surface text-ink-subtle`}
+        >
+          <Upload size={20} aria-hidden />
+          쇼룸에 올리기
+        </span>
+      ) : (
+        <Link
+          href={`/community/new?room=${roomId}`}
+          className={`${ACTION} border border-border bg-canvas text-ink hover:bg-surface`}
+        >
+          <Upload size={20} aria-hidden />
+          쇼룸에 올리기
+        </Link>
+      )}
       {token && (
         <button
           type="button"

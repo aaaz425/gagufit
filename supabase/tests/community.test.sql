@@ -1,7 +1,7 @@
 -- 커뮤니티 권한·제한 테스트 - 로컬에서 `supabase test db`로 실행, 끝에 롤백해 데이터를 남기지 않음
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(21);
 
 -- 계정: a 작성자, b 다른 사람, c 글 도배, d 댓글 도배, e 신고 도배, r1~r5 신고자, anon 익명
 insert into auth.users (id, is_anonymous)
@@ -31,7 +31,7 @@ select
   ('10000000-0000-4000-8000-0000000000' || lpad(i::text, 2, '0'))::uuid,
   '00000000-0000-4000-8000-000000000001',
   'post ' || i,
-  '{"schemaVersion": 1, "room": {}}'
+  '{"schemaVersion": 1, "room": {"furniture": [{}]}}'
 from generate_series(1, 22) i;
 insert into public.post_comments (id, post_id, author_id, body)
 values (
@@ -40,6 +40,13 @@ values (
   '00000000-0000-4000-8000-000000000002',
   'hello'
 );
+-- 공유 확인용 방 - a의 빈 방과 가구가 있는 방
+insert into public.rooms (id, owner_id, name, data)
+values
+  ('30000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-000000000001', 'empty',
+   '{"schemaVersion": 1, "room": {"furniture": []}}'),
+  ('30000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000001', 'full',
+   '{"schemaVersion": 1, "room": {"furniture": [{}]}}');
 set local session_replication_role = origin;
 
 select is(
@@ -51,7 +58,7 @@ select is(
 -- 익명 쓰기 거부
 select pg_temp.as_user('00000000-0000-4000-8000-000000000099', true);
 select throws_ok(
-  $$insert into public.posts (title, data) values ('x', '{"schemaVersion":1,"room":{}}')$$,
+  $$insert into public.posts (title, data) values ('x', '{"schemaVersion":1,"room":{"furniture":[{}]}}')$$,
   '42501', null, '익명은 글을 쓸 수 없음'
 );
 select throws_ok(
@@ -87,9 +94,9 @@ reset role;
 -- 글 시간당 5개
 select pg_temp.as_user('00000000-0000-4000-8000-000000000003');
 insert into public.posts (title, data)
-select 'p' || i, '{"schemaVersion":1,"room":{}}' from generate_series(1, 5) i;
+select 'p' || i, '{"schemaVersion":1,"room":{"furniture":[{}]}}' from generate_series(1, 5) i;
 select throws_ok(
-  $$insert into public.posts (title, data) values ('p6', '{"schemaVersion":1,"room":{}}')$$,
+  $$insert into public.posts (title, data) values ('p6', '{"schemaVersion":1,"room":{"furniture":[{}]}}')$$,
   'P0001', 'rate_limited', '글은 시간당 5개까지'
 );
 reset role;
@@ -97,8 +104,28 @@ reset role;
 -- 방 데이터 최소 형식
 select pg_temp.as_user('00000000-0000-4000-8000-000000000011');
 select throws_ok(
-  $$insert into public.posts (title, data) values ('x', '{"room":{}}')$$,
+  $$insert into public.posts (title, data) values ('x', '{"room":{"furniture":[{}]}}')$$,
   '23514', null, 'schemaVersion 없는 방 데이터는 거부'
+);
+reset role;
+
+-- 빈 방은 올릴 수 없음
+select pg_temp.as_user('00000000-0000-4000-8000-000000000011');
+select throws_ok(
+  $$insert into public.posts (title, data) values ('x', '{"schemaVersion":1,"room":{"furniture":[]}}')$$,
+  '23514', null, '가구가 없는 방은 글로 올릴 수 없음'
+);
+reset role;
+
+-- 빈 방은 공유 링크를 새로 켤 수 없음
+select pg_temp.as_user('00000000-0000-4000-8000-000000000001');
+select is(
+  public.enable_room_share('30000000-0000-4000-8000-000000000001'),
+  null, '가구가 없는 방은 공유 링크를 켤 수 없음'
+);
+select isnt(
+  public.enable_room_share('30000000-0000-4000-8000-000000000002'),
+  null, '가구가 있는 방은 공유 링크를 켤 수 있음'
 );
 reset role;
 

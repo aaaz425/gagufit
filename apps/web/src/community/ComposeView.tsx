@@ -111,6 +111,23 @@ function Picker() {
 }
 
 function PickCard({ room }: { room: RoomSummary }) {
+  if (room.room.furniture.length === 0)
+    return (
+      <div
+        aria-disabled="true"
+        className="flex cursor-not-allowed flex-col gap-2 rounded-md bg-surface p-3"
+      >
+        <span className="block aspect-4/3 overflow-hidden rounded-sm opacity-50">
+          <RoomThumb room={room.room} />
+        </span>
+        <span className="truncate text-sm font-bold text-ink-subtle">
+          {room.name}
+        </span>
+        <span className="text-xs text-ink-muted">
+          가구를 하나 이상 놓아야 올릴 수 있어요
+        </span>
+      </div>
+    );
   return (
     <Link
       href={`/community/new?room=${room.id}`}
@@ -182,6 +199,21 @@ function Form({ roomId }: { roomId: string }) {
       />
     );
   if (!record) return <div aria-hidden className="h-40 rounded-md bg-canvas" />;
+  if (record.room.furniture.length === 0)
+    return (
+      <Message
+        icon={<SearchX size={28} aria-hidden />}
+        text="가구를 하나 이상 놓아야 올릴 수 있어요"
+        action={
+          <Link
+            href={`/rooms/${roomId}`}
+            className="flex h-11 items-center rounded-sm bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover"
+          >
+            편집기에서 가구 놓기
+          </Link>
+        }
+      />
+    );
 
   return (
     <div className="flex flex-col gap-6 rounded-md bg-canvas p-4 shadow-raised md:p-6">

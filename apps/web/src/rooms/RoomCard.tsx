@@ -89,16 +89,32 @@ export function RoomCard({
             role="menu"
             data-exiting={menuExiting || undefined}
             style={{ "--motion-y": "4px" } as CSSProperties}
-            className="motion-menu absolute right-0 bottom-full z-20 mb-1 w-40 rounded-md border border-border bg-canvas p-1 shadow-floating"
+            className="motion-menu absolute right-0 bottom-full z-20 mb-1 w-48 rounded-md border border-border bg-canvas p-1 shadow-floating"
           >
-            <Link
-              href={`/community/new?room=${summary.id}`}
-              role="menuitem"
-              className="flex h-10 w-full items-center gap-2 rounded-sm px-3 text-sm font-medium text-ink hover:bg-surface"
-            >
-              <Upload size={16} aria-hidden />
-              쇼룸에 올리기
-            </Link>
+            {summary.room.furniture.length === 0 ? (
+              <>
+                <span
+                  role="menuitem"
+                  aria-disabled="true"
+                  className="flex h-10 w-full cursor-not-allowed items-center gap-2 rounded-sm px-3 text-sm font-medium text-ink-subtle"
+                >
+                  <Upload size={16} aria-hidden />
+                  쇼룸에 올리기
+                </span>
+                <p className="px-3 pb-2 text-xs text-ink-muted">
+                  가구를 하나 이상 놓아야 올릴 수 있어요
+                </p>
+              </>
+            ) : (
+              <Link
+                href={`/community/new?room=${summary.id}`}
+                role="menuitem"
+                className="flex h-10 w-full items-center gap-2 rounded-sm px-3 text-sm font-medium text-ink hover:bg-surface"
+              >
+                <Upload size={16} aria-hidden />
+                쇼룸에 올리기
+              </Link>
+            )}
             <button
               type="button"
               role="menuitem"

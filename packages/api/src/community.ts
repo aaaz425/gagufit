@@ -176,6 +176,8 @@ export async function createPost(
   room: Room,
 ): Promise<string> {
   const post = checkedPost(input);
+  // 가구가 없는 빈 방은 올리지 않음 - DB check와 같은 규칙
+  if (room.furniture.length === 0) throw new CommunityError("invalid");
   const { data, error } = await client
     .from("posts")
     .insert({
