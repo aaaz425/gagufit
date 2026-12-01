@@ -217,6 +217,8 @@ export type Comment = {
   reported: boolean;
   /** 본문을 고친 시각 - 고치지 않았으면 null */
   editedAt: string | null;
+  /** 글 작성자가 단 댓글 */
+  byPostAuthor: boolean;
 };
 
 // 오래된 순 - 대댓글 없음
@@ -227,7 +229,9 @@ export async function listComments(
   if (!UUID.test(postId)) return [];
   const { data, error } = await client
     .from("post_comments_public")
-    .select("id, body, nickname, created_at, mine, hidden, reported, edited_at")
+    .select(
+      "id, body, nickname, created_at, mine, hidden, reported, edited_at, is_post_author",
+    )
     .eq("post_id", postId)
     .order("created_at", { ascending: true })
     .order("id", { ascending: true })
@@ -242,6 +246,7 @@ export async function listComments(
     hidden: r.hidden,
     reported: r.reported,
     editedAt: r.edited_at,
+    byPostAuthor: r.is_post_author,
   }));
 }
 

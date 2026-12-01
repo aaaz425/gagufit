@@ -373,7 +373,9 @@ select
     select 1 from public.reports r
     where r.comment_id = c.id and r.reporter_id = (select auth.uid())
   ) as reported,
-  c.edited_at
+  c.edited_at,
+  -- 글 작성자가 단 댓글 - 계정 id 대신 여부만
+  c.author_id = p.author_id as is_post_author
 from public.post_comments c
 join public.posts p on p.id = c.post_id
 join public.profiles pr on pr.user_id = c.author_id

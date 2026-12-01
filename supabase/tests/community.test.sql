@@ -1,7 +1,7 @@
 -- 커뮤니티 권한·제한 테스트 - 로컬에서 `supabase test db`로 실행, 끝에 롤백해 데이터를 남기지 않음
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(25);
 
 -- 계정: a 작성자, b 다른 사람, c 글 도배, d 댓글 도배, e 신고 도배, r1~r5 신고자, anon 익명
 insert into auth.users (id, is_anonymous)
@@ -112,6 +112,17 @@ select isnt(
   (select edited_at from public.post_comments where id = '20000000-0000-4000-8000-000000000001'),
   null, '본인 댓글을 고치면 edited_at이 채워짐'
 );
+
+-- 글 작성자가 단 댓글 표시 - 글 1은 a의 글, 댓글 1은 b의 댓글
+select pg_temp.as_user('00000000-0000-4000-8000-000000000001');
+insert into public.post_comments (post_id, body)
+values ('10000000-0000-4000-8000-000000000001', 'from author');
+select is(
+  (select array_agg(is_post_author order by body) from public.post_comments_public
+   where body in ('mine edited', 'from author')),
+  array[true, false], '글 작성자의 댓글만 is_post_author가 true'
+);
+reset role;
 
 -- hidden 직접 변경 거부
 select pg_temp.as_user('00000000-0000-4000-8000-000000000001');
