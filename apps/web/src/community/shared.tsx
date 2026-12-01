@@ -91,3 +91,12 @@ export function ConfirmDeleteModal({
     </Modal>
   );
 }
+
+/** 내가 쓴 글 표시 - 닉네임 옆 */
+export function MineBadge({ label = "내 글" }: { label?: string }) {
+  return (
+    <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary">
+      {label}
+    </span>
+  );
+}

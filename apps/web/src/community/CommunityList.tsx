@@ -12,7 +12,7 @@ export function CommunityList() {
 
   return (
     <div className="flex flex-1 flex-col bg-surface">
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-4 py-6 md:px-10 md:py-10">
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-6 md:px-10 md:py-10">
         <header className="flex items-end justify-between gap-3 pb-2">
           <div className="flex min-w-0 flex-col gap-2">
             <h1 className="text-2xl font-extrabold text-ink">집들이</h1>
@@ -55,11 +55,9 @@ export function CommunityList() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
               {!list && (
                 <>
-                  <Placeholder />
-                  <Placeholder />
                   <Placeholder />
                   <Placeholder />
                 </>
@@ -102,7 +100,7 @@ function Placeholder() {
   return (
     <div
       aria-hidden
-      className="flex flex-col gap-3 rounded-md bg-canvas p-3 shadow-raised"
+      className="flex flex-col gap-4 rounded-md bg-canvas p-4 shadow-raised"
     >
       <span className="aspect-4/3 rounded-sm bg-surface" />
       <span className="h-4 w-2/3 rounded-sm bg-surface" />
