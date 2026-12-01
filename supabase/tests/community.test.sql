@@ -1,7 +1,7 @@
 -- 커뮤니티 권한·제한 테스트 - 로컬에서 `supabase test db`로 실행, 끝에 롤백해 데이터를 남기지 않음
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(24);
 
 -- 계정: a 작성자, b 다른 사람, c 글 도배, d 댓글 도배, e 신고 도배, r1~r5 신고자, anon 익명
 insert into auth.users (id, is_anonymous)
@@ -39,6 +39,14 @@ values (
   '10000000-0000-4000-8000-000000000001',
   '00000000-0000-4000-8000-000000000002',
   'hello'
+);
+insert into public.post_comments (id, post_id, author_id, body, hidden)
+values (
+  '20000000-0000-4000-8000-000000000002',
+  '10000000-0000-4000-8000-000000000001',
+  '00000000-0000-4000-8000-000000000002',
+  'secret',
+  true
 );
 -- 공유 확인용 방 - a의 빈 방과 가구가 있는 방
 insert into public.rooms (id, owner_id, name, data)
@@ -81,6 +89,28 @@ reset role;
 select is(
   (select count(*)::int from public.post_comments where id = '20000000-0000-4000-8000-000000000001'),
   1, '남의 댓글은 지울 수 없음'
+);
+
+-- 댓글 수정 - 남의 댓글·숨겨진 댓글은 거부, 본인 댓글은 edited_at 갱신
+select pg_temp.as_user('00000000-0000-4000-8000-000000000001');
+update public.post_comments set body = 'hacked' where id = '20000000-0000-4000-8000-000000000001';
+select pg_temp.as_user('00000000-0000-4000-8000-000000000002');
+update public.post_comments set body = 'edited' where id = '20000000-0000-4000-8000-000000000002';
+reset role;
+select is(
+  (select body from public.post_comments where id = '20000000-0000-4000-8000-000000000001'),
+  'hello', '남의 댓글은 고칠 수 없음'
+);
+select is(
+  (select body from public.post_comments where id = '20000000-0000-4000-8000-000000000002'),
+  'secret', '숨겨진 댓글은 작성자도 고칠 수 없음'
+);
+select pg_temp.as_user('00000000-0000-4000-8000-000000000002');
+update public.post_comments set body = 'mine edited' where id = '20000000-0000-4000-8000-000000000001';
+reset role;
+select isnt(
+  (select edited_at from public.post_comments where id = '20000000-0000-4000-8000-000000000001'),
+  null, '본인 댓글을 고치면 edited_at이 채워짐'
 );
 
 -- hidden 직접 변경 거부

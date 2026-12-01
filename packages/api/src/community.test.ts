@@ -9,6 +9,7 @@ import {
   getPost,
   listPosts,
   reportPost,
+  updateComment,
   updateNickname,
 } from "./community";
 
@@ -126,6 +127,7 @@ describe("입력 검증", () => {
   it("경계를 넘는 댓글·닉네임은 거부", async () => {
     const { client } = fake({});
     await expect(addComment(client, "p", "가".repeat(301))).rejects.toThrow();
+    await expect(updateComment(client, "c", "  ")).rejects.toThrow();
     await expect(updateNickname(client, "가")).rejects.toThrow();
     await expect(updateNickname(client, "가".repeat(13))).rejects.toThrow();
   });

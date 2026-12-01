@@ -145,7 +145,9 @@ create table public.post_comments (
   author_id uuid not null default auth.uid() references auth.users on delete cascade,
   body text not null check (char_length(btrim(body)) between 1 and 300),
   hidden boolean not null default false,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  -- 본문을 고친 시각 - 트리거가 채움
+  edited_at timestamptz
 );
 create index post_comments_post_idx on public.post_comments (post_id, created_at);
 create index post_comments_author_idx on public.post_comments (author_id, created_at desc);
@@ -195,6 +197,11 @@ create policy comments_select on public.post_comments
 create policy comments_insert on public.post_comments
   for insert to authenticated
   with check (author_id = (select auth.uid()) and public.is_social_user());
+-- 본인의 숨겨지지 않은 댓글만 고침
+create policy comments_update on public.post_comments
+  for update to authenticated
+  using (author_id = (select auth.uid()) and not hidden and public.is_social_user())
+  with check (author_id = (select auth.uid()));
 create policy comments_delete on public.post_comments
   for delete to authenticated using (author_id = (select auth.uid()));
 
@@ -208,6 +215,7 @@ grant select, delete on public.posts, public.post_comments to authenticated;
 grant insert (title, description, data) on public.posts to authenticated;
 grant update (title, description) on public.posts to authenticated;
 grant insert (post_id, body) on public.post_comments to authenticated;
+grant update (body) on public.post_comments to authenticated;
 grant insert (post_id, comment_id) on public.reports to authenticated;
 
 -- 도배 방지 - 게시글 계정당 시간당 5개, 댓글 분당 5개(신고는 아래), 숨겨진 글에는 댓글 불가
@@ -272,6 +280,18 @@ begin
 end;
 $$;
 
+create function public.comments_before_update() returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.body is distinct from old.body then
+    new.edited_at = now();
+  end if;
+  return new;
+end;
+$$;
+
 -- 서로 다른 5명이 신고하면 자동 숨김
 create function public.reports_after_insert() returns trigger
 language plpgsql
@@ -305,6 +325,9 @@ create trigger posts_before_insert
 create trigger comments_before_insert
   before insert on public.post_comments
   for each row execute function public.comments_before_insert();
+create trigger comments_before_update
+  before update on public.post_comments
+  for each row execute function public.comments_before_update();
 create trigger reports_before_insert
   before insert on public.reports
   for each row execute function public.reports_before_insert();
@@ -349,7 +372,8 @@ select
   exists (
     select 1 from public.reports r
     where r.comment_id = c.id and r.reporter_id = (select auth.uid())
-  ) as reported
+  ) as reported,
+  c.edited_at
 from public.post_comments c
 join public.posts p on p.id = c.post_id
 join public.profiles pr on pr.user_id = c.author_id

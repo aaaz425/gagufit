@@ -215,6 +215,8 @@ export type Comment = {
   hidden: boolean;
   /** 내가 이미 신고함 */
   reported: boolean;
+  /** 본문을 고친 시각 - 고치지 않았으면 null */
+  editedAt: string | null;
 };
 
 // 오래된 순 - 대댓글 없음
@@ -225,7 +227,7 @@ export async function listComments(
   if (!UUID.test(postId)) return [];
   const { data, error } = await client
     .from("post_comments_public")
-    .select("id, body, nickname, created_at, mine, hidden, reported")
+    .select("id, body, nickname, created_at, mine, hidden, reported, edited_at")
     .eq("post_id", postId)
     .order("created_at", { ascending: true })
     .order("id", { ascending: true })
@@ -239,6 +241,7 @@ export async function listComments(
     mine: r.mine,
     hidden: r.hidden,
     reported: r.reported,
+    editedAt: r.edited_at,
   }));
 }
 
@@ -251,6 +254,20 @@ export async function addComment(
   const { error } = await client
     .from("post_comments")
     .insert({ post_id: postId, body: text });
+  if (error) fail(error);
+}
+
+// 본인의 숨겨지지 않은 댓글만 - 아니면 아무것도 바뀌지 않음
+export async function updateComment(
+  client: ApiClient,
+  id: string,
+  body: string,
+): Promise<void> {
+  const text = checked(body, LIMITS.comment);
+  const { error } = await client
+    .from("post_comments")
+    .update({ body: text })
+    .eq("id", id);
   if (error) fail(error);
 }
 

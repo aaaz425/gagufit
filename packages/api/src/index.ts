@@ -62,6 +62,7 @@ export {
   usePosts,
   useReportComment,
   useReportPost,
+  useUpdateComment,
   useUpdateNickname,
   useUpdatePost,
 } from "./hooks";

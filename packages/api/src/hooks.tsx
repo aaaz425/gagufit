@@ -31,6 +31,7 @@ import {
   listPosts,
   reportComment,
   reportPost,
+  updateComment,
   updateNickname,
   updatePost,
   type PostInput,
@@ -391,6 +392,16 @@ export function useAddComment(postId: string) {
   const refresh = useRefreshComments(postId);
   return useMutation({
     mutationFn: (body: string) => addComment(client, postId, body),
+    onSuccess: refresh,
+  });
+}
+
+export function useUpdateComment(postId: string) {
+  const client = useClient();
+  const refresh = useRefreshComments(postId);
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: string }) =>
+      updateComment(client, id, body),
     onSuccess: refresh,
   });
 }
