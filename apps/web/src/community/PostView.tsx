@@ -70,7 +70,7 @@ export function PostView({ id }: { id: string }) {
             href="/community"
             className="flex h-11 items-center rounded-sm bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover"
           >
-            쇼룸로
+            쇼룸으로
           </Link>
         }
       />

@@ -185,7 +185,7 @@ export function ShareBody({ roomId }: { roomId: string }) {
         <span
           aria-disabled="true"
           title={EMPTY_HINT}
-          className={`${ACTION} cursor-not-allowed bg-surface text-ink-subtle`}
+          className={`${ACTION} bg-surface text-ink-subtle`}
         >
           <Upload size={20} aria-hidden />
           쇼룸에 올리기

@@ -111,7 +111,7 @@ function PickCard({ room }: { room: RoomSummary }) {
     return (
       <div
         aria-disabled="true"
-        className="flex cursor-not-allowed flex-col gap-2 rounded-md bg-surface p-3"
+        className="flex flex-col gap-2 rounded-md bg-surface p-3"
       >
         <span className="block aspect-4/3 overflow-hidden rounded-sm opacity-50">
           <RoomThumb room={room.room} />

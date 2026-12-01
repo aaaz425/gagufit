@@ -96,7 +96,7 @@ export function RoomCard({
                 <span
                   role="menuitem"
                   aria-disabled="true"
-                  className="flex h-10 w-full cursor-not-allowed items-center gap-2 rounded-sm px-3 text-sm font-medium text-ink-subtle"
+                  className="flex h-10 w-full items-center gap-2 rounded-sm px-3 text-sm font-medium text-ink-subtle"
                 >
                   <Upload size={16} aria-hidden />
                   쇼룸에 올리기
