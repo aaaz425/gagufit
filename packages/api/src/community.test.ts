@@ -112,6 +112,13 @@ describe("listPosts", () => {
     ).rejects.toMatchObject({ kind: "invalid" });
   });
 
+  it("시각 자리에 필터 문법이 든 커서는 거부", async () => {
+    const { client } = fake({ data: [] });
+    await expect(
+      listPosts(client, { cursor: `x",id.gt.0|${row(1).id}` }),
+    ).rejects.toMatchObject({ kind: "invalid" });
+  });
+
   it("평 구간은 아래 경계를 포함하고 위 경계는 제외", async () => {
     const { client, calls } = fake({ data: [] });
     await listPosts(client, { area: "3-5" });

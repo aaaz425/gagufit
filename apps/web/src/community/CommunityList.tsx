@@ -46,7 +46,12 @@ export function CommunityList() {
       scroll: false,
     });
   };
-  const list = posts.data?.pages.flatMap((p) => p.posts);
+  // 페이지 사이에 순서가 바뀌면 같은 글이 다시 올 수 있어 id로 한 번만
+  const list = posts.data && [
+    ...new Map(
+      posts.data.pages.flatMap((p) => p.posts).map((post) => [post.id, post]),
+    ).values(),
+  ];
 
   return (
     <div className="flex flex-1 flex-col bg-surface">

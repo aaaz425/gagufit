@@ -14,6 +14,10 @@ export const NICKNAME_PATTERN = /^[가-힣A-Za-z0-9]+( [가-힣A-Za-z0-9]+)*$/;
 
 export const POSTS_PAGE_SIZE = 20;
 
+// 서버가 주는 timestamptz 문자열 - 커서가 or 필터에 들어가므로 이 모양만 허용
+const TIMESTAMP =
+  /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}(:?\d{2})?)$/;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // 로그인 필요 - 익명 계정은 쓰기 불가, 사용 불가 - 숨겨졌거나 지워진 글
@@ -138,7 +142,7 @@ function decodeCursor(
   const [value, at, id] = sorted ? parts : ["", ...parts];
   if (
     parts.length !== (sorted ? 3 : 2) ||
-    !at ||
+    !TIMESTAMP.test(at ?? "") ||
     !UUID.test(id ?? "") ||
     (sorted && !/^\d+$/.test(value))
   )

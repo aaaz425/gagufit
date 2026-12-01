@@ -252,14 +252,14 @@ function PostBody({
         <button
           type="button"
           aria-pressed={post.liked}
-          disabled={like.isPending}
+          disabled={like.isPending || post.hidden}
           onClick={() => {
             if (gate.pass()) like.mutate(!post.liked);
           }}
-          className={`flex h-11 w-fit items-center gap-2 rounded-full px-4 text-sm tabular-nums transition-colors duration-(--duration-fast) active:scale-[0.97] ${
+          className={`flex h-11 w-fit items-center gap-2 rounded-full px-4 text-sm tabular-nums transition-colors duration-(--duration-fast) enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-surface disabled:font-medium disabled:text-ink-subtle ${
             post.liked
               ? "bg-primary-soft font-semibold text-primary"
-              : "bg-surface font-medium text-ink-muted hover:text-ink"
+              : "bg-surface font-medium text-ink-muted enabled:hover:text-ink"
           }`}
         >
           <Heart
