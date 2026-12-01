@@ -38,7 +38,9 @@ export function RoomViewer({
   );
 }
 
-const BOX = "relative h-[min(60dvh,520px)] min-h-[320px] overflow-hidden";
+// 캔버스 포커스 링이 상자 모서리와 같은 둥글기를 따르게
+const BOX =
+  "relative h-[min(60dvh,520px)] min-h-[320px] overflow-hidden rounded-md [&_[data-editor-canvas]]:rounded-md";
 
 function EmbeddedLoading() {
   return <div aria-hidden className={`${BOX} bg-surface`} />;
