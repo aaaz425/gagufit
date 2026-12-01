@@ -30,6 +30,7 @@ import {
   type RefObject,
 } from "react";
 import { BUTTON_PRIMARY, Modal, ModalCancel } from "@/rooms/Modal";
+import { useEditor } from "@/editor/store";
 import { RoomViewer } from "@/share/RoomViewer";
 import { CommentSection } from "./CommentSection";
 import { PostForm } from "./PostForm";
@@ -306,7 +307,7 @@ function PostBody({
 const PILL =
   "flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-border px-4 text-sm font-medium tabular-nums transition-colors duration-(--duration-fast)";
 
-/** 추천 토글 알약 - 내 글·숨겨진 글은 누를 수 없고 수만 보임 */
+/** 추천 토글 알약 - 내 글·숨겨진 글은 수만 보이고 누르면 안내 */
 function LikeButton({
   post,
   pending,
@@ -316,16 +317,21 @@ function LikeButton({
   pending: boolean;
   onToggle: () => void;
 }) {
+  const showToast = useEditor((s) => s.showToast);
   const icon = (
     <Heart size={16} fill={post.liked ? "currentColor" : "none"} aria-hidden />
   );
   if (post.mine || post.hidden)
     return (
-      <span className={`${PILL} bg-canvas text-ink-muted`}>
+      <button
+        type="button"
+        onClick={() => showToast({ message: "내 글은 추천할 수 없어요" })}
+        className={`${PILL} bg-canvas text-ink-muted`}
+      >
         {icon}
         <span className="sr-only">추천</span>
         {post.likeCount}
-      </span>
+      </button>
     );
   return (
     <button
