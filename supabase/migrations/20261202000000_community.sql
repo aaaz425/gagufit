@@ -5,8 +5,12 @@
 -- 닉네임 - 소셜 계정만 가짐, 익명 계정은 없음
 create table public.profiles (
   user_id uuid primary key references auth.users on delete cascade,
+  -- 한글·영문·숫자, 단어 사이 일반 공백 하나만 - 폭 없는 공백·NBSP 등으로 같아 보이는 이름을 막음
   nickname text not null
-    check (nickname = btrim(nickname) and char_length(nickname) between 2 and 12),
+    check (
+      char_length(nickname) between 2 and 12
+      and nickname ~ '^[가-힣A-Za-z0-9]+( [가-힣A-Za-z0-9]+)*$'
+    ),
   created_at timestamptz not null default now()
 );
 
@@ -193,6 +197,8 @@ security definer
 set search_path = ''
 as $$
 begin
+  -- 같은 계정의 병렬 요청이 한도를 넘지 않게 직렬화
+  perform pg_advisory_xact_lock(hashtext(new.author_id::text));
   if (
     select count(*) from public.posts
     where author_id = new.author_id and created_at > now() - interval '1 hour'
@@ -214,6 +220,7 @@ begin
   ) then
     raise exception 'post_unavailable' using errcode = 'P0001';
   end if;
+  perform pg_advisory_xact_lock(hashtext(new.author_id::text));
   if (
     select count(*) from public.post_comments
     where author_id = new.author_id and created_at > now() - interval '1 minute'
@@ -262,7 +269,7 @@ create trigger reports_after_insert
 
 -- 읽기 뷰 - 숨겨지지 않은 글, 작성자 본인은 숨겨진 글도
 -- 소유자 권한으로 읽고(security_invoker 끔) 작성자 id 대신 닉네임과 mine만 내려 줌
-create view public.posts_public as
+create view public.posts_public with (security_barrier) as
 select
   p.id,
   p.title,
@@ -280,7 +287,7 @@ from public.posts p
 join public.profiles pr on pr.user_id = p.author_id
 where not p.hidden or p.author_id = (select auth.uid());
 
-create view public.post_comments_public as
+create view public.post_comments_public with (security_barrier) as
 select
   c.id,
   c.post_id,

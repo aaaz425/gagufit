@@ -1,6 +1,11 @@
 "use client";
 
-import { COMMUNITY_LIMITS, useNickname, useUpdateNickname } from "@gagufit/api";
+import {
+  COMMUNITY_LIMITS,
+  NICKNAME_PATTERN,
+  useNickname,
+  useUpdateNickname,
+} from "@gagufit/api";
 import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { Counter, errorMessage, FIELD } from "@/community/shared";
@@ -69,6 +74,7 @@ function NicknameForm({
   const valid =
     length >= COMMUNITY_LIMITS.nickname.min &&
     length <= COMMUNITY_LIMITS.nickname.max &&
+    NICKNAME_PATTERN.test(value.trim()) &&
     value.trim() !== current;
   const taken = update.data?.status === "taken";
 
@@ -110,7 +116,8 @@ function NicknameForm({
         </div>
         <p className="text-xs text-ink-muted">
           {COMMUNITY_LIMITS.nickname.min}~{COMMUNITY_LIMITS.nickname.max}자,
-          다른 사람과 겹치지 않는 이름만 쓸 수 있어요
+          한글·영문·숫자만 쓸 수 있고 단어 사이 공백은 하나만 넣을 수 있어요.
+          다른 사람과 겹치는 이름은 쓸 수 없어요
         </p>
       </div>
       <ModalActions>

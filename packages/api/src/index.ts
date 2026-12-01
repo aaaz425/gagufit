@@ -44,6 +44,7 @@ export { disableShare, enableShare, getShare, getSharedRoom } from "./shares";
 export {
   CommunityError,
   LIMITS as COMMUNITY_LIMITS,
+  NICKNAME_PATTERN,
   type Comment,
   type CommunityErrorKind,
   type PostDetail,

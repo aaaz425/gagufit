@@ -9,6 +9,9 @@ export const LIMITS = {
   nickname: { min: 2, max: 12 },
 } as const;
 
+// 한글·영문·숫자, 단어 사이 일반 공백 하나만 - DB check와 같은 규칙
+export const NICKNAME_PATTERN = /^[가-힣A-Za-z0-9]+( [가-힣A-Za-z0-9]+)*$/;
+
 export const POSTS_PAGE_SIZE = 20;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -279,6 +282,7 @@ export async function updateNickname(
   nickname: string,
 ): Promise<NicknameResult> {
   const next = checked(nickname, LIMITS.nickname);
+  if (!NICKNAME_PATTERN.test(next)) throw new CommunityError("invalid");
   const { data: session } = await client.auth.getSession();
   const uid = session.session?.user.id;
   if (!uid) throw new CommunityError("login-required");

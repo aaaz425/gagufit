@@ -119,6 +119,14 @@ describe("입력 검증", () => {
     await expect(updateNickname(client, "가")).rejects.toThrow();
     await expect(updateNickname(client, "가".repeat(13))).rejects.toThrow();
   });
+
+  it("보이지 않는 공백·연속 공백이 든 닉네임은 거부", async () => {
+    const { client } = fake({});
+    for (const bad of ["가\u00a0나", "가\u200b나", "가\t나", "가  나"])
+      await expect(updateNickname(client, bad)).rejects.toMatchObject({
+        kind: "invalid",
+      });
+  });
 });
 
 describe("서버 오류 구분", () => {
