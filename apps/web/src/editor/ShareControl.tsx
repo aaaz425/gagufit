@@ -92,7 +92,7 @@ const EMPTY_HINT = "가구를 하나 이상 놓아야 해요";
 const UNSAVED_HINT = "저장이 끝나면 할 수 있어요";
 
 const ACTION =
-  "flex h-11 w-full items-center justify-center gap-2 rounded-sm text-sm font-semibold disabled:opacity-60";
+  "flex h-11 w-full items-center justify-center gap-2 rounded-sm text-sm font-semibold disabled:cursor-not-allowed disabled:bg-surface disabled:text-ink-subtle disabled:hover:bg-surface";
 
 /** 링크 복사·카카오톡 공유·끄기 - 링크는 처음 쓸 때 만들고 같은 방은 같은 링크 */
 export function ShareBody({ roomId }: { roomId: string }) {
