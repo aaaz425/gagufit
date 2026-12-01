@@ -135,7 +135,7 @@ export async function listPosts(
   };
 }
 
-// 없거나 숨겨졌거나 uuid 형식이 아니면 null
+// 없거나 숨겨졌거나 uuid 형식이 아니거나 못 여는 글이면 null
 export async function getPost(
   client: ApiClient,
   id: string,
@@ -149,7 +149,11 @@ export async function getPost(
   if (error) fail(error);
   if (!data) return null;
   const row = data as unknown as PostRow;
-  return { ...toSummary(row), description: row.description ?? "" };
+  try {
+    return { ...toSummary(row), description: row.description ?? "" };
+  } catch {
+    return null;
+  }
 }
 
 export type PostInput = { title: string; description: string };

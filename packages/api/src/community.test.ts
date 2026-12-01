@@ -6,6 +6,7 @@ import {
   POSTS_PAGE_SIZE,
   addComment,
   createPost,
+  getPost,
   listPosts,
   reportPost,
   updateNickname,
@@ -156,5 +157,12 @@ describe("서버 오류 구분", () => {
     expect(await updateNickname(client, "포근한소파")).toEqual({
       status: "taken",
     });
+  });
+});
+
+describe("getPost", () => {
+  it("못 여는 글은 오류 대신 null", async () => {
+    const { client } = fake({ data: { ...row(1), data: {} } });
+    expect(await getPost(client, row(1).id)).toBeNull();
   });
 });

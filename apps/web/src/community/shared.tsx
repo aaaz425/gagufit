@@ -10,7 +10,7 @@ import { BUTTON_DANGER, Modal, ModalActions, ModalCancel } from "@/rooms/Modal";
 export function errorMessage(error: unknown, fallback: string): string {
   if (error instanceof CommunityError) {
     if (error.kind === "rate-limited")
-      return "너무 자주 올리고 있어요. 잠시 뒤 다시 시도해 주세요";
+      return "너무 자주 하고 있어요. 잠시 뒤 다시 시도해 주세요";
     if (error.kind === "login-required") return "로그인한 뒤 이용할 수 있어요";
     if (error.kind === "unavailable") return "숨겨졌거나 지워진 글이에요";
   }

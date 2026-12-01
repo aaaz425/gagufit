@@ -29,7 +29,8 @@ revoke all on public.profiles from anon, authenticated;
 grant select on public.profiles to authenticated;
 grant update (nickname) on public.profiles to authenticated;
 
--- 형용사+가구+숫자 4자리 - 겹치면 숫자만 바꿔 다시
+-- 형용사+가구+숫자 4자리 - 겹치면 숫자만 바꿔 20번까지, 그래도 겹치면 가구핏+숫자 8자리로 최대 20번
+-- 끝내 못 만들어도 예외를 내지 않음 - 가입·소셜 연결을 막지 않고, 글·댓글을 쓸 때 다시 시도
 create function public.ensure_profile(p_user uuid) returns void
 language plpgsql
 security definer
@@ -45,24 +46,27 @@ declare
     '식탁', '러그', '협탁', '옷장', '스툴', '조명'
   ];
   v_try integer := 0;
+  v_name text;
 begin
   if exists (select 1 from public.profiles where user_id = p_user) then
     return;
   end if;
-  loop
+  while v_try < 40 loop
+    v_try := v_try + 1;
+    if v_try <= 20 then
+      v_name := v_adj[1 + floor(random() * array_length(v_adj, 1))::int]
+        || v_item[1 + floor(random() * array_length(v_item, 1))::int]
+        || lpad(floor(random() * 10000)::int::text, 4, '0');
+    else
+      v_name := '가구핏' || lpad(floor(random() * 100000000)::bigint::text, 8, '0');
+    end if;
     begin
-      insert into public.profiles (user_id, nickname)
-      values (
-        p_user,
-        v_adj[1 + floor(random() * array_length(v_adj, 1))::int]
-          || v_item[1 + floor(random() * array_length(v_item, 1))::int]
-          || lpad(floor(random() * 10000)::int::text, 4, '0')
-      );
+      insert into public.profiles (user_id, nickname) values (p_user, v_name);
       return;
     exception when unique_violation then
-      v_try := v_try + 1;
-      if v_try >= 20 then
-        raise;
+      -- 같은 계정 프로필이 동시에 생겼으면 끝
+      if exists (select 1 from public.profiles where user_id = p_user) then
+        return;
       end if;
     end;
   end loop;
@@ -78,7 +82,12 @@ set search_path = ''
 as $$
 begin
   if not new.is_anonymous then
-    perform public.ensure_profile(new.id);
+    begin
+      perform public.ensure_profile(new.id);
+    exception when others then
+      -- 닉네임 때문에 가입·소셜 연결이 실패하지 않게
+      null;
+    end;
   end if;
   return new;
 end;
@@ -111,7 +120,11 @@ create table public.posts (
   author_id uuid not null default auth.uid() references auth.users on delete cascade,
   title text not null check (char_length(btrim(title)) between 1 and 40),
   description text not null default '' check (char_length(btrim(description)) <= 500),
-  data jsonb not null check (octet_length(data::text) <= 200000),
+  data jsonb not null check (
+    octet_length(data::text) <= 50000
+    and jsonb_typeof(data -> 'schemaVersion') = 'number'
+    and jsonb_typeof(data -> 'room') = 'object'
+  ),
   -- 신고 5명 이상이면 자동으로 켜짐, 해제는 DB에서만
   hidden boolean not null default false,
   created_at timestamptz not null default now()
@@ -190,13 +203,15 @@ grant update (title, description) on public.posts to authenticated;
 grant insert (post_id, body) on public.post_comments to authenticated;
 grant insert (post_id, comment_id) on public.reports to authenticated;
 
--- 도배 방지 - 게시글 계정당 시간당 5개, 댓글 분당 5개, 숨겨진 글에는 댓글 불가
+-- 도배 방지 - 게시글 계정당 시간당 5개, 댓글 분당 5개(신고는 아래), 숨겨진 글에는 댓글 불가
 create function public.posts_before_insert() returns trigger
 language plpgsql
 security definer
 set search_path = ''
 as $$
 begin
+  -- 닉네임이 없는 계정 보정
+  perform public.ensure_profile(new.author_id);
   -- 같은 계정의 병렬 요청이 한도를 넘지 않게 직렬화
   perform pg_advisory_xact_lock(hashtext(new.author_id::text));
   if (
@@ -220,11 +235,30 @@ begin
   ) then
     raise exception 'post_unavailable' using errcode = 'P0001';
   end if;
+  perform public.ensure_profile(new.author_id);
   perform pg_advisory_xact_lock(hashtext(new.author_id::text));
   if (
     select count(*) from public.post_comments
     where author_id = new.author_id and created_at > now() - interval '1 minute'
   ) >= 5 then
+    raise exception 'rate_limited' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+-- 신고는 계정당 시간당 20개
+create function public.reports_before_insert() returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform pg_advisory_xact_lock(hashtext(new.reporter_id::text));
+  if (
+    select count(*) from public.reports
+    where reporter_id = new.reporter_id and created_at > now() - interval '1 hour'
+  ) >= 20 then
     raise exception 'rate_limited' using errcode = 'P0001';
   end if;
   return new;
@@ -255,6 +289,7 @@ $$;
 
 revoke all on function public.posts_before_insert() from public, anon, authenticated;
 revoke all on function public.comments_before_insert() from public, anon, authenticated;
+revoke all on function public.reports_before_insert() from public, anon, authenticated;
 revoke all on function public.reports_after_insert() from public, anon, authenticated;
 
 create trigger posts_before_insert
@@ -263,6 +298,9 @@ create trigger posts_before_insert
 create trigger comments_before_insert
   before insert on public.post_comments
   for each row execute function public.comments_before_insert();
+create trigger reports_before_insert
+  before insert on public.reports
+  for each row execute function public.reports_before_insert();
 create trigger reports_after_insert
   after insert on public.reports
   for each row execute function public.reports_after_insert();
