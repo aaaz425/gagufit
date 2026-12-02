@@ -23,15 +23,12 @@
 
 - A. `site/og.tsx`에서 글꼴 3개를 파일 경로로 각각 지정
 - C. `outputFileTracingExcludes`로 sharp·@img 제외, 설정 세부(키·경로)는 `apps/web/next.config.ts` 주석 참조
-- 배포 쪽: main 외 브랜치 빌드 생략 (`docs/deploy.md` 8번)
 
 ## 남은 확인
 
 - 머지 후 실제 배포의 함수 크기를 Vercel 대시보드와 대조 - 추정 약 110MB
 - Vercel 빌드에서는 Next가 `NOW_BUILDER` 환경에서 sharp를 서버 trace에서 이미 뺄 수 있음 (`collect-build-traces`의 `hasNextSupport`), 그러면 C의 Vercel 효과는 작고 위 표의 sharp 감소는 로컬 측정 한정
 - nft에 sharp 디렉터리 링크 항목이 남는데 Vercel 배포·런타임 오류가 없는지
-- Ignored Build Step 적용 여부 (`docs/deploy.md` 8번)
-- 대시보드 수동 배포 때 `VERCEL_GIT_COMMIT_REF`가 비면 빌드가 생략될 수 있음
 - OG 이미지(`/share/[token]/opengraph-image`)가 배포에서 글꼴을 읽는지 확인
 
 ## 문제
