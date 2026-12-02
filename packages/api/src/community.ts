@@ -22,7 +22,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // 로그인 필요 - 익명 계정은 쓰기 불가, 사용 불가 - 숨겨졌거나 지워진 글
 export type CommunityErrorKind =
-  "invalid" | "rate-limited" | "login-required" | "unavailable";
+  | "invalid"
+  | "rate-limited"
+  | "login-required"
+  | "unavailable"
+  | "profile-unavailable";
 
 export class CommunityError extends Error {
   constructor(readonly kind: CommunityErrorKind) {
@@ -37,6 +41,8 @@ function fail(error: DbError): never {
     throw new CommunityError("rate-limited");
   if (error.message?.includes("post_unavailable"))
     throw new CommunityError("unavailable");
+  if (error.message?.includes("profile_unavailable"))
+    throw new CommunityError("profile-unavailable");
   // RLS 거부 - 익명 계정
   if (error.code === "42501") throw new CommunityError("login-required");
   if (error.code === "23514") throw new CommunityError("invalid");

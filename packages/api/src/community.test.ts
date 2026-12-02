@@ -237,6 +237,15 @@ describe("setLike", () => {
     await expect(setLike(client, "p", true)).resolves.toBeUndefined();
   });
 
+  it("프로필이 없으면 profile-unavailable", async () => {
+    const { client } = fake({
+      error: { code: "P0001", message: "profile_unavailable" },
+    });
+    await expect(setLike(client, "p", true)).rejects.toMatchObject({
+      kind: "profile-unavailable",
+    });
+  });
+
   it("숨겨진 글은 unavailable", async () => {
     const { client } = fake({
       error: { code: "P0001", message: "post_unavailable" },

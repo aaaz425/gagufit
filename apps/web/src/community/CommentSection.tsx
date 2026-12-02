@@ -275,7 +275,11 @@ function CommentEdit({
       </div>
       {update.isError && (
         <p role="alert" className="text-sm text-danger">
-          {errorMessage(update.error, "저장하지 못했어요. 다시 시도해 주세요")}
+          {errorMessage(
+            update.error,
+            "저장하지 못했어요. 다시 시도해 주세요",
+            "숨겨졌거나 지워진 댓글이에요",
+          )}
         </p>
       )}
     </form>
