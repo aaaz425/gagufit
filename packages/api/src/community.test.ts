@@ -248,7 +248,7 @@ describe("setLike", () => {
 
   it("숨겨진 글은 unavailable", async () => {
     const { client } = fake({
-      error: { code: "P0001", message: "post_unavailable" },
+      error: { code: "42501", message: "rls" },
     });
     await expect(setLike(client, "p", true)).rejects.toMatchObject({
       kind: "unavailable",

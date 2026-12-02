@@ -295,13 +295,13 @@ update public.posts set hidden = true where id = '10000000-0000-4000-8000-000000
 select pg_temp.as_user('00000000-0000-4000-8000-000000000002');
 select throws_ok(
   $$insert into public.post_likes (post_id) values ('10000000-0000-4000-8000-000000000003')$$,
-  'P0001', 'post_unavailable', '숨겨진 글은 추천할 수 없음'
+  '42501', null, '숨겨진 글은 추천할 수 없음'
 );
 reset role;
 select pg_temp.as_user('00000000-0000-4000-8000-000000000001');
 select throws_ok(
   $$insert into public.post_likes (post_id) values ('10000000-0000-4000-8000-000000000005')$$,
-  'P0001', 'post_unavailable', '내 글은 추천할 수 없음'
+  '42501', null, '내 글은 추천할 수 없음'
 );
 reset role;
 select pg_temp.as_user('00000000-0000-4000-8000-000000000099', true);

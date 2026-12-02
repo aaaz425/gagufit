@@ -273,7 +273,10 @@ export async function setLike(
   const { error } = liked
     ? await client.from("post_likes").insert({ post_id: postId })
     : await client.from("post_likes").delete().eq("post_id", postId);
-  if (error && error.code !== "23505") fail(error);
+  if (error?.code === "23505") return;
+  // 추천 정책 거부 - 숨겨졌거나 내 글
+  if (error?.code === "42501") throw new CommunityError("unavailable");
+  if (error) fail(error);
 }
 
 export type Comment = {
@@ -363,7 +366,10 @@ async function report(
   target: { post_id?: string; comment_id?: string },
 ): Promise<void> {
   const { error } = await client.from("reports").insert(target);
-  if (error && error.code !== "23505") fail(error);
+  if (error?.code === "23505") return;
+  // 추천 정책 거부 - 숨겨졌거나 내 글
+  if (error?.code === "42501") throw new CommunityError("unavailable");
+  if (error) fail(error);
 }
 
 export const reportPost = (client: ApiClient, id: string) =>
