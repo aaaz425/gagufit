@@ -90,7 +90,8 @@ export function HandoffModal({
           onClick={() =>
             claim.mutate(undefined, {
               onSuccess: (moved) => {
-                showToast({ message: `방 ${moved}개를 계정으로 옮겼어요` });
+                if (moved > 0)
+                  showToast({ message: `방 ${moved}개를 계정으로 옮겼어요` });
                 onDone();
               },
             })
