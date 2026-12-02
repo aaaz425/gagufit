@@ -211,6 +211,15 @@ describe("서버 오류 구분", () => {
     });
   });
 
+  it("프로필이 없으면 profile-unavailable", async () => {
+    const { client } = fake({
+      error: { code: "P0001", message: "profile_unavailable" },
+    });
+    await expect(addComment(client, "p", "안녕")).rejects.toMatchObject({
+      kind: "profile-unavailable",
+    });
+  });
+
   it("익명 계정의 쓰기 거부", async () => {
     const { client } = fake({ error: { code: "42501", message: "denied" } });
     await expect(addComment(client, "p", "안녕")).rejects.toMatchObject({
@@ -235,15 +244,6 @@ describe("setLike", () => {
   it("이미 추천한 글은 성공으로 처리", async () => {
     const { client } = fake({ error: { code: "23505", message: "dup" } });
     await expect(setLike(client, "p", true)).resolves.toBeUndefined();
-  });
-
-  it("프로필이 없으면 profile-unavailable", async () => {
-    const { client } = fake({
-      error: { code: "P0001", message: "profile_unavailable" },
-    });
-    await expect(setLike(client, "p", true)).rejects.toMatchObject({
-      kind: "profile-unavailable",
-    });
   });
 
   it("숨겨진 글은 unavailable", async () => {
