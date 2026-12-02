@@ -14,6 +14,7 @@ import { LoginModal } from "@/auth/LoginModal";
 import { PROVIDER_LABELS } from "@/auth/providers";
 import { callbackUrl, savePending } from "@/auth/redirect";
 import { markWithdrawn } from "@/auth/withdrawn";
+import { useEditor } from "@/editor/store";
 import {
   BUTTON_DANGER,
   BUTTON_PRIMARY,
@@ -32,6 +33,7 @@ export function AccountSection() {
   const [loginOpen, setLoginOpen] = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const signOut = useSignOut();
+  const showToast = useEditor((s) => s.showToast);
 
   if (!account.data) {
     return account.isError ? (
@@ -69,7 +71,11 @@ export function AccountSection() {
         <button
           type="button"
           disabled={signOut.isPending}
-          onClick={() => signOut.mutate()}
+          onClick={() =>
+            signOut.mutate(undefined, {
+              onSuccess: () => showToast({ message: "로그아웃했어요" }),
+            })
+          }
           className={SMALL_BUTTON}
         >
           {signOut.isPending ? "로그아웃 중" : "로그아웃"}

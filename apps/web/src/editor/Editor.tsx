@@ -17,6 +17,7 @@ import { PlanCanvas } from "./plan/PlanCanvas";
 import { readBackup } from "./save-backup";
 import { useEditor } from "./store";
 import { Toast } from "./Toast";
+import { takeCarriedToast } from "./carriedToast";
 import { TopBar } from "./TopBar";
 import { useAutoSave } from "./useAutoSave";
 import { View3D } from "./View3D";
@@ -62,6 +63,10 @@ export function Editor({ roomId }: { roomId: string }) {
       showToast({ message: "다른 곳에서 바뀐 내용을 불러왔어요" });
     } else if (restore)
       showToast({ message: "저장하지 못한 변경을 되살렸어요" });
+    else {
+      const message = takeCarriedToast(roomId);
+      if (message) showToast({ message });
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 불러온 방을 스토어에 옮긴 뒤 화면을 여는 신호
     setBaseline(record);
   }, [baseline, reloading, fresh, record, roomId, load, showToast]);
