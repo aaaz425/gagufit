@@ -18,18 +18,28 @@ export const C = {
   furniture: "#d4c3aa",
 };
 
-const fontDir = join(
-  process.cwd(),
-  "node_modules/pretendard/dist/public/static",
-);
-const font = (file: string) => readFile(join(fontDir, file));
-
 // 글꼴은 생성 때만 읽기 - 동적 페이지 메타데이터가 이 모듈을 런타임에 불러옴
+// 파일마다 경로를 통째로 적어야 trace가 이 3개만 담음 - 폴더+변수 파일명이면 글꼴 폴더 전체가 함수에 들어감
 export async function ogFonts() {
   const [regular, bold, extraBold] = await Promise.all([
-    font("Pretendard-Regular.otf"),
-    font("Pretendard-Bold.otf"),
-    font("Pretendard-ExtraBold.otf"),
+    readFile(
+      join(
+        process.cwd(),
+        "node_modules/pretendard/dist/public/static/Pretendard-Regular.otf",
+      ),
+    ),
+    readFile(
+      join(
+        process.cwd(),
+        "node_modules/pretendard/dist/public/static/Pretendard-Bold.otf",
+      ),
+    ),
+    readFile(
+      join(
+        process.cwd(),
+        "node_modules/pretendard/dist/public/static/Pretendard-ExtraBold.otf",
+      ),
+    ),
   ]);
   return [
     {
