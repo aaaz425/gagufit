@@ -8,8 +8,7 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "measure:functions": "node scripts/measure-functions.mjs"
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "prettier": "3.9.10",
