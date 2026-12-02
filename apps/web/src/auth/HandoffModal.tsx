@@ -1,6 +1,7 @@
 "use client";
 
 import { useClaimRoomHandoff, useDiscardRoomHandoff } from "@gagufit/api";
+import { useEditor } from "@/editor/store";
 import {
   BUTTON_PRIMARY,
   BUTTON_SECONDARY,
@@ -38,6 +39,7 @@ export function HandoffModal({
   const claim = useClaimRoomHandoff();
   const discard = useDiscardRoomHandoff();
   const busy = claim.isPending || discard.isPending;
+  const showToast = useEditor((s) => s.showToast);
 
   function later() {
     snooze();
@@ -70,7 +72,14 @@ export function HandoffModal({
         <button
           type="button"
           disabled={busy}
-          onClick={() => discard.mutate(undefined, { onSuccess: onDone })}
+          onClick={() =>
+            discard.mutate(undefined, {
+              onSuccess: () => {
+                showToast({ message: "이 기기 방을 지웠어요" });
+                onDone();
+              },
+            })
+          }
           className={BUTTON_SECONDARY}
         >
           폐기
@@ -78,7 +87,15 @@ export function HandoffModal({
         <button
           type="button"
           disabled={busy}
-          onClick={() => claim.mutate(undefined, { onSuccess: onDone })}
+          onClick={() =>
+            claim.mutate(undefined, {
+              onSuccess: (moved) => {
+                if (moved > 0)
+                  showToast({ message: `방 ${moved}개를 계정으로 옮겼어요` });
+                onDone();
+              },
+            })
+          }
           className={BUTTON_PRIMARY}
         >
           연동

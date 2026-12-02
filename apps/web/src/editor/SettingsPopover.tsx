@@ -51,13 +51,8 @@ export function SettingsPopover({
             key={key}
             className="flex items-center gap-3 border-b border-border py-3 last-of-type:border-b-0"
           >
-            <span className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="text-base font-medium text-ink">
-                {row.label}
-              </span>
-              {row.hint && (
-                <span className="text-xs text-ink-muted">{row.hint}</span>
-              )}
+            <span className="min-w-0 flex-1 text-base font-medium text-ink">
+              {row.label}
             </span>
             <Switch on={on} onChange={(v) => setQuality({ [key]: v })} />
           </label>

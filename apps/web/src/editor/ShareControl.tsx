@@ -140,8 +140,7 @@ export function ShareBody({ roomId }: { roomId: string }) {
   };
   const turnOff = () =>
     disable.mutate(undefined, {
-      onSuccess: () =>
-        showToast({ message: "공유를 껐어요. 기존 링크는 열리지 않아요" }),
+      onSuccess: () => showToast({ message: "공유를 껐어요" }),
       onError: () => showToast({ message: "공유를 끄지 못했어요" }),
     });
 

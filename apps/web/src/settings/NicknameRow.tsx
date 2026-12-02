@@ -9,6 +9,7 @@ import {
 import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { Counter, errorMessage, FIELD } from "@/community/shared";
+import { useEditor } from "@/editor/store";
 import {
   BUTTON_PRIMARY,
   Modal,
@@ -69,6 +70,7 @@ function NicknameForm({
   update: ReturnType<typeof useUpdateNickname>;
 }) {
   const close = useModalClose();
+  const showToast = useEditor((s) => s.showToast);
   const [value, setValue] = useState(current);
   const length = value.trim().length;
   const valid =
@@ -85,7 +87,9 @@ function NicknameForm({
         if (!valid || update.isPending) return;
         update.mutate(value, {
           onSuccess: (result) => {
-            if (result.status === "saved") close();
+            if (result.status !== "saved") return;
+            showToast({ message: "닉네임을 바꿨어요" });
+            close();
           },
         });
       }}

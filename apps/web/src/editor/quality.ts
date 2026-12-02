@@ -16,11 +16,8 @@ const DEFAULT_QUALITY: QualitySettings = {
   post: false,
 };
 
-export const QUALITY_ROWS: Record<
-  keyof QualitySettings,
-  { label: string; hint?: string }
-> = {
-  hiDpi: { label: "고해상도", hint: "끄면 저사양에서 부드러워요" },
+export const QUALITY_ROWS: Record<keyof QualitySettings, { label: string }> = {
+  hiDpi: { label: "고해상도" },
   shadows: { label: "그림자" },
   post: { label: "후처리 효과" },
 };

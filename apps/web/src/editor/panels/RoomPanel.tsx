@@ -116,9 +116,6 @@ export function RoomPanel({ onPick }: { onPick?: () => void }) {
         <AddButton onClick={() => addOpeningToRoom("hinged")}>+ 문</AddButton>
         <AddButton onClick={() => addOpeningToRoom("window")}>+ 창문</AddButton>
       </div>
-      <p className="text-xs leading-normal text-ink-muted">
-        추가하면 빈 벽 가운데에 놓여요. 끌어서 벽을 따라 옮기기
-      </p>
 
       <hr className="border-border" />
       <SectionTitle>바닥</SectionTitle>

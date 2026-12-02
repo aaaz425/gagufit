@@ -17,6 +17,7 @@ import { PlanCanvas } from "./plan/PlanCanvas";
 import { readBackup } from "./save-backup";
 import { useEditor } from "./store";
 import { Toast } from "./Toast";
+import { takeCarriedToast } from "./carriedToast";
 import { TopBar } from "./TopBar";
 import { useAutoSave } from "./useAutoSave";
 import { View3D } from "./View3D";
@@ -39,6 +40,8 @@ export function Editor({ roomId }: { roomId: string }) {
   const load = useEditor((s) => s.load);
   const showToast = useEditor((s) => s.showToast);
   const query = useRoomQuery(roomId);
+  // 사이트 화면으로 나가면 실행 취소 토스트가 남지 않게 비움
+  useEffect(() => () => useEditor.getState().showToast(null), []);
   // 방과 동시에 요청해 둠 - 상품 탭·링크는 방과 따로 채워짐
   useProducts();
   // 서버에 있는 방 - 불러온 뒤 한 번만 정함, 이후 쿼리 상태는 무시
@@ -62,6 +65,10 @@ export function Editor({ roomId }: { roomId: string }) {
       showToast({ message: "다른 곳에서 바뀐 내용을 불러왔어요" });
     } else if (restore)
       showToast({ message: "저장하지 못한 변경을 되살렸어요" });
+    else {
+      const message = takeCarriedToast(roomId);
+      if (message) showToast({ message });
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 불러온 방을 스토어에 옮긴 뒤 화면을 여는 신호
     setBaseline(record);
   }, [baseline, reloading, fresh, record, roomId, load, showToast]);

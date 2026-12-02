@@ -30,6 +30,7 @@ import {
   type RefObject,
 } from "react";
 import { BUTTON_PRIMARY, Modal, ModalCancel } from "@/rooms/Modal";
+import { carryToast } from "@/editor/carriedToast";
 import { useEditor } from "@/editor/store";
 import { RoomViewer } from "@/share/RoomViewer";
 import { CommentSection } from "./CommentSection";
@@ -40,7 +41,6 @@ import {
   errorMessage,
   Badge,
   takeFromList,
-  PageToast,
   useLoginGate,
 } from "./shared";
 
@@ -133,6 +133,7 @@ function PostBody({
   fromList: RefObject<boolean>;
 }) {
   const router = useRouter();
+  const showToast = useEditor((s) => s.showToast);
   const gate = useLoginGate();
   const copy = useCreateRoom();
   const report = useReportPost();
@@ -145,7 +146,10 @@ function PostBody({
   const copying = copy.isPending || copy.isSuccess;
   const copyToMine = () =>
     copy.mutate(post.room, {
-      onSuccess: (roomId) => router.push(`/rooms/${roomId}`),
+      onSuccess: (roomId) => {
+        carryToast(roomId, "마이룸에 복사했어요");
+        router.push(`/rooms/${roomId}`);
+      },
     });
 
   return (
@@ -289,7 +293,10 @@ function PostBody({
           error={del.isError}
           onConfirm={() =>
             del.mutate(undefined, {
-              onSuccess: () => router.replace("/community"),
+              onSuccess: () => {
+                showToast({ message: "글을 지웠어요" });
+                router.replace("/community");
+              },
             })
           }
           onClose={() => {
@@ -299,7 +306,6 @@ function PostBody({
         />
       )}
       {gate.modal}
-      <PageToast />
     </div>
   );
 }

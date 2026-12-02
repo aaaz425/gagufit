@@ -8,12 +8,18 @@ import { Toast } from "@/editor/Toast";
 import { BUTTON_DANGER, Modal, ModalActions, ModalCancel } from "@/rooms/Modal";
 
 /** 쓰기 오류 문구 - 도배 제한·로그인 필요는 이유를 알려 줌 */
-export function errorMessage(error: unknown, fallback: string): string {
+export function errorMessage(
+  error: unknown,
+  fallback: string,
+  unavailable = "숨겨졌거나 지워진 글이에요",
+): string {
   if (error instanceof CommunityError) {
     if (error.kind === "rate-limited")
       return "너무 자주 하고 있어요. 잠시 뒤 다시 시도해 주세요";
     if (error.kind === "login-required") return "로그인한 뒤 이용할 수 있어요";
-    if (error.kind === "unavailable") return "숨겨졌거나 지워진 글이에요";
+    if (error.kind === "unavailable") return unavailable;
+    if (error.kind === "profile-unavailable")
+      return "프로필을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요";
   }
   return fallback;
 }
