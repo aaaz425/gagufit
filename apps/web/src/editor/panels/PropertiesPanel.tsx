@@ -288,9 +288,7 @@ function OwnPrice({
         onClear={() => onChange(undefined)}
       />
       <p className="-mt-2 text-xs text-pretty break-keep text-ink-muted">
-        {ref
-          ? `입력하면 견적에 먼저 쓰여요. 비우면 참고가 ${ref.price.toLocaleString("ko-KR")}원으로 계산해요`
-          : "입력하면 견적에 더해져요"}
+        {ref ? "비우면 참고가로 계산해요" : "입력하면 견적에 더해져요"}
       </p>
     </>
   );
