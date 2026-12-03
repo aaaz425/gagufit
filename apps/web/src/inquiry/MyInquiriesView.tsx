@@ -7,14 +7,25 @@ import {
   type Inquiry,
 } from "@gagufit/api";
 import { formatTimestamp } from "@gagufit/core";
-import { ChevronLeft, CloudOff, LogIn, MessageSquare } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  CloudOff,
+  LogIn,
+  MessageSquare,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLoginGate } from "@/community/shared";
 import { Pagination, parsePage } from "@/site/Pagination";
 import { InquiryTrigger } from "./InquiryTrigger";
-import { InquiryKindBadge, InquiryLink, InquiryStatusBadge } from "./shared";
+import {
+  INQUIRY_KIND_LABEL,
+  InquiryKindBadge,
+  InquiryLink,
+  InquiryStatusBadge,
+} from "./shared";
 
 /** /inquiries - 내가 쓴 문의와 답변 */
 export function MyInquiriesView() {
@@ -100,11 +111,7 @@ function List() {
     );
   return (
     <>
-      <ul className="flex flex-col gap-3">
-        {list.data.rows.map((i) => (
-          <Item key={i.id} inquiry={i} />
-        ))}
-      </ul>
+      <InquiryTable rows={list.data.rows} />
       <Pagination
         page={page}
         total={list.data.total}
@@ -115,33 +122,124 @@ function List() {
   );
 }
 
-function Item({ inquiry: i }: { inquiry: Inquiry }) {
+const TH = "h-10 px-3 whitespace-nowrap";
+const TD = "px-3 py-3 align-middle";
+// 좁은 화면에서는 유형·작성일·답변일 열을 숨기고 내용 아래 한 줄로
+const WIDE = "hidden md:table-cell";
+
+/** 행을 누르면 바로 아래에 전문·답변이 펼쳐지는 표 - 여러 개 동시에 펼칠 수 있음 */
+function InquiryTable({ rows }: { rows: Inquiry[] }) {
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const toggle = (id: string) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+
   return (
-    <li className="flex flex-col gap-3 rounded-md bg-canvas p-4 shadow-raised md:p-5">
-      <div className="flex flex-wrap items-center gap-2">
-        <InquiryKindBadge kind={i.kind} />
-        <InquiryStatusBadge status={i.status} />
-        <span className="text-xs text-ink-muted tabular-nums">
-          {formatTimestamp(i.createdAt)}
-        </span>
-      </div>
-      <p className="text-base break-words whitespace-pre-wrap">{i.body}</p>
-      {i.url && <InquiryLink url={i.url} />}
-      {i.answer && (
-        <div className="flex flex-col gap-1 rounded-sm bg-primary-soft p-3">
-          <span className="text-xs font-semibold text-primary">
-            답변
-            {i.answeredAt && (
-              <span className="ml-2 font-normal text-ink-muted tabular-nums">
-                {formatTimestamp(i.answeredAt)}
+    <div className="overflow-hidden rounded-md border border-border bg-canvas">
+      <table className="w-full border-collapse text-left text-sm">
+        <thead className="bg-surface text-xs font-semibold text-ink-muted">
+          <tr>
+            <th className={TH}>상태</th>
+            <th className={`${TH} ${WIDE}`}>유형</th>
+            <th className={`${TH} w-full`}>내용</th>
+            <th className={`${TH} ${WIDE}`}>작성일</th>
+            <th className={`${TH} ${WIDE}`}>답변일</th>
+          </tr>
+        </thead>
+        {rows.map((i, n) => (
+          <Row
+            key={i.id}
+            inquiry={i}
+            first={n === 0}
+            open={open.has(i.id)}
+            onToggle={() => toggle(i.id)}
+          />
+        ))}
+      </table>
+    </div>
+  );
+}
+
+function Row({
+  inquiry: i,
+  first,
+  open,
+  onToggle,
+}: {
+  inquiry: Inquiry;
+  first: boolean;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const panel = `inquiry-${i.id}`;
+  const bg = open ? "bg-surface" : "hover:bg-surface";
+  // 첫 행은 머리글 선이 이미 있음
+  const border = first ? "" : "border-t border-border";
+  return (
+    <tbody>
+      <tr onClick={onToggle} className={`cursor-pointer ${bg} ${border}`}>
+        <td className={`${TD} whitespace-nowrap`}>
+          <InquiryStatusBadge status={i.status} />
+        </td>
+        <td className={`${TD} ${WIDE}`}>
+          <InquiryKindBadge kind={i.kind} />
+        </td>
+        <td className={`${TD} w-full max-w-0`}>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={panel}
+            className="flex w-full items-center gap-2 text-left"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-medium">{i.body}</span>
+              <span className="block text-xs text-ink-muted md:hidden">
+                {INQUIRY_KIND_LABEL[i.kind]} · {formatTimestamp(i.createdAt)}
               </span>
-            )}
-          </span>
-          <p className="text-base break-words whitespace-pre-wrap">
-            {i.answer}
-          </p>
-        </div>
+            </span>
+            <ChevronDown
+              size={16}
+              aria-hidden
+              className={`shrink-0 text-ink-muted transition-transform duration-(--duration-fast) ${open ? "rotate-180" : ""}`}
+            />
+          </button>
+        </td>
+        <td
+          className={`${TD} ${WIDE} whitespace-nowrap text-ink-muted tabular-nums`}
+        >
+          {formatTimestamp(i.createdAt)}
+        </td>
+        <td
+          className={`${TD} ${WIDE} whitespace-nowrap text-ink-muted tabular-nums`}
+        >
+          {i.answeredAt ? formatTimestamp(i.answeredAt) : "-"}
+        </td>
+      </tr>
+      {open && (
+        <tr id={panel} className={bg}>
+          <td colSpan={5} className="px-3 pb-4">
+            <div className="flex flex-col gap-3">
+              <p className="text-sm break-words whitespace-pre-wrap text-ink-muted">
+                {i.body}
+              </p>
+              {i.url && <InquiryLink url={i.url} />}
+              {i.answer && (
+                <div className="flex flex-col gap-0.5 border-l-[3px] border-primary pl-3">
+                  <span className="text-xs font-semibold text-primary">
+                    답변
+                  </span>
+                  <p className="text-sm break-words whitespace-pre-wrap">
+                    {i.answer}
+                  </p>
+                </div>
+              )}
+            </div>
+          </td>
+        </tr>
       )}
-    </li>
+    </tbody>
   );
 }
