@@ -28,16 +28,20 @@ export function errorMessage(
 export function useLoginGate() {
   const account = useAccount();
   const [open, setOpen] = useState(false);
+  const [next, setNext] = useState<string>();
   return {
     /** 확인 전에는 익명으로 봄 */
     anonymous: account.data?.isAnonymous ?? true,
-    /** 통과하면 true - 익명이면 로그인 모달을 열고 false */
-    pass: () => {
+    /** 통과하면 true - 익명이면 로그인 모달을 열고 false, to를 주면 로그인 뒤 거기로(없으면 지금 화면) */
+    pass: (to?: string) => {
       if (account.data && !account.data.isAnonymous) return true;
+      setNext(to);
       setOpen(true);
       return false;
     },
-    modal: open ? <LoginModal onClose={() => setOpen(false)} /> : null,
+    modal: open ? (
+      <LoginModal next={next} onClose={() => setOpen(false)} />
+    ) : null,
   };
 }
 
