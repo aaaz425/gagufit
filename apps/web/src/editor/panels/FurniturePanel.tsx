@@ -5,6 +5,7 @@ import { FURNITURE_PRESETS } from "@gagufit/data";
 import { useProducts } from "@gagufit/api";
 import { CirclePlus, CloudOff, LoaderCircle, Search } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { addPresetToRoom } from "../actions";
 import { CATEGORY_GROUPS } from "../labels";
@@ -19,6 +20,7 @@ type Source = "basic" | "product";
 
 /** 검색·칩은 위에 고정, 목록만 스크롤 - 부모가 높이를 정해야 함 */
 export function FurniturePanel({ onAdded }: { onAdded?: () => void }) {
+  const pathname = usePathname();
   const [group, setGroup] = useState(0);
   const [query, setQuery] = useState("");
   const [source, setSource] = useState<Source>("basic");
@@ -150,8 +152,8 @@ export function FurniturePanel({ onAdded }: { onAdded?: () => void }) {
         <li className="flex items-center justify-between gap-2 border-t border-border px-1 pt-3 pb-1">
           <span className="text-sm text-ink-muted">찾는 가구가 없나요?</span>
           <Link
-            href="/inquiries/new?kind=furniture"
-            className={`flex h-8 items-center rounded-sm px-2 text-sm font-semibold text-primary hover:bg-primary-soft ${TOUCH_44}`}
+            href={`/inquiries/new?kind=furniture&from=${encodeURIComponent(pathname)}`}
+            className={`flex h-8 items-center rounded-sm px-2 text-sm font-semibold text-primary hover:bg-surface ${TOUCH_44}`}
           >
             가구 요청하기
           </Link>

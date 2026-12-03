@@ -1,7 +1,7 @@
 -- 문의 RLS·작성 제한·관리자 함수 테스트 - 로컬에서 `supabase test db`로 실행, 끝에 롤백
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(12);
 
 -- 계정: 01 관리자, 02·03 일반, 99 익명
 insert into auth.users (id, is_anonymous)
@@ -27,8 +27,8 @@ grant execute on function pg_temp.as_user(text, boolean) to public;
 -- 익명은 쓸 수 없음
 select pg_temp.as_user('00000000-0000-4000-8000-000000000099', true);
 select throws_ok(
-  $$insert into public.inquiries (author_id, kind, body)
-    values ('00000000-0000-4000-8000-000000000099', 'other', 'hi')$$,
+  $$insert into public.inquiries (kind, body)
+    values ('other', 'hi')$$,
   '42501', null, '익명은 문의를 쓸 수 없음'
 );
 reset role;
@@ -36,31 +36,31 @@ reset role;
 -- 일반 로그인
 select pg_temp.as_user('00000000-0000-4000-8000-000000000002');
 select lives_ok(
-  $$insert into public.inquiries (author_id, kind, body, url)
-    values ('00000000-0000-4000-8000-000000000002', 'furniture', 'need this', 'https://example.com/a')$$,
+  $$insert into public.inquiries (kind, body, url)
+    values ('furniture', 'need this', 'https://example.com/a')$$,
   '로그인하면 문의를 쓸 수 있음'
 );
 select throws_ok(
   $$insert into public.inquiries (author_id, kind, body)
     values ('00000000-0000-4000-8000-000000000003', 'other', 'spoof')$$,
-  '42501', null, '남의 이름으로는 쓸 수 없음'
+  '42501', null, '작성자를 직접 지정할 수 없음'
 );
 select throws_ok(
-  $$insert into public.inquiries (author_id, kind, body, url)
-    values ('00000000-0000-4000-8000-000000000002', 'furniture', 'x', 'javascript:alert(1)')$$,
+  $$insert into public.inquiries (kind, body, url)
+    values ('furniture', 'x', 'javascript:alert(1)')$$,
   '23514', null, 'http(s)가 아닌 링크는 거부'
 );
 select throws_ok(
-  $$insert into public.inquiries (author_id, kind, body, answer, answered_at)
-    values ('00000000-0000-4000-8000-000000000002', 'other', 'x', 'self', now())$$,
+  $$insert into public.inquiries (kind, body, answer, answered_at)
+    values ('other', 'x', 'self', now())$$,
   '42501', null, '스스로 답변을 넣을 수 없음'
 );
 -- 시간당 5개 - 이미 1개
-insert into public.inquiries (author_id, kind, body)
-select '00000000-0000-4000-8000-000000000002', 'other', 'n' || i from generate_series(1, 4) i;
+insert into public.inquiries (kind, body)
+select 'other', 'n' || i from generate_series(1, 4) i;
 select throws_ok(
-  $$insert into public.inquiries (author_id, kind, body)
-    values ('00000000-0000-4000-8000-000000000002', 'other', 'sixth')$$,
+  $$insert into public.inquiries (kind, body)
+    values ('other', 'sixth')$$,
   'P0001', 'rate_limited', '시간당 5개를 넘으면 거부'
 );
 select throws_ok($$select * from public.admin_inquiries()$$, '42501', null, '일반 사용자는 관리자 목록을 읽을 수 없음');
@@ -83,6 +83,10 @@ select public.admin_answer_inquiry(
 select is(
   (select status || answer from public.admin_inquiries('furniture') limit 1),
   'answered곧 추가할게요', '답변을 저장하면 답변 완료'
+);
+select throws_ok(
+  $$select public.admin_answer_inquiry(gen_random_uuid(), 'x')$$,
+  'P0002', null, '없는 문의에는 답변할 수 없음'
 );
 reset role;
 select pg_temp.as_user('00000000-0000-4000-8000-000000000002');

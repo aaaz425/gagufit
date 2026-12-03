@@ -2,6 +2,7 @@
 
 import {
   INQUIRY_LIMITS,
+  isInquiryUrl,
   useAccount,
   useCreateInquiry,
   type InquiryKind,
@@ -20,21 +21,29 @@ const KIND_OPTIONS = (["furniture", "other"] as const).map((value) => ({
   label: INQUIRY_KIND_LABEL[value],
 }));
 
-/** /inquiries/new?kind=furniture - 종류는 주소로 미리 고름, 로그인한 사용자만 씀 */
+// "/"로 시작하고 "//"·역슬래시가 없는 사이트 안 경로
+const INTERNAL_PATH = /^\/(?![/\\])[^\\]*$/;
+
+/** /inquiries/new?kind=furniture&from=<돌아갈 경로> - 종류는 주소로 미리 고름, 로그인한 사용자만 씀 */
 export function InquiryComposeView() {
   const account = useAccount();
   const gate = useLoginGate();
+  const params = useSearchParams();
   const initialKind: InquiryKind =
-    useSearchParams().get("kind") === "furniture" ? "furniture" : "other";
+    params.get("kind") === "furniture" ? "furniture" : "other";
+  // 편집기에서 들어오면 거기로 돌아감 - 내부 경로만 허용
+  const fromParam = params.get("from");
+  const back = fromParam && INTERNAL_PATH.test(fromParam) ? fromParam : null;
 
   return (
     <div className="flex flex-1 flex-col bg-surface">
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6 md:px-10 md:py-10">
         <Link
-          href="/inquiries"
+          href={back ?? "/inquiries"}
           className="-ml-2 flex h-11 w-fit items-center gap-1 rounded-sm px-2 text-sm font-medium text-ink-muted hover:text-ink"
         >
-          <ChevronLeft size={20} aria-hidden />내 문의
+          <ChevronLeft size={20} aria-hidden />
+          {back ? "편집기" : "내 문의"}
         </Link>
         <h1 className="sr-only">문의하기</h1>
         {!account.data ? (
@@ -54,7 +63,7 @@ export function InquiryComposeView() {
             </button>
           </div>
         ) : (
-          <Form initialKind={initialKind} />
+          <Form initialKind={initialKind} done={back ?? "/inquiries"} />
         )}
       </main>
       {gate.modal}
@@ -62,15 +71,25 @@ export function InquiryComposeView() {
   );
 }
 
-function Form({ initialKind }: { initialKind: InquiryKind }) {
+function Form({
+  initialKind,
+  done,
+}: {
+  initialKind: InquiryKind;
+  done: string;
+}) {
   const router = useRouter();
   const create = useCreateInquiry();
   const [kind, setKind] = useState(initialKind);
   const [body, setBody] = useState("");
   const [url, setUrl] = useState("");
   const length = body.trim().length;
+  const badUrl =
+    kind === "furniture" && url.trim() !== "" && !isInquiryUrl(url);
   const valid =
-    length >= INQUIRY_LIMITS.body.min && length <= INQUIRY_LIMITS.body.max;
+    length >= INQUIRY_LIMITS.body.min &&
+    length <= INQUIRY_LIMITS.body.max &&
+    !badUrl;
   const pending = create.isPending || create.isSuccess;
 
   return (
@@ -81,7 +100,7 @@ function Form({ initialKind }: { initialKind: InquiryKind }) {
         if (!valid || pending) return;
         create.mutate(
           { kind, body, url },
-          { onSuccess: () => router.replace("/inquiries") },
+          { onSuccess: () => router.replace(done) },
         );
       }}
     >
@@ -122,6 +141,11 @@ function Form({ initialKind }: { initialKind: InquiryKind }) {
             placeholder="https://"
             className={`${FIELD} h-11`}
           />
+          {badUrl && (
+            <span role="alert" className="text-xs text-danger">
+              링크는 http로 시작해야 해요
+            </span>
+          )}
         </label>
       )}
       {create.isError && (

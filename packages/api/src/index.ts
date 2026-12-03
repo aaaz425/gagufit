@@ -91,6 +91,7 @@ export {
 } from "./admin";
 export {
   INQUIRY_LIMITS,
+  isInquiryUrl,
   type AdminInquiry,
   type Inquiry,
   type InquiryFilter,

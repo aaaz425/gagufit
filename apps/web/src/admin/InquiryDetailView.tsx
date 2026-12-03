@@ -55,8 +55,11 @@ function Detail({ inquiry: i }: { inquiry: AdminInquiry }) {
   const answer = useAnswerInquiry(i.id);
   const [text, setText] = useState(i.answer ?? "");
   const length = text.trim().length;
+  // 저장된 답변과 같으면 바꿀 것이 없음
   const valid =
-    length >= INQUIRY_LIMITS.answer.min && length <= INQUIRY_LIMITS.answer.max;
+    length >= INQUIRY_LIMITS.answer.min &&
+    length <= INQUIRY_LIMITS.answer.max &&
+    text.trim() !== i.answer;
 
   return (
     <>

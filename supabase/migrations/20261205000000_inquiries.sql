@@ -1,7 +1,7 @@
 -- 문의 - 가구 요청·기타를 한 표로, 상태는 answered_at 유무(대기·답변 완료)
 create table public.inquiries (
   id uuid primary key default gen_random_uuid(),
-  author_id uuid not null references auth.users on delete cascade,
+  author_id uuid not null default auth.uid() references auth.users on delete cascade,
   kind text not null check (kind in ('furniture', 'other')),
   body text not null check (char_length(btrim(body)) between 1 and 1000),
   -- 가구 요청의 상품 링크
@@ -24,7 +24,7 @@ create policy inquiries_insert on public.inquiries
   with check (author_id = (select auth.uid()) and public.is_social_user());
 revoke all on public.inquiries from public, anon, authenticated;
 grant select on public.inquiries to authenticated;
-grant insert (author_id, kind, body, url) on public.inquiries to authenticated;
+grant insert (kind, body, url) on public.inquiries to authenticated;
 
 -- 도배 방지 - 계정당 시간당 5개, 닉네임이 없는 계정은 보정(관리자 표에 보임)
 create function public.inquiries_before_insert() returns trigger
@@ -147,6 +147,9 @@ begin
     raise exception 'forbidden' using errcode = '42501';
   end if;
   update public.inquiries set answer = btrim(p_answer), answered_at = now() where id = p_id;
+  if not found then
+    raise exception 'not_found' using errcode = 'P0002';
+  end if;
 end;
 $$;
 

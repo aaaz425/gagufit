@@ -14,6 +14,9 @@ export const INQUIRY_LIMITS = {
 
 const HTTP_URL = /^https?:\/\/\S+$/i;
 
+/** 상품 링크로 쓸 수 있는 주소인지 - http(s)만 */
+export const isInquiryUrl = (url: string) => HTTP_URL.test(url.trim());
+
 export type InquiryInput = {
   kind: InquiryKind;
   body: string;
@@ -62,13 +65,12 @@ export async function createInquiry(
 ): Promise<void> {
   const body = checked(input.body, INQUIRY_LIMITS.body);
   const url = input.kind === "furniture" ? input.url?.trim() || null : null;
-  if (url && (url.length > INQUIRY_LIMITS.url.max || !HTTP_URL.test(url)))
+  if (url && (url.length > INQUIRY_LIMITS.url.max || !isInquiryUrl(url)))
     throw new CommunityError("invalid");
-  const { data } = await client.auth.getUser();
-  if (!data.user) throw new CommunityError("login-required");
+  // author_id는 DB 기본값(auth.uid()) - 익명은 RLS가 거부해 login-required
   const { error } = await client
     .from("inquiries")
-    .insert({ author_id: data.user.id, kind: input.kind, body, url });
+    .insert({ kind: input.kind, body, url });
   if (error) fail(error);
 }
 

@@ -10,6 +10,7 @@ import {
 import { formatTimestamp } from "@gagufit/core";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect } from "react";
 import { InquiryKindBadge, InquiryStatusBadge } from "@/inquiry/shared";
 import { Pagination } from "./Pagination";
 import { Select } from "./Select";
@@ -43,6 +44,13 @@ export function InquiriesTab() {
     statusParam === "all" ? undefined : statusParam;
   const page = parsePage(params.get("page"));
   const inquiries = useAdminInquiries({ kind, status, page });
+
+  // 쪽이 비면(답변해서 줄어든 경우) 1쪽으로
+  const emptyPage = inquiries.data?.rows.length === 0 && page > 1;
+  useEffect(() => {
+    if (emptyPage)
+      router.replace(adminHref(params, { page: null }), { scroll: false });
+  }, [emptyPage, params, router]);
 
   const go = (updates: Record<string, string | null>) =>
     router.push(adminHref(params, { ...updates, page: null }), {
