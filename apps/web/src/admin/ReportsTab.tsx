@@ -10,12 +10,12 @@ import { formatTimestamp } from "@gagufit/core";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
-import { Pagination } from "./Pagination";
 import { Select } from "./Select";
 import { KindBadge, StatusBadges } from "./ReportBadges";
 import { ResolveActions } from "./ResolveActions";
 import { CELL, NUM, Table } from "./table";
-import { adminHref, oneOf, parsePage } from "./url";
+import { Pagination, parsePage } from "@/site/Pagination";
+import { adminHref, oneOf } from "./url";
 
 const KINDS = ["post", "comment"] as const;
 // 주소에 없으면 open(미처리), all은 필터 없음

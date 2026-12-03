@@ -7,11 +7,18 @@ import { PROVIDER_BUTTONS, PROVIDER_ORDER } from "./providers";
 import { callbackUrl, safeNext, savePending } from "./redirect";
 
 /** 소셜 로그인 선택 - 성공하면 브라우저가 소셜 로그인 화면으로 이동 */
-export function LoginModal({ onClose }: { onClose: () => void }) {
+export function LoginModal({
+  onClose,
+  next: target,
+}: {
+  onClose: () => void;
+  /** 로그인 뒤 돌아갈 곳, 없으면 지금 화면 */
+  next?: string;
+}) {
   const signIn = useSignIn();
 
   function start(provider: AuthProvider) {
-    const next = safeNext(location.pathname + location.search);
+    const next = safeNext(target ?? location.pathname + location.search);
     savePending({ next, provider, intent: "login" });
     signIn.mutate({ provider, redirectTo: callbackUrl() });
   }

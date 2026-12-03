@@ -8,7 +8,7 @@ import {
 } from "@gagufit/api";
 import { CloudOff, LoaderCircle, Plus, Users } from "lucide-react";
 import type { ReactNode } from "react";
-import Link from "next/link";
+import { GatedLink } from "@/auth/GatedLink";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { PostCard } from "./PostCard";
 import { SortMenu } from "./SortMenu";
@@ -59,12 +59,12 @@ export function CommunityList() {
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-6 md:px-10 md:py-10">
         <header className="flex items-center justify-between gap-3 pb-2">
           <h1 className="min-w-0 text-2xl font-extrabold text-ink">쇼룸</h1>
-          <Link
+          <GatedLink
             href="/community/new"
             className="flex h-11 shrink-0 items-center gap-1.5 rounded-sm bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover"
           >
             <Plus size={20} aria-hidden />내 방 올리기
-          </Link>
+          </GatedLink>
         </header>
 
         <div className="flex items-start gap-2">

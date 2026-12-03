@@ -51,6 +51,15 @@ import {
   type ReportKind,
   type Resolution,
 } from "./admin";
+import {
+  answerInquiry,
+  createInquiry,
+  getAdminInquiry,
+  listAdminInquiries,
+  listMyInquiries,
+  type InquiryFilter,
+  type InquiryInput,
+} from "./inquiries";
 import { claimRoomHandoff, discardRoomHandoff } from "./handoff";
 import { ensureSession } from "./session";
 import { disableShare, enableShare, getShare, getSharedRoom } from "./shares";
@@ -64,6 +73,10 @@ export const roomKeys = {
   detail: (id: string) => ["rooms", "detail", id] as const,
   share: (id: string) => ["rooms", "share", id] as const,
   shared: (token: string) => ["rooms", "shared", token] as const,
+};
+
+export const inquiryKeys = {
+  mine: ["inquiries", "mine"] as const,
 };
 
 export const accountKey = ["auth", "account"] as const;
@@ -232,6 +245,7 @@ function useResetAfterAccountChange() {
       qc.resetQueries({ queryKey: ["rooms"] }),
       qc.resetQueries({ queryKey: ["community"] }),
       qc.resetQueries({ queryKey: ["admin"] }),
+      qc.resetQueries({ queryKey: inquiryKeys.mine }),
     ]);
 }
 
@@ -562,5 +576,54 @@ export function useUpdateProduct() {
       fields: Parameters<typeof updateProduct>[2];
     }) => updateProduct(client, id, fields),
     onSuccess: () => refreshProducts(qc),
+  });
+}
+
+export function useMyInquiries(page: number) {
+  const client = useClient();
+  return useQuery({
+    queryKey: [...inquiryKeys.mine, page],
+    queryFn: () => listMyInquiries(client, page),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useCreateInquiry() {
+  const client = useClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: InquiryInput) => createInquiry(client, input),
+    onSuccess: () => qc.invalidateQueries({ queryKey: inquiryKeys.mine }),
+  });
+}
+
+export function useAdminInquiries(filter: InquiryFilter) {
+  const client = useClient();
+  return useQuery({
+    queryKey: ["admin", "inquiries", "list", filter],
+    queryFn: () => listAdminInquiries(client, filter),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useAdminInquiry(id: string) {
+  const client = useClient();
+  return useQuery({
+    queryKey: ["admin", "inquiries", "detail", id],
+    queryFn: () => getAdminInquiry(client, id),
+  });
+}
+
+// 표·상세·작성자의 내 문의가 모두 바뀜
+export function useAnswerInquiry(id: string) {
+  const client = useClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (answer: string) => answerInquiry(client, id, answer),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ["admin", "inquiries"] }),
+        qc.invalidateQueries({ queryKey: inquiryKeys.mine }),
+      ]),
   });
 }

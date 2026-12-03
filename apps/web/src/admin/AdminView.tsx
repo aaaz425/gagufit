@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
+import { InquiriesTab } from "./InquiriesTab";
 import { ProductsTab } from "./ProductsTab";
 import { ReportsTab } from "./ReportsTab";
 
 // 탭을 늘릴 때는 여기에 한 줄 추가 - 첫 탭이 기본
 const TABS = [
   { id: "reports", label: "신고", content: <ReportsTab /> },
+  { id: "inquiries", label: "문의", content: <InquiriesTab /> },
   { id: "products", label: "상품 관리", content: <ProductsTab /> },
 ] satisfies { id: string; label: string; content: ReactNode }[];
 
