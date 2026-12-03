@@ -6,7 +6,11 @@ import {
   useAdminProducts,
   useUpdateProduct,
 } from "@gagufit/api";
-import { formatDay } from "@gagufit/core";
+import {
+  currentPresetId,
+  formatDay,
+  type FurnitureCategory,
+} from "@gagufit/core";
 import {
   FURNITURE_COLORS,
   FURNITURE_PRESETS,
@@ -15,9 +19,10 @@ import {
 import { LoaderCircle, Plus } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { FilterSelect } from "./FilterSelect";
 import { Pagination } from "./Pagination";
-import { adminHref, oneOf, parsePage } from "./url";
+import { Select } from "./Select";
+import { adminHref, parsePage } from "./url";
+import { CATEGORY_GROUPS, CATEGORY_LABELS } from "@/editor/labels";
 import { CELL, NUM, Table, TEXT_BUTTON } from "./table";
 import { FIELD } from "@/community/shared";
 import {
@@ -27,15 +32,33 @@ import {
   ModalCancel,
 } from "@/rooms/Modal";
 
+const presetOfBase = (base: string) => {
+  const id = currentPresetId(base);
+  return Object.hasOwn(FURNITURE_PRESETS, id) ? FURNITURE_PRESETS[id] : null;
+};
+
+/** 표 분류 열 - 편집기 가구 목록과 같은 한국어 카테고리 이름 */
+const categoryName = (base: string) => {
+  const preset = presetOfBase(base);
+  return preset ? CATEGORY_LABELS[preset.category] : base;
+};
+
+/** 그룹에 속한 base 프리셋 id들 */
+const basesOf = (categories: readonly FurnitureCategory[]) =>
+  Object.values(FURNITURE_PRESETS)
+    .filter((p) => categories.includes(p.category))
+    .map((p) => p.id);
+
 const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 export function ProductsTab() {
   const router = useRouter();
   const params = useSearchParams();
-  const base = oneOf(params.get("base"), Object.keys(FURNITURE_PRESETS));
+  const group = CATEGORY_GROUPS.find((g) => g.label === params.get("group"));
+  const bases = group?.categories && basesOf(group.categories);
   const q = params.get("q") ?? "";
   const page = parsePage(params.get("page"));
-  const products = useAdminProducts({ base, q, page });
+  const products = useAdminProducts({ bases, q, page });
   // null 닫힘, "new" 추가, 그 외 수정할 줄
   const [editing, setEditing] = useState<ProductRow | "new" | null>(null);
 
@@ -63,18 +86,15 @@ export function ProductsTab() {
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <FilterSelect
+        <Select
           label="분류"
-          value={base ?? ""}
-          options={[
-            { value: "", label: "전체" },
-            ...Object.values(FURNITURE_PRESETS).map((p) => ({
-              value: p.id,
-              label: `${p.name} (${p.id})`,
-            })),
-          ]}
+          value={group && group.categories ? group.label : ""}
+          options={CATEGORY_GROUPS.map((g) => ({
+            value: g.categories ? g.label : "",
+            label: g.label,
+          }))}
           onChange={(v) =>
-            router.push(adminHref(params, { base: v, page: null }), {
+            router.push(adminHref(params, { group: v, page: null }), {
               scroll: false,
             })
           }
@@ -118,7 +138,9 @@ export function ProductsTab() {
                   {p.name}
                 </span>
               </td>
-              <td className={`${CELL} whitespace-nowrap`}>{p.base}</td>
+              <td className={`${CELL} whitespace-nowrap`}>
+                {categoryName(p.base)}
+              </td>
               <td className={NUM}>
                 {p.width} × {p.depth} × {p.height}
               </td>
@@ -248,21 +270,18 @@ function ProductModal({
               className={`${FIELD} h-11 read-only:bg-surface read-only:text-ink-muted`}
             />
           </Field>
-          <Field label="분류">
-            <select
+          <Field label="분류" plain>
+            <Select
+              ariaLabel="분류"
+              fullWidth
               value={base}
-              onChange={(e) => setBase(e.target.value)}
-              className={`${FIELD} h-11`}
-            >
-              <option value="" disabled>
-                선택
-              </option>
-              {Object.values(FURNITURE_PRESETS).map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} ({p.id})
-                </option>
-              ))}
-            </select>
+              placeholder="선택"
+              options={Object.values(FURNITURE_PRESETS).map((p) => ({
+                value: p.id,
+                label: p.name,
+              }))}
+              onChange={setBase}
+            />
           </Field>
           <Field label="이름">
             <input
@@ -291,19 +310,20 @@ function ProductModal({
               </Field>
             ))}
           </div>
-          <Field label="색">
-            <select
+          <Field label="색" plain>
+            <Select
+              ariaLabel="색"
+              fullWidth
               value={color}
-              onChange={(e) => setColor(e.target.value)}
-              className={`${FIELD} h-11`}
-            >
-              <option value="">분류 기본색</option>
-              {Object.values(FURNITURE_COLORS).map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: "분류 기본색" },
+                ...Object.values(FURNITURE_COLORS).map((c) => ({
+                  value: c.id,
+                  label: c.name,
+                })),
+              ]}
+              onChange={setColor}
+            />
           </Field>
           <Field label="쿠팡 파트너스 링크">
             <input
@@ -357,17 +377,21 @@ function ProductModal({
   );
 }
 
+// plain - 안에 눌러서 여는 목록이 있어 label로 감싸지 않음(감싸면 목록 항목을 눌러도 버튼이 다시 눌림)
 function Field({
   label,
+  plain,
   children,
 }: {
   label: string;
+  plain?: boolean;
   children: React.ReactNode;
 }) {
+  const Wrapper = plain ? "div" : "label";
   return (
-    <label className="flex flex-col gap-1.5">
+    <Wrapper className="flex flex-col gap-1.5">
       <span className="text-sm font-semibold text-ink">{label}</span>
       {children}
-    </label>
+    </Wrapper>
   );
 }

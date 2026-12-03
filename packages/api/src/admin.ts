@@ -212,8 +212,8 @@ export async function resolveReported(
 }
 
 export type ProductFilter = {
-  /** 분류(base) id */
-  base?: string;
+  /** 이 base 프리셋 id들 중 하나인 상품만 */
+  bases?: string[];
   /** 이름에 포함된 글자 */
   q?: string;
   /** 1부터 */
@@ -226,7 +226,7 @@ const escapeLike = (q: string) => q.replace(/[\\%_]/g, "\\$&");
 /** 관리자용 상품 목록 - 변환 없이 표 그대로, id순 */
 export async function listProductRows(
   client: ApiClient,
-  { base, q, page }: ProductFilter,
+  { bases, q, page }: ProductFilter,
 ): Promise<Page<ProductRow>> {
   let query = client
     .from("products")
@@ -234,7 +234,7 @@ export async function listProductRows(
       "id, base, name, width, depth, height, color, url, price, checked_at, image_url",
       { count: "exact" },
     );
-  if (base) query = query.eq("base", base);
+  if (bases) query = query.in("base", bases);
   if (q?.trim()) query = query.ilike("name", `%${escapeLike(q.trim())}%`);
   const from = (page - 1) * ADMIN_PAGE_SIZE;
   const { data, error, count } = await query

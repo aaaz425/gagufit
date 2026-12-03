@@ -10,8 +10,8 @@ import { formatTimestamp } from "@gagufit/core";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
-import { FilterSelect } from "./FilterSelect";
 import { Pagination } from "./Pagination";
+import { Select } from "./Select";
 import { KindBadge, StatusBadges } from "./ReportBadges";
 import { ResolveActions } from "./ResolveActions";
 import { CELL, NUM, Table } from "./table";
@@ -60,13 +60,13 @@ export function ReportsTab() {
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <FilterSelect
+        <Select
           label="상태"
           value={statusParam}
           options={STATUS_OPTIONS}
           onChange={(v) => go({ status: v === "open" ? null : v })}
         />
-        <FilterSelect
+        <Select
           label="유형"
           value={kind ?? ""}
           options={KIND_OPTIONS}
