@@ -42,11 +42,15 @@ export type ReportKind = "post" | "comment";
 export type AdminReport = {
   kind: ReportKind;
   id: string;
-  /** 글 제목 또는 댓글 본문 */
-  excerpt: string;
+  /** 글 제목, 댓글이면 달린 글의 제목 */
+  title: string;
+  /** 댓글 본문, 글이면 null */
+  body: string | null;
+  /** 프로필이 없으면 null */
+  nickname: string | null;
   hidden: boolean;
   reportCount: number;
-  lastReportedAt: string;
+  createdAt: string;
 };
 
 // 신고 수 많은 순 - 정렬은 DB 몫
@@ -56,18 +60,22 @@ export async function listReports(client: ApiClient): Promise<AdminReport[]> {
   const rows = data as {
     kind: string;
     id: string;
-    excerpt: string;
+    title: string;
+    body: string | null;
+    nickname: string | null;
     hidden: boolean;
     report_count: number | string;
-    last_reported_at: string;
+    created_at: string;
   }[];
   return rows.map((r) => ({
     kind: r.kind as ReportKind,
     id: r.id,
-    excerpt: r.excerpt,
+    title: r.title,
+    body: r.body,
+    nickname: r.nickname,
     hidden: r.hidden,
     reportCount: Number(r.report_count),
-    lastReportedAt: r.last_reported_at,
+    createdAt: r.created_at,
   }));
 }
 

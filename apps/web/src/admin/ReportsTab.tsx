@@ -5,14 +5,22 @@ import {
   useDeleteReported,
   useDismissReported,
   type AdminReport,
+  type ReportKind,
 } from "@gagufit/api";
 import { formatTimestamp } from "@gagufit/core";
 import { useState } from "react";
 import { ConfirmDeleteModal } from "@/community/shared";
+import { CELL, NUM, Table, TEXT_BUTTON } from "./table";
 
 const KIND_LABEL = { post: "글", comment: "댓글" } as const;
 
-export function ReportsTab() {
+const HEAD = {
+  post: ["제목", "작성자", "신고", "상태", "작성일", ""],
+  comment: ["내용", "글 제목", "작성자", "신고", "상태", "작성일", ""],
+} as const;
+
+/** 신고된 글·댓글 표 - 신고 수 순은 DB가 정렬해 내려 줌 */
+export function ReportsTab({ kind }: { kind: ReportKind }) {
   const reports = useAdminReports();
   const dismiss = useDismissReported();
   const remove = useDeleteReported();
@@ -26,8 +34,9 @@ export function ReportsTab() {
         불러오지 못했어요
       </p>
     );
-  if (reports.data.length === 0)
-    return <p className="text-sm text-ink-muted">신고된 글이 없어요</p>;
+  const rows = reports.data.filter((r) => r.kind === kind);
+  if (rows.length === 0)
+    return <p className="text-sm text-ink-muted">신고된 항목이 없어요</p>;
 
   return (
     <>
@@ -36,51 +45,59 @@ export function ReportsTab() {
           처리하지 못했어요
         </p>
       )}
-      <ul className="flex flex-col gap-3">
-        {reports.data.map((r) => (
-          <li
-            key={`${r.kind}-${r.id}`}
-            className="flex flex-col gap-3 rounded-md bg-canvas p-4 shadow-raised md:flex-row md:items-center"
-          >
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="rounded-full bg-surface px-2 py-0.5 font-semibold text-ink-muted">
-                  {KIND_LABEL[r.kind]}
+      <Table head={[...HEAD[kind]]}>
+        {rows.map((r) => (
+          <tr key={r.id}>
+            {kind === "comment" && (
+              <td className={`${CELL} max-w-[240px]`}>
+                <span className="block truncate" title={r.body ?? ""}>
+                  {r.body}
                 </span>
-                <span className="font-semibold text-danger tabular-nums">
-                  신고 {r.reportCount}건
-                </span>
-                {r.hidden && (
-                  <span className="rounded-full bg-caution-soft px-2 py-0.5 font-semibold text-caution">
-                    숨김
-                  </span>
-                )}
-                <span className="text-ink-muted tabular-nums">
-                  {formatTimestamp(r.lastReportedAt)}
-                </span>
-              </div>
-              <p className="text-base break-words text-ink">{r.excerpt}</p>
-            </div>
-            <div className="flex gap-2">
+              </td>
+            )}
+            <td className={`${CELL} max-w-[240px]`}>
+              <span className="block truncate" title={r.title}>
+                {r.title}
+              </span>
+            </td>
+            <td className={`${CELL} whitespace-nowrap`}>{r.nickname ?? "-"}</td>
+            <td className={`${NUM} font-semibold text-danger`}>
+              {r.reportCount}
+            </td>
+            <td className={CELL}>
+              <span
+                className={`rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${
+                  r.hidden
+                    ? "bg-caution-soft text-caution"
+                    : "bg-surface text-ink-muted"
+                }`}
+              >
+                {r.hidden ? "숨김" : "노출"}
+              </span>
+            </td>
+            <td className={`${NUM} text-ink-muted`}>
+              {formatTimestamp(r.createdAt)}
+            </td>
+            <td className={`${CELL} text-right whitespace-nowrap`}>
               <button
                 type="button"
                 disabled={dismiss.isPending}
                 onClick={() => dismiss.mutate({ kind: r.kind, id: r.id })}
-                className="h-11 rounded-sm bg-primary-soft px-4 text-sm font-semibold text-primary enabled:hover:bg-primary enabled:hover:text-white disabled:bg-surface disabled:text-ink-subtle"
+                className={`${TEXT_BUTTON} bg-primary-soft text-primary enabled:hover:bg-primary enabled:hover:text-white disabled:bg-surface disabled:text-ink-subtle`}
               >
                 기각
               </button>
               <button
                 type="button"
                 onClick={() => setDeleting(r)}
-                className="h-11 rounded-sm px-4 text-sm font-semibold text-danger hover:bg-danger-soft"
+                className={`${TEXT_BUTTON} ml-1 text-danger hover:bg-danger-soft`}
               >
                 삭제
               </button>
-            </div>
-          </li>
+            </td>
+          </tr>
         ))}
-      </ul>
+      </Table>
       {deleting && (
         <ConfirmDeleteModal
           title={`${KIND_LABEL[deleting.kind]} 삭제`}

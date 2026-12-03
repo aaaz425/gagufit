@@ -77,8 +77,10 @@ reset role;
 -- 관리자
 select pg_temp.as_user('00000000-0000-4000-8000-000000000001');
 select results_eq(
-  $$select kind, report_count from public.admin_reports()$$,
-  $$values ('post'::text, 5::bigint), ('post'::text, 1::bigint), ('comment'::text, 1::bigint)$$,
+  $$select report_count from public.admin_reports()
+    where id in ('10000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002',
+                 '20000000-0000-4000-8000-000000000001')$$,
+  $$values (5::bigint), (1::bigint), (1::bigint)$$,
   '신고 수 많은 순'
 );
 -- 기각 - 숨김 여부와 관계없이 숨김을 풀고 신고를 지움

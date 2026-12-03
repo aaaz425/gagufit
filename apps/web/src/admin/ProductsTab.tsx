@@ -13,6 +13,7 @@ import {
 } from "@gagufit/data";
 import { LoaderCircle, Plus } from "lucide-react";
 import { useState } from "react";
+import { CELL, NUM, Table, TEXT_BUTTON } from "./table";
 import { FIELD } from "@/community/shared";
 import {
   BUTTON_PRIMARY,
@@ -49,27 +50,41 @@ export function ProductsTab() {
           상품 추가
         </button>
       </div>
-      <ul className="flex flex-col">
+      <Table head={["id", "이름", "분류", "크기 (cm)", "가격", "기준일", ""]}>
         {products.data.map((p) => (
-          <li key={p.id} className="border-b border-border">
-            <button
-              type="button"
-              onClick={() => setEditing(p)}
-              className="flex min-h-14 w-full flex-col gap-0.5 py-2 text-left hover:bg-surface md:flex-row md:items-center md:gap-4"
-            >
-              <span className="min-w-0 flex-1 truncate text-base font-medium">
+          <tr key={p.id}>
+            <td className={`${CELL} max-w-[200px]`}>
+              <span className="block truncate text-ink-muted" title={p.id}>
+                {p.id}
+              </span>
+            </td>
+            <td className={`${CELL} max-w-[240px]`}>
+              <span className="block truncate" title={p.name}>
                 {p.name}
               </span>
-              <span className="text-sm text-ink-muted tabular-nums">
-                {p.width} × {p.depth} × {p.height} cm
-              </span>
-              <span className="text-sm text-ink tabular-nums md:w-40 md:text-right">
-                {p.price.toLocaleString("ko-KR")}원 · {formatDay(p.checked_at)}
-              </span>
-            </button>
-          </li>
+            </td>
+            <td className={`${CELL} whitespace-nowrap`}>{p.base}</td>
+            <td className={NUM}>
+              {p.width} × {p.depth} × {p.height}
+            </td>
+            <td className={`${NUM} text-right`}>
+              {p.price.toLocaleString("ko-KR")}원
+            </td>
+            <td className={`${NUM} text-ink-muted`}>
+              {formatDay(p.checked_at)}
+            </td>
+            <td className={`${CELL} text-right`}>
+              <button
+                type="button"
+                onClick={() => setEditing(p)}
+                className={`${TEXT_BUTTON} bg-primary-soft text-primary hover:bg-primary hover:text-white`}
+              >
+                수정
+              </button>
+            </td>
+          </tr>
         ))}
-      </ul>
+      </Table>
       {editing && (
         <ProductModal
           row={editing === "new" ? null : editing}
