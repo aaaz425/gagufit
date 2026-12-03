@@ -43,7 +43,7 @@ import {
   deleteReported,
   listProductRows,
   listReports,
-  unhideReported,
+  dismissReported,
   updateProduct,
   type ReportKind,
 } from "./admin";
@@ -227,6 +227,7 @@ function useResetAfterAccountChange() {
       qc.invalidateQueries({ queryKey: accountKey }),
       qc.resetQueries({ queryKey: ["rooms"] }),
       qc.resetQueries({ queryKey: ["community"] }),
+      qc.resetQueries({ queryKey: ["admin"] }),
     ]);
 }
 
@@ -509,7 +510,7 @@ function useReportAction(
   });
 }
 
-export const useUnhideReported = () => useReportAction(unhideReported);
+export const useDismissReported = () => useReportAction(dismissReported);
 export const useDeleteReported = () => useReportAction(deleteReported);
 
 export function useAdminProducts() {

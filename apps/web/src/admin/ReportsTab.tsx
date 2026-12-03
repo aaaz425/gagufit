@@ -3,7 +3,7 @@
 import {
   useAdminReports,
   useDeleteReported,
-  useUnhideReported,
+  useDismissReported,
   type AdminReport,
 } from "@gagufit/api";
 import { formatTimestamp } from "@gagufit/core";
@@ -14,7 +14,7 @@ const KIND_LABEL = { post: "글", comment: "댓글" } as const;
 
 export function ReportsTab() {
   const reports = useAdminReports();
-  const unhide = useUnhideReported();
+  const dismiss = useDismissReported();
   const remove = useDeleteReported();
   const [deleting, setDeleting] = useState<AdminReport | null>(null);
 
@@ -31,7 +31,7 @@ export function ReportsTab() {
 
   return (
     <>
-      {unhide.isError && (
+      {dismiss.isError && (
         <p role="alert" className="text-sm text-danger">
           처리하지 못했어요
         </p>
@@ -62,16 +62,14 @@ export function ReportsTab() {
               <p className="text-base break-words text-ink">{r.excerpt}</p>
             </div>
             <div className="flex gap-2">
-              {r.hidden && (
-                <button
-                  type="button"
-                  disabled={unhide.isPending}
-                  onClick={() => unhide.mutate({ kind: r.kind, id: r.id })}
-                  className="h-11 rounded-sm bg-primary-soft px-4 text-sm font-semibold text-primary enabled:hover:bg-primary enabled:hover:text-white disabled:bg-surface disabled:text-ink-subtle"
-                >
-                  숨김 해제
-                </button>
-              )}
+              <button
+                type="button"
+                disabled={dismiss.isPending}
+                onClick={() => dismiss.mutate({ kind: r.kind, id: r.id })}
+                className="h-11 rounded-sm bg-primary-soft px-4 text-sm font-semibold text-primary enabled:hover:bg-primary enabled:hover:text-white disabled:bg-surface disabled:text-ink-subtle"
+              >
+                기각
+              </button>
               <button
                 type="button"
                 onClick={() => setDeleting(r)}

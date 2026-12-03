@@ -42,8 +42,6 @@ export type ReportKind = "post" | "comment";
 export type AdminReport = {
   kind: ReportKind;
   id: string;
-  /** 댓글이 달린 글, 글이면 자기 id */
-  postId: string;
   /** 글 제목 또는 댓글 본문 */
   excerpt: string;
   hidden: boolean;
@@ -58,7 +56,6 @@ export async function listReports(client: ApiClient): Promise<AdminReport[]> {
   const rows = data as {
     kind: string;
     id: string;
-    post_id: string;
     excerpt: string;
     hidden: boolean;
     report_count: number | string;
@@ -67,7 +64,6 @@ export async function listReports(client: ApiClient): Promise<AdminReport[]> {
   return rows.map((r) => ({
     kind: r.kind as ReportKind,
     id: r.id,
-    postId: r.post_id,
     excerpt: r.excerpt,
     hidden: r.hidden,
     reportCount: Number(r.report_count),
@@ -75,13 +71,13 @@ export async function listReports(client: ApiClient): Promise<AdminReport[]> {
   }));
 }
 
-// 숨김을 풀면 그 대상의 신고도 함께 사라짐
-export async function unhideReported(
+// 신고 기각 - 숨김을 풀고 그 대상의 신고를 모두 지움
+export async function dismissReported(
   client: ApiClient,
   kind: ReportKind,
   id: string,
 ): Promise<void> {
-  const { error } = await client.rpc("admin_unhide", {
+  const { error } = await client.rpc("admin_dismiss", {
     p_kind: kind,
     p_id: id,
   });
@@ -123,7 +119,7 @@ export async function addProduct(
   if (error) throw error;
 }
 
-// 가격이 바뀌면 기준일은 DB가 오늘로 갱신 - 같이 보낸 기준일이 있으면 그 값
+// 가격을 바꾸면 기준일(checked_at)도 호출 쪽에서 함께 보냄
 export async function updateProduct(
   client: ApiClient,
   id: string,

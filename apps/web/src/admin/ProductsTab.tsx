@@ -134,7 +134,8 @@ function ProductModal({
       color: color || null,
       url: url.trim(),
       price: Number(price),
-      checked_at: row?.checked_at ?? today(),
+      // 가격이 바뀌면 기준일도 오늘로
+      checked_at: row && Number(price) === row.price ? row.checked_at : today(),
       image_url: imageUrl.trim() || null,
     };
     const opts = { onSuccess: onClose };

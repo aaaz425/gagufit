@@ -57,8 +57,14 @@ export {
 export {
   useAddComment,
   useComments,
+  useAddProduct,
+  useAdminProducts,
+  useAdminReports,
   useCreatePost,
   useDeleteComment,
+  useDeleteReported,
+  useDismissReported,
+  useUpdateProduct,
   useDeletePost,
   useNickname,
   usePost,
@@ -76,11 +82,3 @@ export {
   type AdminReport,
   type ReportKind,
 } from "./admin";
-export {
-  useAddProduct,
-  useAdminProducts,
-  useAdminReports,
-  useDeleteReported,
-  useUnhideReported,
-  useUpdateProduct,
-} from "./hooks";
