@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ADMIN_PAGE_SIZE,
   useAddProduct,
   useAdminProducts,
   useUpdateProduct,
@@ -12,7 +13,10 @@ import {
   type ProductRow,
 } from "@gagufit/data";
 import { LoaderCircle, Plus } from "lucide-react";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Pagination } from "./Pagination";
+import { adminHref, oneOf, parsePage } from "./url";
 import { CELL, NUM, Table, TEXT_BUTTON } from "./table";
 import { FIELD } from "@/community/shared";
 import {
@@ -25,66 +29,124 @@ import {
 const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 export function ProductsTab() {
-  const products = useAdminProducts();
+  const router = useRouter();
+  const params = useSearchParams();
+  const base = oneOf(params.get("base"), Object.keys(FURNITURE_PRESETS));
+  const q = params.get("q") ?? "";
+  const page = parsePage(params.get("page"));
+  const products = useAdminProducts({ base, q, page });
   // null 닫힘, "new" 추가, 그 외 수정할 줄
   const [editing, setEditing] = useState<ProductRow | "new" | null>(null);
 
-  if (products.isPending)
-    return <p className="text-sm text-ink-muted">불러오는 중</p>;
-  if (products.isError)
-    return (
-      <p role="alert" className="text-sm text-danger">
-        불러오지 못했어요
-      </p>
+  // 입력은 바로 보이고 주소는 잠시 뒤 바꿈 - 글자마다 기록이 쌓이지 않게 replace
+  const [text, setText] = useState(q);
+  useEffect(() => {
+    if (text === q) return;
+    const t = setTimeout(
+      () =>
+        router.replace(adminHref(params, { q: text, page: null }), {
+          scroll: false,
+        }),
+      300,
     );
+    return () => clearTimeout(t);
+  }, [text, q, params, router]);
 
   return (
     <>
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center gap-2">
+        <select
+          aria-label="분류"
+          value={base ?? ""}
+          onChange={(e) =>
+            router.push(
+              adminHref(params, { base: e.target.value, page: null }),
+              {
+                scroll: false,
+              },
+            )
+          }
+          className={`${FIELD} h-11 w-auto`}
+        >
+          <option value="">전체 분류</option>
+          {Object.values(FURNITURE_PRESETS).map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name} ({p.id})
+            </option>
+          ))}
+        </select>
+        <input
+          type="search"
+          aria-label="이름 검색"
+          placeholder="이름 검색"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          className={`${FIELD} h-11 w-auto min-w-0 flex-1 md:max-w-xs md:flex-none`}
+        />
         <button
           type="button"
           onClick={() => setEditing("new")}
-          className={`${BUTTON_PRIMARY} gap-2`}
+          className={`${BUTTON_PRIMARY} ml-auto gap-2`}
         >
           <Plus size={16} aria-hidden />
           상품 추가
         </button>
       </div>
-      <Table head={["id", "이름", "분류", "크기 (cm)", "가격", "기준일", ""]}>
-        {products.data.map((p) => (
-          <tr key={p.id}>
-            <td className={`${CELL} max-w-[200px]`}>
-              <span className="block truncate text-ink-muted" title={p.id}>
-                {p.id}
-              </span>
-            </td>
-            <td className={`${CELL} max-w-[240px]`}>
-              <span className="block truncate" title={p.name}>
-                {p.name}
-              </span>
-            </td>
-            <td className={`${CELL} whitespace-nowrap`}>{p.base}</td>
-            <td className={NUM}>
-              {p.width} × {p.depth} × {p.height}
-            </td>
-            <td className={`${NUM} text-right`}>
-              {p.price.toLocaleString("ko-KR")}원
-            </td>
-            <td className={`${NUM} text-ink-muted`}>
-              {formatDay(p.checked_at)}
-            </td>
-            <td className={`${CELL} text-right`}>
-              <button
-                type="button"
-                onClick={() => setEditing(p)}
-                className={`${TEXT_BUTTON} bg-primary-soft text-primary hover:bg-primary hover:text-white`}
-              >
-                수정
-              </button>
-            </td>
-          </tr>
-        ))}
-      </Table>
+      {products.isPending ? (
+        <p className="text-sm text-ink-muted">불러오는 중</p>
+      ) : products.isError ? (
+        <p role="alert" className="text-sm text-danger">
+          불러오지 못했어요
+        </p>
+      ) : products.data.rows.length === 0 ? (
+        <p className="text-sm text-ink-muted">상품이 없어요</p>
+      ) : (
+        <Table head={["id", "이름", "분류", "크기 (cm)", "가격", "기준일", ""]}>
+          {products.data.rows.map((p) => (
+            <tr key={p.id}>
+              <td className={`${CELL} max-w-[200px]`}>
+                <span className="block truncate text-ink-muted" title={p.id}>
+                  {p.id}
+                </span>
+              </td>
+              <td className={`${CELL} max-w-[240px]`}>
+                <span className="block truncate" title={p.name}>
+                  {p.name}
+                </span>
+              </td>
+              <td className={`${CELL} whitespace-nowrap`}>{p.base}</td>
+              <td className={NUM}>
+                {p.width} × {p.depth} × {p.height}
+              </td>
+              <td className={`${NUM} text-right`}>
+                {p.price.toLocaleString("ko-KR")}원
+              </td>
+              <td className={`${NUM} text-ink-muted`}>
+                {formatDay(p.checked_at)}
+              </td>
+              <td className={`${CELL} text-right`}>
+                <button
+                  type="button"
+                  onClick={() => setEditing(p)}
+                  className={`${TEXT_BUTTON} bg-primary-soft text-primary hover:bg-primary hover:text-white`}
+                >
+                  수정
+                </button>
+              </td>
+            </tr>
+          ))}
+        </Table>
+      )}
+      {products.data && (
+        <Pagination
+          page={page}
+          total={products.data.total}
+          pageSize={ADMIN_PAGE_SIZE}
+          hrefFor={(n) =>
+            adminHref(params, { page: n === 1 ? null : String(n) })
+          }
+        />
+      )}
       {editing && (
         <ProductModal
           row={editing === "new" ? null : editing}

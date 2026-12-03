@@ -1,125 +1,187 @@
 "use client";
 
 import {
+  ADMIN_PAGE_SIZE,
   useAdminReports,
-  useDeleteReported,
-  useDismissReported,
-  type AdminReport,
   type ReportKind,
+  type ReportStatus,
 } from "@gagufit/api";
 import { formatTimestamp } from "@gagufit/core";
-import { useState } from "react";
-import { ConfirmDeleteModal } from "@/community/shared";
-import { CELL, NUM, Table, TEXT_BUTTON } from "./table";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { CHIP_OFF, CHIP_ON } from "./chips";
+import { Pagination } from "./Pagination";
+import { KindBadge, StatusBadges } from "./ReportBadges";
+import { ResolveActions } from "./ResolveActions";
+import { CELL, NUM, Table } from "./table";
+import { adminHref, oneOf, parsePage } from "./url";
 
-const KIND_LABEL = { post: "글", comment: "댓글" } as const;
+const KINDS = ["post", "comment"] as const;
+const STATUSES = ["pending", "hidden", "done"] as const;
 
-const HEAD = {
-  post: ["제목", "작성자", "신고", "상태", "작성일", ""],
-  comment: ["내용", "글 제목", "작성자", "신고", "상태", "작성일", ""],
-} as const;
+const KIND_OPTIONS = [
+  { value: null, label: "전체" },
+  { value: "post", label: "글" },
+  { value: "comment", label: "댓글" },
+] as const;
+const STATUS_OPTIONS = [
+  { value: null, label: "전체" },
+  { value: "pending", label: "대기" },
+  { value: "hidden", label: "숨김" },
+  { value: "done", label: "완료" },
+] as const;
 
-/** 신고된 글·댓글 표 - 신고 수 순은 DB가 정렬해 내려 줌 */
-export function ReportsTab({ kind }: { kind: ReportKind }) {
-  const reports = useAdminReports();
-  const dismiss = useDismissReported();
-  const remove = useDeleteReported();
-  const [deleting, setDeleting] = useState<AdminReport | null>(null);
-
-  if (reports.isPending)
-    return <p className="text-sm text-ink-muted">불러오는 중</p>;
-  if (reports.isError)
-    return (
-      <p role="alert" className="text-sm text-danger">
-        불러오지 못했어요
-      </p>
-    );
-  const rows = reports.data.filter((r) => r.kind === kind);
-  if (rows.length === 0)
-    return <p className="text-sm text-ink-muted">신고된 항목이 없어요</p>;
+/** 신고된 글·댓글 한 표 - 유형·상태 필터와 쪽은 URL 쿼리 */
+export function ReportsTab() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const kind: ReportKind | undefined = oneOf(params.get("kind"), KINDS);
+  const status: Exclude<ReportStatus, "none"> | undefined = oneOf(
+    params.get("status"),
+    STATUSES,
+  );
+  const page = parsePage(params.get("page"));
+  const reports = useAdminReports({ kind, status, page });
 
   return (
     <>
-      {dismiss.isError && (
+      <div className="flex flex-col gap-3">
+        <FilterRow
+          label="유형"
+          options={KIND_OPTIONS}
+          current={kind ?? null}
+          hrefFor={(v) => adminHref(params, { kind: v, page: null })}
+        />
+        <FilterRow
+          label="상태"
+          options={STATUS_OPTIONS}
+          current={status ?? null}
+          hrefFor={(v) => adminHref(params, { status: v, page: null })}
+        />
+      </div>
+      {reports.isPending ? (
+        <p className="text-sm text-ink-muted">불러오는 중</p>
+      ) : reports.isError ? (
         <p role="alert" className="text-sm text-danger">
-          처리하지 못했어요
+          불러오지 못했어요
         </p>
+      ) : reports.data.rows.length === 0 ? (
+        <p className="text-sm text-ink-muted">신고된 항목이 없어요</p>
+      ) : (
+        <Table
+          head={[
+            "유형",
+            "내용",
+            "작성자",
+            "신고",
+            "상태",
+            "작성일",
+            <span key="a" className="sr-only">
+              처리
+            </span>,
+          ]}
+        >
+          {reports.data.rows.map((r) => {
+            const href = `/admin/posts/${r.postId}${
+              r.kind === "comment" ? `?comment=${r.id}` : ""
+            }`;
+            return (
+              <tr
+                key={`${r.kind}-${r.id}`}
+                onClick={() => router.push(href)}
+                className="cursor-pointer hover:bg-surface"
+              >
+                <td className={CELL}>
+                  <KindBadge kind={r.kind} />
+                </td>
+                <td className={`${CELL} max-w-[320px]`}>
+                  <Link
+                    href={href}
+                    onClick={(e) => e.stopPropagation()}
+                    className="block truncate font-medium"
+                    title={r.body ?? r.title}
+                  >
+                    {r.body ?? r.title}
+                  </Link>
+                  {r.body !== null && (
+                    <span
+                      className="block truncate text-xs text-ink-muted"
+                      title={r.title}
+                    >
+                      {r.title}
+                    </span>
+                  )}
+                </td>
+                <td className={`${CELL} whitespace-nowrap`}>
+                  {r.nickname ?? "-"}
+                </td>
+                <td className={`${NUM} font-semibold text-danger`}>
+                  {r.reportCount}
+                </td>
+                <td className={CELL}>
+                  <StatusBadges status={r.status} resolution={r.resolution} />
+                </td>
+                <td className={`${NUM} text-ink-muted`}>
+                  {formatTimestamp(r.createdAt)}
+                </td>
+                <td
+                  className={`${CELL} text-right whitespace-nowrap`}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <ResolveActions
+                    kind={r.kind}
+                    id={r.id}
+                    resolution={r.resolution}
+                  />
+                </td>
+              </tr>
+            );
+          })}
+        </Table>
       )}
-      <Table head={[...HEAD[kind]]}>
-        {rows.map((r) => (
-          <tr key={r.id}>
-            {kind === "comment" && (
-              <td className={`${CELL} max-w-[240px]`}>
-                <span className="block truncate" title={r.body ?? ""}>
-                  {r.body}
-                </span>
-              </td>
-            )}
-            <td className={`${CELL} max-w-[240px]`}>
-              <span className="block truncate" title={r.title}>
-                {r.title}
-              </span>
-            </td>
-            <td className={`${CELL} whitespace-nowrap`}>{r.nickname ?? "-"}</td>
-            <td className={`${NUM} font-semibold text-danger`}>
-              {r.reportCount}
-            </td>
-            <td className={CELL}>
-              <span
-                className={`rounded-full px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${
-                  r.hidden
-                    ? "bg-caution-soft text-caution"
-                    : "bg-surface text-ink-muted"
-                }`}
-              >
-                {r.hidden ? "숨김" : "노출"}
-              </span>
-            </td>
-            <td className={`${NUM} text-ink-muted`}>
-              {formatTimestamp(r.createdAt)}
-            </td>
-            <td className={`${CELL} text-right whitespace-nowrap`}>
-              <button
-                type="button"
-                disabled={dismiss.isPending}
-                onClick={() => dismiss.mutate({ kind: r.kind, id: r.id })}
-                className={`${TEXT_BUTTON} bg-primary-soft text-primary enabled:hover:bg-primary enabled:hover:text-white disabled:bg-surface disabled:text-ink-subtle`}
-              >
-                기각
-              </button>
-              <button
-                type="button"
-                onClick={() => setDeleting(r)}
-                className={`${TEXT_BUTTON} ml-1 text-danger hover:bg-danger-soft`}
-              >
-                삭제
-              </button>
-            </td>
-          </tr>
-        ))}
-      </Table>
-      {deleting && (
-        <ConfirmDeleteModal
-          title={`${KIND_LABEL[deleting.kind]} 삭제`}
-          message={
-            deleting.kind === "post"
-              ? "글과 댓글이 모두 지워져요"
-              : "댓글이 지워져요"
+      {reports.data && (
+        <Pagination
+          page={page}
+          total={reports.data.total}
+          pageSize={ADMIN_PAGE_SIZE}
+          hrefFor={(n) =>
+            adminHref(params, { page: n === 1 ? null : String(n) })
           }
-          pending={remove.isPending}
-          error={remove.isError}
-          onConfirm={() =>
-            remove.mutate(
-              { kind: deleting.kind, id: deleting.id },
-              { onSuccess: () => setDeleting(null) },
-            )
-          }
-          onClose={() => {
-            remove.reset();
-            setDeleting(null);
-          }}
         />
       )}
     </>
+  );
+}
+
+function FilterRow<T extends string>({
+  label,
+  options,
+  current,
+  hrefFor,
+}: {
+  label: string;
+  options: readonly { value: T | null; label: string }[];
+  current: T | null;
+  hrefFor: (value: T | null) => string;
+}) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="w-10 shrink-0 text-sm font-semibold text-ink-muted">
+        {label}
+      </span>
+      <div className="flex gap-2 overflow-x-auto">
+        {options.map((o) => (
+          <Link
+            key={o.label}
+            href={hrefFor(o.value)}
+            scroll={false}
+            aria-current={o.value === current ? "true" : undefined}
+            className={o.value === current ? CHIP_ON : CHIP_OFF}
+          >
+            {o.label}
+          </Link>
+        ))}
+      </div>
+    </div>
   );
 }

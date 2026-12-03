@@ -1,5 +1,6 @@
 import type { Room } from "@gagufit/core";
 import {
+  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -40,12 +41,15 @@ import {
 } from "./community";
 import {
   addProduct,
-  deleteReported,
+  getAdminPost,
   listProductRows,
   listReports,
-  dismissReported,
+  resolveReported,
   updateProduct,
+  type ProductFilter,
+  type ReportFilter,
   type ReportKind,
+  type Resolution,
 } from "./admin";
 import { claimRoomHandoff, discardRoomHandoff } from "./handoff";
 import { ensureSession } from "./session";
@@ -482,42 +486,49 @@ export function useUpdateNickname() {
 
 const adminKeys = {
   reports: ["admin", "reports"] as const,
+  post: (id: string) => ["admin", "post", id] as const,
   products: ["admin", "products"] as const,
 };
 
-export function useAdminReports() {
+// 쪽·필터를 바꿀 때 이전 표를 유지해 깜빡이지 않게 함
+export function useAdminReports(filter: ReportFilter) {
   const client = useClient();
   return useQuery({
-    queryKey: adminKeys.reports,
-    queryFn: () => listReports(client),
+    queryKey: [...adminKeys.reports, filter],
+    queryFn: () => listReports(client, filter),
+    placeholderData: keepPreviousData,
   });
 }
 
-// 숨김·삭제는 쇼룸 목록에도 영향
-function useReportAction(
-  action: (client: ApiClient, kind: ReportKind, id: string) => Promise<void>,
-) {
+export function useAdminPost(id: string) {
+  const client = useClient();
+  return useQuery({
+    queryKey: adminKeys.post(id),
+    queryFn: () => getAdminPost(client, id),
+  });
+}
+
+// 처리 결과는 신고 표·상세·쇼룸에 모두 영향
+export function useResolveReported() {
   const client = useClient();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ kind, id }: { kind: ReportKind; id: string }) =>
-      action(client, kind, id),
+    mutationFn: (v: { kind: ReportKind; id: string; resolution: Resolution }) =>
+      resolveReported(client, v.kind, v.id, v.resolution),
     onSuccess: () =>
       Promise.all([
-        qc.invalidateQueries({ queryKey: adminKeys.reports }),
+        qc.invalidateQueries({ queryKey: ["admin"] }),
         qc.invalidateQueries({ queryKey: ["community"] }),
       ]),
   });
 }
 
-export const useDismissReported = () => useReportAction(dismissReported);
-export const useDeleteReported = () => useReportAction(deleteReported);
-
-export function useAdminProducts() {
+export function useAdminProducts(filter: ProductFilter) {
   const client = useClient();
   return useQuery({
-    queryKey: adminKeys.products,
-    queryFn: () => listProductRows(client),
+    queryKey: [...adminKeys.products, filter],
+    queryFn: () => listProductRows(client, filter),
+    placeholderData: keepPreviousData,
   });
 }
 

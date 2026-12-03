@@ -62,8 +62,8 @@ export {
   useAdminReports,
   useCreatePost,
   useDeleteComment,
-  useDeleteReported,
-  useDismissReported,
+  useAdminPost,
+  useResolveReported,
   useUpdateProduct,
   useDeletePost,
   useNickname,
@@ -79,6 +79,12 @@ export {
 export {
   ACCESS_TOKEN_COOKIE,
   watchAccessToken,
+  ADMIN_PAGE_SIZE,
+  type AdminComment,
+  type AdminPost,
   type AdminReport,
+  type Page,
   type ReportKind,
+  type ReportStatus,
+  type Resolution,
 } from "./admin";
