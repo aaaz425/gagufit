@@ -25,12 +25,6 @@ describe("createInquiry", () => {
     });
   });
 
-  it("링크에 https://가 빠졌으면 붙임", () => {
-    expect(normalizeInquiryUrl(" coupang.com/vp/1 ")).toBe(
-      "https://coupang.com/vp/1",
-    );
-  });
-
   it("http(s)가 아닌 링크는 거부", async () => {
     const { client, insert } = fake();
     await expect(
@@ -48,5 +42,21 @@ describe("createInquiry", () => {
     await expect(
       createInquiry(client, { kind: "other", body: "x" }),
     ).rejects.toMatchObject({ kind: "rate-limited" });
+  });
+});
+
+describe("normalizeInquiryUrl", () => {
+  it("https://가 빠졌으면 붙임 - 포트가 붙은 주소도", () => {
+    expect(normalizeInquiryUrl(" coupang.com/vp/1 ")).toBe(
+      "https://coupang.com/vp/1",
+    );
+    expect(normalizeInquiryUrl("coupang.com:8080/x")).toBe(
+      "https://coupang.com:8080/x",
+    );
+  });
+
+  it("주소가 아니면 null", () => {
+    expect(normalizeInquiryUrl("안녕하세요")).toBeNull();
+    expect(normalizeInquiryUrl("//host")).toBeNull();
   });
 });

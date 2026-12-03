@@ -91,6 +91,7 @@ export {
 } from "./admin";
 export {
   INQUIRY_LIMITS,
+  INQUIRY_URL_INPUT_MAX,
   MY_INQUIRIES_PAGE_SIZE,
   normalizeInquiryUrl,
   type AdminInquiry,

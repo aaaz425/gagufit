@@ -46,7 +46,7 @@ export function MyInquiriesView() {
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-extrabold">내 문의</h1>
           <InquiryTrigger
-            onSent={() => router.replace("/inquiries")}
+            onSent={() => router.push("/inquiries")}
             className="flex h-11 items-center rounded-sm bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover"
           >
             문의하기
@@ -101,6 +101,9 @@ function List() {
       </div>
     );
   if (!list.data)
+    return <div aria-hidden className="h-40 rounded-md bg-canvas" />;
+  // 이동 전에 "문의가 없어요"가 번쩍이지 않게 빈 자리만
+  if (emptyPage)
     return <div aria-hidden className="h-40 rounded-md bg-canvas" />;
   if (list.data.rows.length === 0)
     return (
@@ -175,12 +178,17 @@ function Row({
   onToggle: () => void;
 }) {
   const panel = `inquiry-${i.id}`;
+  // 글자를 드래그해 고르는 중에는 접히지 않게
+  const toggleUnlessSelecting = () => {
+    if (window.getSelection()?.toString()) return;
+    onToggle();
+  };
   const bg = open ? "bg-surface" : "hover:bg-surface";
   // 첫 행은 머리글 선이 이미 있음
   const border = first ? "" : "border-t border-border";
   return (
     <tbody>
-      <tr onClick={onToggle} className={`cursor-pointer ${bg} ${border}`}>
+      <tr onClick={toggleUnlessSelecting} className={`${bg} ${border}`}>
         <td className={`${TD} whitespace-nowrap`}>
           <InquiryStatusBadge status={i.status} />
         </td>
@@ -191,7 +199,7 @@ function Row({
           <button
             type="button"
             aria-expanded={open}
-            aria-controls={panel}
+            aria-controls={open ? panel : undefined}
             className="flex w-full items-center gap-2 text-left"
           >
             <span className="min-w-0 flex-1">

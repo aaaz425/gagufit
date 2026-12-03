@@ -2,6 +2,7 @@
 
 import {
   INQUIRY_LIMITS,
+  INQUIRY_URL_INPUT_MAX,
   normalizeInquiryUrl,
   useCreateInquiry,
   type InquiryKind,
@@ -122,7 +123,7 @@ function Form({
               inputMode="url"
               autoCapitalize="none"
               autoCorrect="off"
-              maxLength={INQUIRY_LIMITS.url.max}
+              maxLength={INQUIRY_URL_INPUT_MAX}
               onChange={(e) => setUrl(e.target.value)}
               onBlur={() => setUrlChecked(true)}
               placeholder="https://www.coupang.com/..."

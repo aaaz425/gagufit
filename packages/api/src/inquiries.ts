@@ -1,5 +1,5 @@
 import type { ApiClient } from "./client";
-import { ADMIN_PAGE_SIZE, type Page } from "./admin";
+import { ADMIN_PAGE_SIZE, isPastLastPage, type Page } from "./admin";
 import { checked, CommunityError, fail } from "./community";
 
 export type InquiryKind = "furniture" | "other";
@@ -14,7 +14,11 @@ export const INQUIRY_LIMITS = {
 
 // 스킴 뒤에 점이 있는 호스트 하나 - 공백 없음
 const HTTP_URL = /^https?:\/\/[^\s/.]+\.[^\s/]+\S*$/i;
-const HAS_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+// "host:8080"을 스킴으로 오인하지 않게 "://"가 있을 때만 스킴으로 봄
+const HAS_SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
+
+/** 입력 칸 길이 - 자동으로 붙는 https:// 만큼 뺌 */
+export const INQUIRY_URL_INPUT_MAX = INQUIRY_LIMITS.url.max - "https://".length;
 
 /** 상품 링크 정리 - https://가 빠졌으면 붙이고, 주소가 아니면 null */
 export function normalizeInquiryUrl(raw: string): string | null {
@@ -97,6 +101,7 @@ export async function listMyInquiries(
     })
     .order("created_at", { ascending: false })
     .range(from, from + MY_INQUIRIES_PAGE_SIZE - 1);
+  if (isPastLastPage(error)) return { rows: [], total: 0 };
   if (error) throw error;
   return { rows: data.map(toInquiry), total: count ?? 0 };
 }

@@ -45,6 +45,10 @@ export type Resolution = "keep" | "remove";
 
 export const ADMIN_PAGE_SIZE = 20;
 
+/** range가 전체 개수를 넘으면 PostgREST가 416(PGRST103) - 오류가 아니라 빈 쪽 */
+export const isPastLastPage = (error: { code?: string } | null) =>
+  error?.code === "PGRST103";
+
 /** 표 한 쪽 - total은 필터를 거친 전체 개수 */
 export type Page<T> = { rows: T[]; total: number };
 
@@ -240,6 +244,7 @@ export async function listProductRows(
   const { data, error, count } = await query
     .order("id")
     .range(from, from + ADMIN_PAGE_SIZE - 1);
+  if (isPastLastPage(error)) return { rows: [], total: 0 };
   if (error) throw error;
   return { rows: data, total: count ?? 0 };
 }
