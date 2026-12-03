@@ -1,7 +1,7 @@
 -- 관리자 권한·신고 처리 테스트 - 로컬에서 `supabase test db`로 실행, 끝에 롤백해 데이터를 남기지 않음
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(21);
 
 -- 계정: 01 관리자, 02 글 작성자, 03~12 신고자·열람자, 99 익명
 insert into auth.users (id, is_anonymous)
@@ -92,6 +92,11 @@ select is(
   (select status from public.admin_reports('post', 'done')
    where id = '10000000-0000-4000-8000-000000000001'),
   'done', '유지하면 완료'
+);
+select is(
+  (select count(*) from public.admin_reports(null, 'open')
+   where id = '10000000-0000-4000-8000-000000000001'),
+  0::bigint, '미처리 필터에서는 완료가 빠짐'
 );
 reset role;
 select is(

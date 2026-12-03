@@ -3,13 +3,14 @@
 import {
   ADMIN_PAGE_SIZE,
   useAdminReports,
+  type ReportFilter,
   type ReportKind,
-  type ReportStatus,
 } from "@gagufit/api";
 import { formatTimestamp } from "@gagufit/core";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CHIP_OFF, CHIP_ON } from "./chips";
+import { useEffect } from "react";
+import { FilterSelect } from "./FilterSelect";
 import { Pagination } from "./Pagination";
 import { KindBadge, StatusBadges } from "./ReportBadges";
 import { ResolveActions } from "./ResolveActions";
@@ -17,46 +18,59 @@ import { CELL, NUM, Table } from "./table";
 import { adminHref, oneOf, parsePage } from "./url";
 
 const KINDS = ["post", "comment"] as const;
-const STATUSES = ["pending", "hidden", "done"] as const;
+// 주소에 없으면 open(미처리), all은 필터 없음
+const STATUSES = ["open", "pending", "hidden", "done", "all"] as const;
 
-const KIND_OPTIONS = [
-  { value: null, label: "전체" },
-  { value: "post", label: "글" },
-  { value: "comment", label: "댓글" },
-] as const;
 const STATUS_OPTIONS = [
-  { value: null, label: "전체" },
+  { value: "open", label: "미처리" },
   { value: "pending", label: "대기" },
   { value: "hidden", label: "숨김" },
   { value: "done", label: "완료" },
-] as const;
+  { value: "all", label: "전체" },
+];
+const KIND_OPTIONS = [
+  { value: "", label: "전체" },
+  { value: "post", label: "글" },
+  { value: "comment", label: "댓글" },
+];
 
-/** 신고된 글·댓글 한 표 - 유형·상태 필터와 쪽은 URL 쿼리 */
+/** 신고된 글·댓글 한 표 - 상태·유형 필터와 쪽은 URL 쿼리 */
 export function ReportsTab() {
   const router = useRouter();
   const params = useSearchParams();
   const kind: ReportKind | undefined = oneOf(params.get("kind"), KINDS);
-  const status: Exclude<ReportStatus, "none"> | undefined = oneOf(
-    params.get("status"),
-    STATUSES,
-  );
+  const statusParam = oneOf(params.get("status"), STATUSES) ?? "open";
+  const status: ReportFilter["status"] =
+    statusParam === "all" ? undefined : statusParam;
   const page = parsePage(params.get("page"));
   const reports = useAdminReports({ kind, status, page });
 
+  // 처리하다 보면 마지막 쪽이 비므로 1쪽으로
+  const emptyPage = reports.data?.rows.length === 0 && page > 1;
+  useEffect(() => {
+    if (emptyPage)
+      router.replace(adminHref(params, { page: null }), { scroll: false });
+  }, [emptyPage, params, router]);
+
+  const go = (updates: Record<string, string | null>) =>
+    router.push(adminHref(params, { ...updates, page: null }), {
+      scroll: false,
+    });
+
   return (
     <>
-      <div className="flex flex-col gap-3">
-        <FilterRow
-          label="유형"
-          options={KIND_OPTIONS}
-          current={kind ?? null}
-          hrefFor={(v) => adminHref(params, { kind: v, page: null })}
-        />
-        <FilterRow
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <FilterSelect
           label="상태"
+          value={statusParam}
           options={STATUS_OPTIONS}
-          current={status ?? null}
-          hrefFor={(v) => adminHref(params, { status: v, page: null })}
+          onChange={(v) => go({ status: v === "open" ? null : v })}
+        />
+        <FilterSelect
+          label="유형"
+          value={kind ?? ""}
+          options={KIND_OPTIONS}
+          onChange={(v) => go({ kind: v })}
         />
       </div>
       {reports.isPending ? (
@@ -82,9 +96,12 @@ export function ReportsTab() {
           ]}
         >
           {reports.data.rows.map((r) => {
-            const href = `/admin/posts/${r.postId}${
-              r.kind === "comment" ? `?comment=${r.id}` : ""
-            }`;
+            // 상세에서 돌아올 때 필터·쪽을 되살리려 현재 쿼리를 함께 넘김
+            const link = new URLSearchParams();
+            if (r.kind === "comment") link.set("comment", r.id);
+            if (params.size > 0) link.set("from", params.toString());
+            const qs = link.toString();
+            const href = `/admin/posts/${r.postId}${qs ? `?${qs}` : ""}`;
             return (
               <tr
                 key={`${r.kind}-${r.id}`}
@@ -131,6 +148,7 @@ export function ReportsTab() {
                   <ResolveActions
                     kind={r.kind}
                     id={r.id}
+                    status={r.status}
                     resolution={r.resolution}
                   />
                 </td>
@@ -150,38 +168,5 @@ export function ReportsTab() {
         />
       )}
     </>
-  );
-}
-
-function FilterRow<T extends string>({
-  label,
-  options,
-  current,
-  hrefFor,
-}: {
-  label: string;
-  options: readonly { value: T | null; label: string }[];
-  current: T | null;
-  hrefFor: (value: T | null) => string;
-}) {
-  return (
-    <div className="flex items-center gap-3">
-      <span className="w-10 shrink-0 text-sm font-semibold text-ink-muted">
-        {label}
-      </span>
-      <div className="flex gap-2 overflow-x-auto">
-        {options.map((o) => (
-          <Link
-            key={o.label}
-            href={hrefFor(o.value)}
-            scroll={false}
-            aria-current={o.value === current ? "true" : undefined}
-            className={o.value === current ? CHIP_ON : CHIP_OFF}
-          >
-            {o.label}
-          </Link>
-        ))}
-      </div>
-    </div>
   );
 }

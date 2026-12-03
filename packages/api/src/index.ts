@@ -84,6 +84,7 @@ export {
   type AdminPost,
   type AdminReport,
   type Page,
+  type ReportFilter,
   type ReportKind,
   type ReportStatus,
   type Resolution,

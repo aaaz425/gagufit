@@ -15,6 +15,7 @@ import {
 import { LoaderCircle, Plus } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { FilterSelect } from "./FilterSelect";
 import { Pagination } from "./Pagination";
 import { adminHref, oneOf, parsePage } from "./url";
 import { CELL, NUM, Table, TEXT_BUTTON } from "./table";
@@ -38,6 +39,13 @@ export function ProductsTab() {
   // null 닫힘, "new" 추가, 그 외 수정할 줄
   const [editing, setEditing] = useState<ProductRow | "new" | null>(null);
 
+  // 처리하다 보면 마지막 쪽이 비므로 1쪽으로
+  const emptyPage = products.data?.rows.length === 0 && page > 1;
+  useEffect(() => {
+    if (emptyPage)
+      router.replace(adminHref(params, { page: null }), { scroll: false });
+  }, [emptyPage, params, router]);
+
   // 입력은 바로 보이고 주소는 잠시 뒤 바꿈 - 글자마다 기록이 쌓이지 않게 replace
   const [text, setText] = useState(q);
   useEffect(() => {
@@ -55,33 +63,29 @@ export function ProductsTab() {
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <select
-          aria-label="분류"
+        <FilterSelect
+          label="분류"
           value={base ?? ""}
-          onChange={(e) =>
-            router.push(
-              adminHref(params, { base: e.target.value, page: null }),
-              {
-                scroll: false,
-              },
-            )
+          options={[
+            { value: "", label: "전체" },
+            ...Object.values(FURNITURE_PRESETS).map((p) => ({
+              value: p.id,
+              label: `${p.name} (${p.id})`,
+            })),
+          ]}
+          onChange={(v) =>
+            router.push(adminHref(params, { base: v, page: null }), {
+              scroll: false,
+            })
           }
-          className={`${FIELD} h-11 w-auto`}
-        >
-          <option value="">전체 분류</option>
-          {Object.values(FURNITURE_PRESETS).map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name} ({p.id})
-            </option>
-          ))}
-        </select>
+        />
         <input
           type="search"
           aria-label="이름 검색"
           placeholder="이름 검색"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          className={`${FIELD} h-11 w-auto min-w-0 flex-1 md:max-w-xs md:flex-none`}
+          className={`${FIELD} h-11 w-auto min-w-40 flex-1 md:max-w-xs md:flex-none`}
         />
         <button
           type="button"

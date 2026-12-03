@@ -68,7 +68,8 @@ export type AdminReport = {
 
 export type ReportFilter = {
   kind?: ReportKind;
-  status?: Exclude<ReportStatus, "none">;
+  /** open은 대기+숨김 */
+  status?: "open" | Exclude<ReportStatus, "none">;
   /** 1부터 */
   page: number;
 };

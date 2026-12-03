@@ -15,12 +15,15 @@ export function AdminPostView({ id }: { id: string }) {
   const query = useAdminPost(id);
   // 방 보기의 상품 참고가·링크 카드용
   useProducts();
-  const highlight = useSearchParams().get("comment");
+  const search = useSearchParams();
+  const highlight = search.get("comment");
+  // 목록에서 넘어온 필터·쪽 - 쿼리 문자열로만 다시 만들어 /admin 밖으로 못 나가게 함
+  const from = new URLSearchParams(search.get("from") ?? "").toString();
 
   return (
     <main className="mx-auto flex w-full max-w-[720px] flex-col gap-6 px-4 pt-6 pb-10 md:pt-14 md:pb-20">
       <Link
-        href="/admin"
+        href={from ? `/admin?${from}` : "/admin"}
         className="-ml-3 flex h-11 w-fit items-center gap-1 rounded-sm px-3 text-sm font-semibold text-ink-muted hover:text-ink"
       >
         <ChevronLeft size={16} aria-hidden />
@@ -60,6 +63,7 @@ export function AdminPostView({ id }: { id: string }) {
               <ResolveActions
                 kind="post"
                 id={query.data.post.id}
+                status={query.data.post.status}
                 resolution={query.data.post.resolution}
               />
             </div>
@@ -124,7 +128,12 @@ function CommentItem({
       </div>
       <p className="text-base break-words whitespace-pre-wrap">{c.body}</p>
       <div>
-        <ResolveActions kind="comment" id={c.id} resolution={c.resolution} />
+        <ResolveActions
+          kind="comment"
+          id={c.id}
+          status={c.status}
+          resolution={c.resolution}
+        />
       </div>
     </li>
   );
