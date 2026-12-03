@@ -12,10 +12,18 @@ export const INQUIRY_LIMITS = {
   url: { max: 500 },
 } as const;
 
-const HTTP_URL = /^https?:\/\/\S+$/i;
+// 스킴 뒤에 점이 있는 호스트 하나 - 공백 없음
+const HTTP_URL = /^https?:\/\/[^\s/.]+\.[^\s/]+\S*$/i;
+const HAS_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 
-/** 상품 링크로 쓸 수 있는 주소인지 - http(s)만 */
-export const isInquiryUrl = (url: string) => HTTP_URL.test(url.trim());
+/** 상품 링크 정리 - https://가 빠졌으면 붙이고, 주소가 아니면 null */
+export function normalizeInquiryUrl(raw: string): string | null {
+  const t = raw.trim();
+  const url = HAS_SCHEME.test(t) ? t : `https://${t}`;
+  return url.length <= INQUIRY_LIMITS.url.max && HTTP_URL.test(url)
+    ? url
+    : null;
+}
 
 export type InquiryInput = {
   kind: InquiryKind;
@@ -64,9 +72,9 @@ export async function createInquiry(
   input: InquiryInput,
 ): Promise<void> {
   const body = checked(input.body, INQUIRY_LIMITS.body);
-  const url = input.kind === "furniture" ? input.url?.trim() || null : null;
-  if (url && (url.length > INQUIRY_LIMITS.url.max || !isInquiryUrl(url)))
-    throw new CommunityError("invalid");
+  const raw = input.kind === "furniture" ? input.url?.trim() : "";
+  const url = raw ? normalizeInquiryUrl(raw) : null;
+  if (raw && !url) throw new CommunityError("invalid");
   // author_id는 DB 기본값(auth.uid()) - 익명은 RLS가 거부해 login-required
   const { error } = await client
     .from("inquiries")

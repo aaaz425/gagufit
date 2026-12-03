@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { ApiClient } from "./client";
-import { createInquiry } from "./inquiries";
+import { createInquiry, normalizeInquiryUrl } from "./inquiries";
 
 function fake(error: unknown = null) {
   const insert = vi.fn(() => Promise.resolve({ error }));
@@ -23,6 +23,12 @@ describe("createInquiry", () => {
       body: "안녕",
       url: null,
     });
+  });
+
+  it("링크에 https://가 빠졌으면 붙임", () => {
+    expect(normalizeInquiryUrl(" coupang.com/vp/1 ")).toBe(
+      "https://coupang.com/vp/1",
+    );
   });
 
   it("http(s)가 아닌 링크는 거부", async () => {

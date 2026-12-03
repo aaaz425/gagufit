@@ -5,6 +5,7 @@ import { formatTimestamp } from "@gagufit/core";
 import { ChevronLeft, CloudOff, LogIn, MessageSquare } from "lucide-react";
 import Link from "next/link";
 import { useLoginGate } from "@/community/shared";
+import { InquiryTrigger } from "./InquiryTrigger";
 import { InquiryKindBadge, InquiryLink, InquiryStatusBadge } from "./shared";
 
 /** /inquiries - 내가 쓴 문의와 답변 */
@@ -24,12 +25,9 @@ export function MyInquiriesView() {
         </Link>
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-extrabold">내 문의</h1>
-          <Link
-            href="/inquiries/new"
-            className="flex h-11 items-center rounded-sm bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover"
-          >
+          <InquiryTrigger className="flex h-11 items-center rounded-sm bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover">
             문의하기
-          </Link>
+          </InquiryTrigger>
         </div>
         {!account.data ? (
           <div aria-hidden className="h-40 rounded-md bg-canvas" />

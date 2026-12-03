@@ -1,7 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { GatedLink } from "@/auth/GatedLink";
+import { InquiryTrigger } from "@/inquiry/InquiryTrigger";
 import { AccountSection } from "@/settings/AccountSection";
 import { QualitySection } from "@/settings/QualitySection";
 import { LEGAL_LINKS } from "@/site/constants";
@@ -13,28 +13,16 @@ export const metadata: Metadata = {
 };
 
 const LINKS = [{ href: "/", label: "서비스 소개" }, ...LEGAL_LINKS];
-const INQUIRY_LINKS = [
-  { href: "/inquiries/new", label: "문의하기" },
-  { href: "/inquiries", label: "내 문의" },
-];
 
 const ROW = "flex min-h-14 items-center justify-between border-b border-border";
 
-function LinkRows({
-  links,
-  gated,
-}: {
-  links: { href: string; label: string }[];
-  /** 로그인이 필요한 링크 - 익명이면 로그인 모달 */
-  gated?: boolean;
-}) {
-  const Row = gated ? GatedLink : Link;
+function LinkRows({ links }: { links: { href: string; label: string }[] }) {
   return links.map((l) => (
     <li key={l.href}>
-      <Row href={l.href} className={ROW}>
+      <Link href={l.href} className={ROW}>
         <span className="text-base font-medium">{l.label}</span>
         <ChevronRight size={20} className="text-ink-muted" aria-hidden />
-      </Row>
+      </Link>
     </li>
   ));
 }
@@ -57,7 +45,13 @@ export default function SettingsPage() {
       <section className="flex flex-col gap-1">
         <h2 className="text-sm font-bold text-ink-muted">문의</h2>
         <ul>
-          <LinkRows links={INQUIRY_LINKS} gated />
+          <li>
+            <InquiryTrigger className={`${ROW} w-full text-left`}>
+              <span className="text-base font-medium">문의하기</span>
+              <ChevronRight size={20} className="text-ink-muted" aria-hidden />
+            </InquiryTrigger>
+          </li>
+          <LinkRows links={[{ href: "/inquiries", label: "내 문의" }]} />
         </ul>
       </section>
 
