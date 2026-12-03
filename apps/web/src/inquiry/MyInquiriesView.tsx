@@ -1,10 +1,18 @@
 "use client";
 
-import { useAccount, useMyInquiries, type Inquiry } from "@gagufit/api";
+import {
+  MY_INQUIRIES_PAGE_SIZE,
+  useAccount,
+  useMyInquiries,
+  type Inquiry,
+} from "@gagufit/api";
 import { formatTimestamp } from "@gagufit/core";
 import { ChevronLeft, CloudOff, LogIn, MessageSquare } from "lucide-react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect } from "react";
 import { useLoginGate } from "@/community/shared";
+import { Pagination, parsePage } from "@/site/Pagination";
 import { InquiryTrigger } from "./InquiryTrigger";
 import { InquiryKindBadge, InquiryLink, InquiryStatusBadge } from "./shared";
 
@@ -12,6 +20,7 @@ import { InquiryKindBadge, InquiryLink, InquiryStatusBadge } from "./shared";
 export function MyInquiriesView() {
   const account = useAccount();
   const gate = useLoginGate();
+  const router = useRouter();
 
   return (
     <div className="flex flex-1 flex-col bg-surface">
@@ -25,7 +34,10 @@ export function MyInquiriesView() {
         </Link>
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-2xl font-extrabold">내 문의</h1>
-          <InquiryTrigger className="flex h-11 items-center rounded-sm bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover">
+          <InquiryTrigger
+            onSent={() => router.replace("/inquiries")}
+            className="flex h-11 items-center rounded-sm bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover"
+          >
             문의하기
           </InquiryTrigger>
         </div>
@@ -55,7 +67,14 @@ export function MyInquiriesView() {
 }
 
 function List() {
-  const list = useMyInquiries();
+  const router = useRouter();
+  const page = parsePage(useSearchParams().get("page"));
+  const list = useMyInquiries(page);
+  // 마지막 쪽이 비면 1쪽으로
+  const emptyPage = list.data?.rows.length === 0 && page > 1;
+  useEffect(() => {
+    if (emptyPage) router.replace("/inquiries");
+  }, [emptyPage, router]);
   if (list.isError)
     return (
       <div className="flex flex-col items-center gap-3 py-12 text-center">
@@ -72,7 +91,7 @@ function List() {
     );
   if (!list.data)
     return <div aria-hidden className="h-40 rounded-md bg-canvas" />;
-  if (list.data.length === 0)
+  if (list.data.rows.length === 0)
     return (
       <div className="flex flex-col items-center gap-3 py-12 text-center">
         <MessageSquare size={28} className="text-ink-muted" aria-hidden />
@@ -80,11 +99,19 @@ function List() {
       </div>
     );
   return (
-    <ul className="flex flex-col gap-3">
-      {list.data.map((i) => (
-        <Item key={i.id} inquiry={i} />
-      ))}
-    </ul>
+    <>
+      <ul className="flex flex-col gap-3">
+        {list.data.rows.map((i) => (
+          <Item key={i.id} inquiry={i} />
+        ))}
+      </ul>
+      <Pagination
+        page={page}
+        total={list.data.total}
+        pageSize={MY_INQUIRIES_PAGE_SIZE}
+        hrefFor={(n) => (n === 1 ? "/inquiries" : `/inquiries?page=${n}`)}
+      />
+    </>
   );
 }
 

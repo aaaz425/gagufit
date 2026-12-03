@@ -28,19 +28,27 @@ const KIND_OPTIONS = (["furniture", "other"] as const).map((value) => ({
 /** 문의 작성 - 로그인한 사용자만, 보내면 닫고 토스트 */
 export function InquiryModal({
   initialKind = "other",
+  onSent,
   onClose,
 }: {
   initialKind?: InquiryKind;
+  onSent?: () => void;
   onClose: () => void;
 }) {
   return (
     <Modal title="문의하기" onClose={onClose}>
-      <Form initialKind={initialKind} />
+      <Form initialKind={initialKind} onSent={onSent} />
     </Modal>
   );
 }
 
-function Form({ initialKind }: { initialKind: InquiryKind }) {
+function Form({
+  initialKind,
+  onSent,
+}: {
+  initialKind: InquiryKind;
+  onSent?: () => void;
+}) {
   const close = useModalClose();
   const showToast = useEditor((s) => s.showToast);
   const create = useCreateInquiry();
@@ -70,6 +78,7 @@ function Form({ initialKind }: { initialKind: InquiryKind }) {
           {
             onSuccess: () => {
               close();
+              onSent?.();
               showToast({ message: "문의를 보냈어요" });
             },
           },

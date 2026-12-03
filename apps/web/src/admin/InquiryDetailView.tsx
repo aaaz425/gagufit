@@ -17,6 +17,7 @@ import {
   InquiryLink,
   InquiryStatusBadge,
 } from "@/inquiry/shared";
+import { useEditor } from "@/editor/store";
 import { BUTTON_PRIMARY } from "@/rooms/Modal";
 
 /** /admin/inquiries/[id] - 문의 전문과 답변 작성·수정 */
@@ -55,6 +56,7 @@ export function InquiryDetailView({ id }: { id: string }) {
 function Detail({ inquiry: i, back }: { inquiry: AdminInquiry; back: string }) {
   const router = useRouter();
   const answer = useAnswerInquiry(i.id);
+  const showToast = useEditor((s) => s.showToast);
   const [text, setText] = useState(i.answer ?? "");
   const length = text.trim().length;
   // 저장된 답변과 같으면 바꿀 것이 없음
@@ -81,7 +83,12 @@ function Detail({ inquiry: i, back }: { inquiry: AdminInquiry; back: string }) {
         onSubmit={(e) => {
           e.preventDefault();
           if (valid && !answer.isPending)
-            answer.mutate(text, { onSuccess: () => router.push(back) });
+            answer.mutate(text, {
+              onSuccess: () => {
+                router.push(back);
+                showToast({ message: "답변을 저장했어요" });
+              },
+            });
         }}
       >
         <label className="flex flex-col gap-1.5">

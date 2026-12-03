@@ -9,11 +9,14 @@ import { InquiryModal } from "./InquiryModal";
 /** 문의 모달을 여는 버튼 - 익명이면 로그인 모달 먼저, 로그인하고 돌아오면 원래 화면 */
 export function InquiryTrigger({
   kind,
+  onSent,
   className,
   children,
 }: {
   /** 미리 고를 종류 */
   kind?: InquiryKind;
+  /** 보낸 뒤 */
+  onSent?: () => void;
   className?: string;
   children: ReactNode;
 }) {
@@ -36,7 +39,11 @@ export function InquiryTrigger({
           <>
             {gate.modal}
             {open && (
-              <InquiryModal initialKind={kind} onClose={() => setOpen(false)} />
+              <InquiryModal
+                initialKind={kind}
+                onSent={onSent}
+                onClose={() => setOpen(false)}
+              />
             )}
           </>,
           document.body,

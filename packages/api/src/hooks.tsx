@@ -579,11 +579,12 @@ export function useUpdateProduct() {
   });
 }
 
-export function useMyInquiries() {
+export function useMyInquiries(page: number) {
   const client = useClient();
   return useQuery({
-    queryKey: inquiryKeys.mine,
-    queryFn: () => listMyInquiries(client),
+    queryKey: [...inquiryKeys.mine, page],
+    queryFn: () => listMyInquiries(client, page),
+    placeholderData: keepPreviousData,
   });
 }
 

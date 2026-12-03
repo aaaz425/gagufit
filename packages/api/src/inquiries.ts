@@ -82,15 +82,23 @@ export async function createInquiry(
   if (error) fail(error);
 }
 
-/** 내가 쓴 문의, 최근 순 - 남의 것은 RLS가 막음 */
-export async function listMyInquiries(client: ApiClient): Promise<Inquiry[]> {
-  const { data, error } = await client
+export const MY_INQUIRIES_PAGE_SIZE = 10;
+
+/** 내가 쓴 문의 한 쪽(1부터), 최근 순 - 남의 것은 RLS가 막음 */
+export async function listMyInquiries(
+  client: ApiClient,
+  page: number,
+): Promise<Page<Inquiry>> {
+  const from = (page - 1) * MY_INQUIRIES_PAGE_SIZE;
+  const { data, error, count } = await client
     .from("inquiries")
-    .select("id, kind, body, url, answer, answered_at, created_at")
+    .select("id, kind, body, url, answer, answered_at, created_at", {
+      count: "exact",
+    })
     .order("created_at", { ascending: false })
-    .limit(100);
+    .range(from, from + MY_INQUIRIES_PAGE_SIZE - 1);
   if (error) throw error;
-  return data.map(toInquiry);
+  return { rows: data.map(toInquiry), total: count ?? 0 };
 }
 
 export type InquiryFilter = {

@@ -12,10 +12,10 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { InquiryKindBadge, InquiryStatusBadge } from "@/inquiry/shared";
-import { Pagination } from "./Pagination";
 import { Select } from "./Select";
 import { CELL, NUM, Table } from "./table";
-import { adminHref, oneOf, parsePage } from "./url";
+import { Pagination, parsePage } from "@/site/Pagination";
+import { adminHref, oneOf } from "./url";
 
 const KINDS = ["furniture", "other"] as const satisfies InquiryKind[];
 // 주소에 없으면 pending(대기), all은 필터 없음

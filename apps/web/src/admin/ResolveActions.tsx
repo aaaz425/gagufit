@@ -8,6 +8,7 @@ import {
 } from "@gagufit/api";
 import { useState } from "react";
 import { ConfirmDeleteModal } from "@/community/shared";
+import { useEditor } from "@/editor/store";
 import { KIND_LABEL } from "./ReportBadges";
 import { TEXT_BUTTON } from "./table";
 
@@ -27,6 +28,7 @@ export function ResolveActions({
   resolution: Resolution | null;
 }) {
   const resolve = useResolveReported();
+  const showToast = useEditor((s) => s.showToast);
   const [confirming, setConfirming] = useState(false);
   const pending = resolve.isPending;
   const settled = (r: Resolution) => status === "done" && resolution === r;
@@ -36,7 +38,12 @@ export function ResolveActions({
       <button
         type="button"
         disabled={pending || settled("keep")}
-        onClick={() => resolve.mutate({ kind, id, resolution: "keep" })}
+        onClick={() =>
+          resolve.mutate(
+            { kind, id, resolution: "keep" },
+            { onSuccess: () => showToast({ message: "유지했어요" }) },
+          )
+        }
         className={`${TEXT_BUTTON} bg-primary-soft text-primary enabled:hover:bg-primary enabled:hover:text-white disabled:bg-surface disabled:text-ink-subtle`}
       >
         유지
@@ -63,7 +70,12 @@ export function ResolveActions({
           onConfirm={() =>
             resolve.mutate(
               { kind, id, resolution: "remove" },
-              { onSuccess: () => setConfirming(false) },
+              {
+                onSuccess: () => {
+                  setConfirming(false);
+                  showToast({ message: "삭제했어요" });
+                },
+              },
             )
           }
           onClose={() => {

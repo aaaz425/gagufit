@@ -19,12 +19,13 @@ import {
 import { LoaderCircle, Plus } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Pagination } from "./Pagination";
 import { Select } from "./Select";
-import { adminHref, parsePage } from "./url";
+import { Pagination, parsePage } from "@/site/Pagination";
+import { adminHref } from "./url";
 import { CATEGORY_GROUPS, CATEGORY_LABELS } from "@/editor/labels";
 import { CELL, NUM, Table, TEXT_BUTTON } from "./table";
 import { FIELD } from "@/community/shared";
+import { useEditor } from "@/editor/store";
 import {
   BUTTON_PRIMARY,
   Modal,
@@ -199,6 +200,7 @@ function ProductModal({
 }) {
   const add = useAddProduct();
   const update = useUpdateProduct();
+  const showToast = useEditor((s) => s.showToast);
   const pending = add.isPending || update.isPending;
   const failed = add.isError || update.isError;
 
@@ -241,7 +243,12 @@ function ProductModal({
       checked_at: row && Number(price) === row.price ? row.checked_at : today(),
       image_url: imageUrl.trim() || null,
     };
-    const opts = { onSuccess: onClose };
+    const opts = {
+      onSuccess: () => {
+        onClose();
+        showToast({ message: row ? "저장했어요" : "상품을 추가했어요" });
+      },
+    };
     if (row) update.mutate({ id: row.id, fields }, opts);
     else add.mutate({ id, ...fields }, opts);
   };
