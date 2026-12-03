@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GatedLink } from "@/auth/GatedLink";
 import { InquiryTrigger } from "@/inquiry/InquiryTrigger";
 import { AccountSection } from "@/settings/AccountSection";
 import { QualitySection } from "@/settings/QualitySection";
@@ -51,7 +52,12 @@ export default function SettingsPage() {
               <ChevronRight size={20} className="text-ink-muted" aria-hidden />
             </InquiryTrigger>
           </li>
-          <LinkRows links={[{ href: "/inquiries", label: "내 문의" }]} />
+          <li>
+            <GatedLink href="/inquiries" className={ROW}>
+              <span className="text-base font-medium">내 문의</span>
+              <ChevronRight size={20} className="text-ink-muted" aria-hidden />
+            </GatedLink>
+          </li>
         </ul>
       </section>
 
