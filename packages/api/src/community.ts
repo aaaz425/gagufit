@@ -36,7 +36,7 @@ export class CommunityError extends Error {
 
 type DbError = { code?: string; message?: string };
 
-function fail(error: DbError): never {
+export function fail(error: DbError): never {
   if (error.message?.includes("rate_limited"))
     throw new CommunityError("rate-limited");
   if (error.message?.includes("post_unavailable"))
@@ -50,7 +50,10 @@ function fail(error: DbError): never {
 }
 
 /** 앞뒤 공백을 지우고 길이를 확인 - 범위 밖이면 invalid */
-function checked(text: string, { min, max }: { min: number; max: number }) {
+export function checked(
+  text: string,
+  { min, max }: { min: number; max: number },
+) {
   const t = text.trim();
   if (t.length < min || t.length > max) throw new CommunityError("invalid");
   return t;

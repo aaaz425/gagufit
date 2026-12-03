@@ -89,3 +89,19 @@ export {
   type ReportStatus,
   type Resolution,
 } from "./admin";
+export {
+  INQUIRY_LIMITS,
+  type AdminInquiry,
+  type Inquiry,
+  type InquiryFilter,
+  type InquiryInput,
+  type InquiryKind,
+  type InquiryStatus,
+} from "./inquiries";
+export {
+  useAdminInquiries,
+  useAdminInquiry,
+  useAnswerInquiry,
+  useCreateInquiry,
+  useMyInquiries,
+} from "./hooks";

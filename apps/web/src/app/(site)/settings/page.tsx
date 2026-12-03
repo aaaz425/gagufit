@@ -12,8 +12,23 @@ export const metadata: Metadata = {
 };
 
 const LINKS = [{ href: "/", label: "서비스 소개" }, ...LEGAL_LINKS];
+const INQUIRY_LINKS = [
+  { href: "/inquiries/new", label: "문의하기" },
+  { href: "/inquiries", label: "내 문의" },
+];
 
 const ROW = "flex min-h-14 items-center justify-between border-b border-border";
+
+function LinkRows({ links }: { links: { href: string; label: string }[] }) {
+  return links.map((l) => (
+    <li key={l.href}>
+      <Link href={l.href} className={ROW}>
+        <span className="text-base font-medium">{l.label}</span>
+        <ChevronRight size={20} className="text-ink-muted" aria-hidden />
+      </Link>
+    </li>
+  ));
+}
 
 export default function SettingsPage() {
   return (
@@ -31,20 +46,16 @@ export default function SettingsPage() {
       </section>
 
       <section className="flex flex-col gap-1">
+        <h2 className="text-sm font-bold text-ink-muted">문의</h2>
+        <ul>
+          <LinkRows links={INQUIRY_LINKS} />
+        </ul>
+      </section>
+
+      <section className="flex flex-col gap-1">
         <h2 className="text-sm font-bold text-ink-muted">정보</h2>
         <ul>
-          {LINKS.map((l) => (
-            <li key={l.href}>
-              <Link href={l.href} className={ROW}>
-                <span className="text-base font-medium">{l.label}</span>
-                <ChevronRight
-                  size={20}
-                  className="text-ink-muted"
-                  aria-hidden
-                />
-              </Link>
-            </li>
-          ))}
+          <LinkRows links={LINKS} />
           <li className={ROW}>
             <span className="text-base font-medium">버전</span>
             <span className="text-sm text-ink-muted tabular-nums">
