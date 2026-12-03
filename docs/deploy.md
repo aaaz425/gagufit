@@ -111,3 +111,10 @@ pnpm --filter @gagufit/web start   # PORT=3000 기본, 환경변수는 build 전
 - 로그인(소셜) 계정은 자동 삭제 대상이 아님 - 연결하면 `is_anonymous`가 false가 돼 정리에서 빠짐, 운영 연결 후 한 번 확인
 - 익명 계정은 마지막 활동 90일 후 매일 03:00 KST에 삭제 (방 포함)
 - 활동 기준은 세션 갱신 시각과 마지막 로그인 중 최근 값
+
+## 관리자
+
+- `/admin` - 신고 처리, 상품 관리, 관리자만 접근 (아니면 404)
+- 지정은 SQL Editor에서 직접 - `insert into public.admins (user_id) values ('<auth.users id>');`
+- 해제 - 같은 표에서 delete
+- 로그인한 지 1시간이 지났다면 아무 화면을 한 번 열어 세션을 갱신한 뒤 `/admin` 접속
