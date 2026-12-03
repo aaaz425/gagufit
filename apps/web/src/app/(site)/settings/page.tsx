@@ -1,7 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { GatedLink } from "@/inquiry/GatedLink";
+import { GatedLink } from "@/auth/GatedLink";
 import { AccountSection } from "@/settings/AccountSection";
 import { QualitySection } from "@/settings/QualitySection";
 import { LEGAL_LINKS } from "@/site/constants";

@@ -6,7 +6,7 @@ import { useProducts } from "@gagufit/api";
 import { CirclePlus, CloudOff, LoaderCircle, Search } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { GatedLink } from "@/inquiry/GatedLink";
+import { GatedLink } from "@/auth/GatedLink";
 import { addPresetToRoom } from "../actions";
 import { CATEGORY_GROUPS } from "../labels";
 import { ProductImage } from "./ProductImage";
