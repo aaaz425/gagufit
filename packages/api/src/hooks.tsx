@@ -38,6 +38,15 @@ import {
   type PostInput,
   type PostListOptions,
 } from "./community";
+import {
+  addProduct,
+  deleteReported,
+  listProductRows,
+  listReports,
+  unhideReported,
+  updateProduct,
+  type ReportKind,
+} from "./admin";
 import { claimRoomHandoff, discardRoomHandoff } from "./handoff";
 import { ensureSession } from "./session";
 import { disableShare, enableShare, getShare, getSharedRoom } from "./shares";
@@ -467,5 +476,79 @@ export function useUpdateNickname() {
       if (result.status === "saved")
         return qc.invalidateQueries({ queryKey: ["community"] });
     },
+  });
+}
+
+const adminKeys = {
+  reports: ["admin", "reports"] as const,
+  products: ["admin", "products"] as const,
+};
+
+export function useAdminReports() {
+  const client = useClient();
+  return useQuery({
+    queryKey: adminKeys.reports,
+    queryFn: () => listReports(client),
+  });
+}
+
+// 숨김·삭제는 쇼룸 목록에도 영향
+function useReportAction(
+  action: (client: ApiClient, kind: ReportKind, id: string) => Promise<void>,
+) {
+  const client = useClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ kind, id }: { kind: ReportKind; id: string }) =>
+      action(client, kind, id),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: adminKeys.reports }),
+        qc.invalidateQueries({ queryKey: ["community"] }),
+      ]),
+  });
+}
+
+export const useUnhideReported = () => useReportAction(unhideReported);
+export const useDeleteReported = () => useReportAction(deleteReported);
+
+export function useAdminProducts() {
+  const client = useClient();
+  return useQuery({
+    queryKey: adminKeys.products,
+    queryFn: () => listProductRows(client),
+  });
+}
+
+// 편집기가 쓰는 상품 목록도 다시 읽게 함
+function refreshProducts(qc: ReturnType<typeof useQueryClient>) {
+  return Promise.all([
+    qc.invalidateQueries({ queryKey: adminKeys.products }),
+    qc.invalidateQueries({ queryKey: productKeys.list }),
+  ]);
+}
+
+export function useAddProduct() {
+  const client = useClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (row: Parameters<typeof addProduct>[1]) =>
+      addProduct(client, row),
+    onSuccess: () => refreshProducts(qc),
+  });
+}
+
+export function useUpdateProduct() {
+  const client = useClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      fields,
+    }: {
+      id: string;
+      fields: Parameters<typeof updateProduct>[2];
+    }) => updateProduct(client, id, fields),
+    onSuccess: () => refreshProducts(qc),
   });
 }

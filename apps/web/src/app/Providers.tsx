@@ -2,6 +2,7 @@
 
 import { ApiProvider, createApiClient } from "@gagufit/api";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { TokenCookie } from "@/admin/TokenCookie";
 import { NavTracker } from "@/site/BackButton";
 import { useState, type ReactNode } from "react";
 
@@ -25,6 +26,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
       <ApiProvider client={client}>
+        <TokenCookie client={client} />
         <NavTracker />
         {children}
       </ApiProvider>
