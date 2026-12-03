@@ -9,7 +9,7 @@ import {
 import { formatTimestamp } from "@gagufit/core";
 import { ChevronLeft, LoaderCircle } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Counter, FIELD } from "@/community/shared";
 import {
@@ -26,11 +26,12 @@ export function InquiryDetailView({ id }: { id: string }) {
   const from = new URLSearchParams(
     useSearchParams().get("from") ?? "",
   ).toString();
+  const back = from ? `/admin?${from}` : "/admin?tab=inquiries";
 
   return (
     <main className="mx-auto flex w-full max-w-[720px] flex-col gap-6 px-4 pt-6 pb-10 md:pt-14 md:pb-20">
       <Link
-        href={from ? `/admin?${from}` : "/admin?tab=inquiries"}
+        href={back}
         className="-ml-3 flex h-11 w-fit items-center gap-1 rounded-sm px-3 text-sm font-semibold text-ink-muted hover:text-ink"
       >
         <ChevronLeft size={16} aria-hidden />
@@ -45,13 +46,14 @@ export function InquiryDetailView({ id }: { id: string }) {
       ) : !query.data ? (
         <p className="text-sm text-ink-muted">없는 문의예요</p>
       ) : (
-        <Detail inquiry={query.data} />
+        <Detail inquiry={query.data} back={back} />
       )}
     </main>
   );
 }
 
-function Detail({ inquiry: i }: { inquiry: AdminInquiry }) {
+function Detail({ inquiry: i, back }: { inquiry: AdminInquiry; back: string }) {
+  const router = useRouter();
   const answer = useAnswerInquiry(i.id);
   const [text, setText] = useState(i.answer ?? "");
   const length = text.trim().length;
@@ -78,7 +80,8 @@ function Detail({ inquiry: i }: { inquiry: AdminInquiry }) {
         className="flex flex-col gap-3"
         onSubmit={(e) => {
           e.preventDefault();
-          if (valid && !answer.isPending) answer.mutate(text);
+          if (valid && !answer.isPending)
+            answer.mutate(text, { onSuccess: () => router.push(back) });
         }}
       >
         <label className="flex flex-col gap-1.5">
