@@ -268,7 +268,7 @@ function ProductModal({
           submit();
         }}
       >
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 pt-4">
+        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 pt-4 pb-2">
           <Field label="id">
             <input
               value={id}

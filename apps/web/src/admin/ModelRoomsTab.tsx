@@ -3,19 +3,18 @@
 import {
   MODEL_ROOM_LIMITS,
   parsePyeong,
-  parseTags,
   useAdminModelRooms,
   useCreateModelRoom,
   useDeleteModelRoom,
   useUpdateModelRoom,
   type ModelRoom,
 } from "@gagufit/api";
-import { customRoom, sizeFromPyeong } from "@gagufit/data";
+import { customRoom, MODEL_ROOM_TAGS, sizeFromPyeong } from "@gagufit/data";
 import { LoaderCircle, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { FIELD } from "@/community/shared";
+import { Chip, FIELD } from "@/community/shared";
 import { useEditor } from "@/editor/store";
 import { Switch } from "@/editor/ui";
 import {
@@ -26,7 +25,12 @@ import {
   ModalCancel,
 } from "@/rooms/Modal";
 import { Field } from "./Field";
+import { Select } from "./Select";
 import { CELL, NUM, Table, TEXT_BUTTON } from "./table";
+
+const CUSTOM = "custom";
+/** 숫자 외 입력은 지움 */
+const digits = (v: string) => v.replace(/\D/g, "");
 
 const editHref = (id: string) => `/admin/model-rooms/${id}/edit`;
 
@@ -136,6 +140,12 @@ export function ModelRoomsTab() {
       {editing && (
         <ModelRoomModal
           model={editing === "new" ? null : editing}
+          pyeongs={[...new Set((models.data ?? []).map((m) => m.pyeong))].sort(
+            (a, b) => a - b,
+          )}
+          nextOrder={
+            Math.max(0, ...(models.data ?? []).map((m) => m.sortOrder)) + 1
+          }
           onClose={() => setEditing(null)}
         />
       )}
@@ -152,9 +162,15 @@ export function ModelRoomsTab() {
 /** 수정(model) 또는 새로 만들기(null) - 새로 만들면 입력한 평형의 빈 방을 비공개로 만들고 편집기로 이동 */
 function ModelRoomModal({
   model,
+  pyeongs,
+  nextOrder,
   onClose,
 }: {
   model: ModelRoom | null;
+  /** 지금 있는 평형들 - 오름차순 */
+  pyeongs: number[];
+  /** 새로 만들 때 순서 기본값 - 맨 뒤 */
+  nextOrder: number;
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -162,30 +178,35 @@ function ModelRoomModal({
   const update = useUpdateModelRoom();
   const showToast = useEditor((s) => s.showToast);
   const [name, setName] = useState(model?.name ?? "");
-  const [pyeong, setPyeong] = useState(model ? String(model.pyeong) : "");
-  const [tagText, setTagText] = useState(model?.tags.join(", ") ?? "");
   const [description, setDescription] = useState(model?.description ?? "");
-  const [order, setOrder] = useState(model ? String(model.sortOrder) : "");
+  // 목록에 없는 평형이거나 목록이 비면 직접 입력
+  const initial = model?.pyeong ?? pyeongs[0];
+  const [choice, setChoice] = useState(
+    initial !== undefined && pyeongs.includes(initial)
+      ? String(initial)
+      : CUSTOM,
+  );
+  const [custom, setCustom] = useState(
+    initial !== undefined && !pyeongs.includes(initial) ? String(initial) : "",
+  );
+  const [order, setOrder] = useState(
+    String(model ? model.sortOrder : nextOrder),
+  );
+  const [tags, setTags] = useState<string[]>(model?.tags ?? []);
   const pending = update.isPending || create.isPending || create.isSuccess;
 
-  const tags = parseTags(tagText);
+  const size = parsePyeong(choice === CUSTOM ? custom : choice);
   const valid =
-    (name.trim() !== "" &&
-      parsePyeong(pyeong) !== null &&
-      tags !== null &&
-      model === null &&
-      order.trim() === "") ||
-    (order.trim() !== "" && Number.isInteger(Number(order)));
+    name.trim() !== "" && size !== null && (model === null || order !== "");
 
   const submit = () => {
-    const size = parsePyeong(pyeong);
     if (!valid || pending || size === null) return;
     const fields = {
       name,
       pyeong: size,
-      tags: tags ?? [],
+      tags,
       description,
-      sortOrder: order.trim() === "" ? undefined : Number(order),
+      sortOrder: order === "" ? undefined : Number(order),
     };
     if (model === null) {
       const room = customRoom({ ...sizeFromPyeong(size), height: 240 });
@@ -224,39 +245,12 @@ function ModelRoomModal({
           submit();
         }}
       >
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 pt-4">
+        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 pt-4 pb-2">
           <Field label="이름">
             <input
               value={name}
               maxLength={MODEL_ROOM_LIMITS.name}
               onChange={(e) => setName(e.target.value)}
-              className={`${FIELD} h-11`}
-            />
-          </Field>
-          <div className="grid grid-cols-2 gap-2">
-            <Field label="평형">
-              <input
-                inputMode="numeric"
-                value={pyeong}
-                onChange={(e) => setPyeong(e.target.value)}
-                className={`${FIELD} h-11 tabular-nums`}
-              />
-            </Field>
-            <Field label="순서">
-              <input
-                inputMode="numeric"
-                value={order}
-                placeholder={model ? undefined : "맨 뒤"}
-                onChange={(e) => setOrder(e.target.value)}
-                className={`${FIELD} h-11 tabular-nums`}
-              />
-            </Field>
-          </div>
-          <Field label="태그 (쉼표로 구분)">
-            <input
-              value={tagText}
-              onChange={(e) => setTagText(e.target.value)}
-              aria-invalid={tags === null}
               className={`${FIELD} h-11`}
             />
           </Field>
@@ -267,6 +261,55 @@ function ModelRoomModal({
               onChange={(e) => setDescription(e.target.value)}
               className={`${FIELD} h-11`}
             />
+          </Field>
+          <Field label="평형" plain>
+            <Select
+              ariaLabel="평형"
+              fullWidth
+              value={choice}
+              options={[
+                ...pyeongs.map((p) => ({ value: String(p), label: `${p}평` })),
+                { value: CUSTOM, label: "직접 입력" },
+              ]}
+              onChange={setChoice}
+            />
+            {choice === CUSTOM && (
+              <input
+                inputMode="numeric"
+                aria-label="평형 직접 입력"
+                value={custom}
+                onChange={(e) => setCustom(digits(e.target.value))}
+                className={`${FIELD} h-11 tabular-nums`}
+              />
+            )}
+          </Field>
+          <Field label="순서">
+            <input
+              inputMode="numeric"
+              value={order}
+              placeholder={model ? undefined : "맨 뒤"}
+              onChange={(e) => setOrder(digits(e.target.value))}
+              className={`${FIELD} h-11 tabular-nums`}
+            />
+          </Field>
+          <Field label="태그" plain>
+            <div className="flex flex-wrap gap-2">
+              {MODEL_ROOM_TAGS.map((t) => (
+                <Chip
+                  key={t}
+                  on={tags.includes(t)}
+                  onClick={() =>
+                    setTags((cur) =>
+                      cur.includes(t)
+                        ? cur.filter((x) => x !== t)
+                        : [...cur, t],
+                    )
+                  }
+                >
+                  {t}
+                </Chip>
+              ))}
+            </div>
           </Field>
         </div>
         {(update.isError || create.isError) && (
@@ -291,7 +334,6 @@ function ModelRoomModal({
     </Modal>
   );
 }
-
 function DeleteModelRoomModal({
   model,
   onClose,
