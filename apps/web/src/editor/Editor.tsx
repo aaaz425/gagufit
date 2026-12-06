@@ -26,6 +26,7 @@ import {
   useEditorSource,
 } from "./source";
 import { useEditor } from "./store";
+import { ComposeHost } from "./ComposeHost";
 import { Toast } from "./Toast";
 import { takeCarriedToast } from "./carriedToast";
 import { TopBar } from "./TopBar";
@@ -198,6 +199,8 @@ function useShortcuts() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // 공유 보기는 선택 해제와 Tab 순환만
+      // 올리기 모달이 떠 있으면 키 입력은 모달 것
+      if (useEditor.getState().composing) return;
       const readOnly = useEditor.getState().readOnly;
       if (readOnly && e.key !== "Escape" && e.key !== "Tab") return;
       const t = e.target;
@@ -314,6 +317,7 @@ export function EditorLayout({ roomId }: { roomId: string | null }) {
           <RightPanel />
           <Toast bottom={24} />
         </main>
+        {roomId && <ComposeHost roomId={roomId} />}
       </div>
     );
   }
@@ -330,6 +334,7 @@ export function EditorLayout({ roomId }: { roomId: string | null }) {
         <Toast bottom={insets.bottom + 16} />
       </main>
       <MobileSheet roomId={roomId} />
+      {roomId && <ComposeHost roomId={roomId} />}
     </div>
   );
 }

@@ -38,6 +38,8 @@ type EditorState = {
   /** 도면에서 끄는 중 - 실행 취소 막음 */
   dragging: boolean;
   saveStatus: SaveStatus;
+  /** 쇼룸 올리기 모달 열림 */
+  composing: boolean;
   /** 공유 보기 - 방을 바꾸는 동작(update·preview·commit·nudge·undo·redo)이 모두 무시됨 */
   readOnly: boolean;
   /** 2D 화면 회전 도 - 방향키가 화면 기준으로 움직이게, 2D가 아니면 0 */
@@ -60,6 +62,7 @@ type EditorState = {
   showToast: (toast: Toast | null) => void;
   setDragging: (dragging: boolean) => void;
   setSaveStatus: (status: SaveStatus) => void;
+  setComposing: (composing: boolean) => void;
   setPlanAngle: (angle: number) => void;
   /** 방향키 이동 - merge면 앞 기록에 합침 */
   nudge: (next: Room, merge: boolean) => void;
@@ -75,6 +78,7 @@ export const useEditor = create<EditorState>()((set) => ({
   toast: null,
   dragging: false,
   saveStatus: "saved",
+  composing: false,
   readOnly: false,
   planAngle: 0,
 
@@ -82,6 +86,7 @@ export const useEditor = create<EditorState>()((set) => ({
     set({
       readOnly,
       saveStatus: "saved",
+      composing: false,
       history: history.create(room),
       selection: null,
       view: "2d",
@@ -159,6 +164,7 @@ export const useEditor = create<EditorState>()((set) => ({
   showToast: (toast) => set({ toast }),
   setDragging: (dragging) => set({ dragging }),
   setSaveStatus: (saveStatus) => set({ saveStatus }),
+  setComposing: (composing) => set({ composing }),
   setPlanAngle: (planAngle) => set({ planAngle }),
 }));
 

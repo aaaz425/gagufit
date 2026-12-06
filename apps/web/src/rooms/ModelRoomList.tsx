@@ -14,6 +14,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Chip, markFromList } from "@/community/shared";
 import { useEditor } from "@/editor/store";
+import { PAGE_LIST } from "@/site/pageWidth";
 import { BUTTON_SECONDARY } from "./Modal";
 import { ModelRoomMeta } from "./ModelRoomMeta";
 import { RoomThumb } from "./RoomThumb";
@@ -55,7 +56,7 @@ export function ModelRoomList() {
 
   return (
     <div className="flex flex-1 flex-col bg-surface">
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-4 py-6 md:px-10 md:py-10">
+      <main className={`${PAGE_LIST} flex flex-1 flex-col gap-4`}>
         <h1 className="text-2xl font-extrabold text-ink">모델룸</h1>
 
         <div role="group" aria-label="평형" className="flex flex-wrap gap-2">

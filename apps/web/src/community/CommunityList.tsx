@@ -7,8 +7,9 @@ import {
   type PostSort,
 } from "@gagufit/api";
 import { CloudOff, LoaderCircle, Plus, Users } from "lucide-react";
-import { GatedLink } from "@/auth/GatedLink";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { PAGE_LIST } from "@/site/pageWidth";
+import { useComposeModal } from "./ComposeModal";
 import { PostCard } from "./PostCard";
 import { SortMenu } from "./SortMenu";
 import { Chip } from "./shared";
@@ -38,6 +39,7 @@ export function CommunityList() {
   const sort = pick(params.get("sort"), SORTS, "latest");
   const area = pick(params.get("area"), AREA_FILTERS, "all");
   const posts = usePosts({ sort, area });
+  const compose = useComposeModal();
   const setParam = (key: "sort" | "area", value: string, fallback: string) => {
     const next = new URLSearchParams(params.toString());
     if (value === fallback) next.delete(key);
@@ -56,15 +58,16 @@ export function CommunityList() {
 
   return (
     <div className="flex flex-1 flex-col bg-surface">
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-6 md:px-10 md:py-10">
+      <main className={`${PAGE_LIST} flex flex-1 flex-col gap-4`}>
         <header className="flex items-center justify-between gap-3 pb-2">
           <h1 className="min-w-0 text-2xl font-extrabold text-ink">쇼룸</h1>
-          <GatedLink
-            href="/community/new"
+          <button
+            type="button"
+            onClick={() => compose.open()}
             className="flex h-11 shrink-0 items-center gap-1.5 rounded-sm bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover"
           >
             <Plus size={20} aria-hidden />내 방 올리기
-          </GatedLink>
+          </button>
         </header>
 
         <div className="flex items-start gap-2">
@@ -157,6 +160,7 @@ export function CommunityList() {
           </>
         )}
       </main>
+      {compose.modal}
     </div>
   );
 }
