@@ -26,8 +26,7 @@ describe("평형 구간", () => {
 
   it("대표 치수 방은 자기 구간에 속함", () => {
     for (const [id, { width, depth }] of Object.entries(SIZE_RANGES)) {
-      const pyeong = (width * depth + 50000) / 33058;
-      expect(sizeRangeOf(pyeong)).toBe(id);
+      expect(sizeRangeOfRoom(width, depth)).toBe(id);
     }
   });
 

@@ -111,9 +111,7 @@ export function TemplateModal({ onClose }: { onClose: () => void }) {
               />
             ))}
           </div>
-          {picked === CUSTOM && (
-            <p className="text-xs text-ink-muted">{rangeNote}</p>
-          )}
+          <p className="text-xs text-ink-muted">{rangeNote}</p>
           <p className="text-xs text-ink-muted">
             가로·세로 {ROOM_LIMITS.width.min}~{ROOM_LIMITS.width.max} cm
           </p>
