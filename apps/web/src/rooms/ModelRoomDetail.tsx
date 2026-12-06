@@ -9,6 +9,7 @@ import { useEffect, useRef } from "react";
 import { takeFromList } from "@/community/shared";
 import { useEditor } from "@/editor/store";
 import { RoomViewer } from "@/share/RoomViewer";
+import { PAGE_DETAIL } from "@/site/pageWidth";
 import { BUTTON_PRIMARY } from "./Modal";
 import { ModelRoomMeta } from "./ModelRoomMeta";
 
@@ -39,7 +40,7 @@ export function ModelRoomDetail({ model }: { model: ModelRoom }) {
 
   return (
     <div className="flex flex-1 flex-col bg-canvas">
-      <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:px-10 md:py-10">
+      <main className={`${PAGE_DETAIL} flex flex-col gap-6`}>
         <Link
           href={`/model-rooms?r=${sizeRangeOf(model.pyeong)}`}
           onClick={(e) => {

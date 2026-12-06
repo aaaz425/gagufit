@@ -109,6 +109,7 @@ function CommentForm({ postId, gate }: { postId: string; gate: Gate }) {
       }}
     >
       <textarea
+        id="comment-input"
         aria-label="댓글"
         value={body}
         rows={3}

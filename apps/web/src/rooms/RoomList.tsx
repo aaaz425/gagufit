@@ -14,6 +14,8 @@ import { exitDelay } from "@/motion";
 import { HandoffModal, handoffSnoozed } from "@/auth/HandoffModal";
 import { LoginModal } from "@/auth/LoginModal";
 import { ANON_RETENTION_DAYS } from "@/site/constants";
+import { PAGE_LIST } from "@/site/pageWidth";
+import { useComposeModal } from "@/community/ComposeModal";
 import { DeleteModal } from "./DeleteModal";
 import { NewRoomCard, RoomCard } from "./RoomCard";
 import { TemplateModal } from "./TemplateModal";
@@ -21,6 +23,7 @@ import { TemplateModal } from "./TemplateModal";
 export function RoomList() {
   const rooms = useRooms();
   const account = useAccount();
+  const compose = useComposeModal();
   const [loginOpen, setLoginOpen] = useState(false);
   // 로그인 뒤 "다음에"를 고른 이 기기 방 - 목록을 열 때마다 다시 물음
   const [handoffDone, setHandoffDone] = useState(false);
@@ -45,7 +48,7 @@ export function RoomList() {
 
   return (
     <div className="flex flex-1 flex-col bg-surface">
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-4 py-6 md:px-10 md:py-10">
+      <main className={`${PAGE_LIST} flex flex-1 flex-col gap-4`}>
         <header className="flex flex-col gap-2 pb-2">
           <h1 className="text-2xl font-extrabold text-ink">마이룸</h1>
           <Link
@@ -102,6 +105,7 @@ export function RoomList() {
                   exiting={exiting}
                   now={now}
                   onDelete={() => setDeleting(summary)}
+                  onShare={() => compose.open(summary.id)}
                 />
               ))}
             </div>
@@ -112,6 +116,7 @@ export function RoomList() {
       <Suspense>
         <NewRoomModal />
       </Suspense>
+      {compose.modal}
       {loginOpen && <LoginModal onClose={() => setLoginOpen(false)} />}
       {handoffCount > 0 && (
         <HandoffModal

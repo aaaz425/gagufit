@@ -26,12 +26,15 @@ export function RoomCard({
   now,
   exiting,
   onDelete,
+  onShare,
 }: {
   summary: RoomSummary;
   /** 지워지는 중 */
   exiting: boolean;
   now: number;
   onDelete: () => void;
+  /** 쇼룸에 올리기 */
+  onShare: () => void;
 }) {
   const [menu, setMenu] = useState(false);
   const { mounted: menuMounted, exiting: menuExiting } = usePresence(menu);
@@ -106,14 +109,18 @@ export function RoomCard({
                 </p>
               </>
             ) : (
-              <Link
-                href={`/community/new?room=${summary.id}`}
+              <button
+                type="button"
                 role="menuitem"
+                onClick={() => {
+                  setMenu(false);
+                  onShare();
+                }}
                 className="flex h-10 w-full items-center gap-2 rounded-sm px-3 text-sm font-medium text-ink hover:bg-surface"
               >
                 <Upload size={16} aria-hidden />
                 쇼룸에 올리기
-              </Link>
+              </button>
             )}
             <button
               type="button"

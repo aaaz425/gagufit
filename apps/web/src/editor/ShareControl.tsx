@@ -2,7 +2,6 @@
 
 import { useDisableShare, useEnableShare, useRoomShare } from "@gagufit/api";
 import { Link2, LoaderCircle, Share2, Upload } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "@/motion";
 import { copyText, KAKAO_KEY, preloadKakao, shareToKakao } from "@/share/kakao";
@@ -82,7 +81,7 @@ function SharePopover({
       data-exiting={exiting || undefined}
       className="motion-menu absolute top-full right-0 z-30 mt-1 flex w-[min(360px,calc(100vw-16px))] flex-col gap-3 rounded-md border border-border bg-canvas p-4 shadow-floating"
     >
-      <ShareBody roomId={roomId} />
+      <ShareBody roomId={roomId} onDone={onClose} />
     </div>
   );
 }
@@ -95,7 +94,14 @@ const ACTION =
   "flex h-11 w-full items-center justify-center gap-2 rounded-sm text-sm font-semibold disabled:cursor-not-allowed disabled:bg-surface disabled:text-ink-subtle disabled:hover:bg-surface";
 
 /** 링크 복사·카카오톡 공유·끄기 - 링크는 처음 쓸 때 만들고 같은 방은 같은 링크 */
-export function ShareBody({ roomId }: { roomId: string }) {
+export function ShareBody({
+  roomId,
+  onDone,
+}: {
+  roomId: string;
+  /** 쇼룸 올리기 모달로 넘어가며 이 패널을 닫음 */
+  onDone: () => void;
+}) {
   const room = useRoom();
   const showToast = useEditor((s) => s.showToast);
   const share = useRoomShare(roomId);
@@ -104,7 +110,7 @@ export function ShareBody({ roomId }: { roomId: string }) {
   const [busy, setBusy] = useState<"copy" | "kakao" | null>(null);
   const token = share.data ?? null;
   const empty = room.furniture.length === 0;
-  // 서버에 저장된 방으로 링크·글을 만들기 때문에 저장이 끝난 뒤에만
+  // 서버에 저장된 방으로 링크를 만들기 때문에 저장이 끝난 뒤에만
   const unsaved = useEditor((s) => s.saveStatus !== "saved");
   const hint = empty ? EMPTY_HINT : unsaved ? UNSAVED_HINT : undefined;
   // 이미 켜진 링크는 그대로 쓰고, 새로 켜는 것만 막음
@@ -185,23 +191,27 @@ export function ShareBody({ roomId }: { roomId: string }) {
           </button>
         )}
       </div>
-      {hint ? (
+      {empty ? (
         <span
           aria-disabled="true"
-          title={hint}
+          title={EMPTY_HINT}
           className={`${ACTION} bg-surface text-ink-subtle`}
         >
           <Upload size={20} aria-hidden />
           쇼룸에 올리기
         </span>
       ) : (
-        <Link
-          href={`/community/new?room=${roomId}`}
+        <button
+          type="button"
+          onClick={() => {
+            useEditor.getState().setComposing(true);
+            onDone();
+          }}
           className={`${ACTION} border border-border bg-canvas text-ink hover:bg-surface`}
         >
           <Upload size={20} aria-hidden />
           쇼룸에 올리기
-        </Link>
+        </button>
       )}
       {token && (
         <button

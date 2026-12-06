@@ -33,6 +33,7 @@ import { BUTTON_PRIMARY, Modal, ModalCancel } from "@/rooms/Modal";
 import { carryToast } from "@/editor/carriedToast";
 import { useEditor } from "@/editor/store";
 import { RoomViewer } from "@/share/RoomViewer";
+import { PAGE_DETAIL } from "@/site/pageWidth";
 import { CommentSection } from "./CommentSection";
 import { PostForm } from "./PostForm";
 import { ReportButton } from "./ReportButton";
@@ -92,7 +93,7 @@ export function PostView({ id }: { id: string }) {
     );
   return (
     <div className="flex flex-1 flex-col bg-canvas" aria-busy>
-      <div className="mx-auto w-full max-w-3xl px-4 py-6 md:px-10 md:py-10">
+      <div className={PAGE_DETAIL}>
         <div aria-hidden className="h-[320px] rounded-md bg-surface" />
       </div>
     </div>
@@ -154,7 +155,7 @@ function PostBody({
 
   return (
     <div className="flex flex-1 flex-col bg-canvas">
-      <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:px-10 md:py-10">
+      <main className={`${PAGE_DETAIL} flex flex-col gap-6`}>
         <div className="flex items-center justify-between gap-2">
           <Link
             href="/community"
@@ -240,9 +241,9 @@ function PostBody({
           <button
             type="button"
             onClick={() => {
-              const title = document.getElementById("comments-title");
-              title?.scrollIntoView({ behavior: "smooth", block: "start" });
-              title?.focus({ preventScroll: true });
+              const input = document.getElementById("comment-input");
+              input?.scrollIntoView({ behavior: "smooth", block: "center" });
+              input?.focus({ preventScroll: true });
             }}
             className={`${PILL} bg-canvas text-ink-muted hover:bg-surface`}
           >
