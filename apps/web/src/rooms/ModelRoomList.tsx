@@ -12,6 +12,7 @@ import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Chip } from "@/community/shared";
+import { useEditor } from "@/editor/store";
 import { BUTTON_SECONDARY } from "./Modal";
 import { RoomThumb } from "./RoomThumb";
 
@@ -20,6 +21,7 @@ const PYEONGS = Object.keys(MODEL_ROOM_SIZES).map(Number) as Pyeong[];
 export function ModelRoomList() {
   const router = useRouter();
   const create = useCreateRoom();
+  const showToast = useEditor((s) => s.showToast);
   const [pyeong, setPyeong] = useState<Pyeong>(PYEONGS[0]);
   const [starting, setStarting] = useState<string | null>(null);
   const { width, depth } = MODEL_ROOM_SIZES[pyeong];
@@ -32,6 +34,8 @@ export function ModelRoomList() {
     setStarting(m.id);
     create.mutate(roomFromTemplate(m), {
       onSuccess: (id) => router.replace(`/rooms/${id}`),
+      onError: () =>
+        showToast({ message: "방을 만들지 못했어요. 다시 시도해 주세요" }),
     });
   };
 
@@ -89,11 +93,6 @@ export function ModelRoomList() {
                   )}
                   {active ? "방 만드는 중" : "이 배치로 시작"}
                 </button>
-                {create.isError && starting === m.id && (
-                  <p role="alert" className="text-sm text-danger">
-                    방을 만들지 못했어요. 다시 시도해 주세요
-                  </p>
-                )}
               </div>
             );
           })}
