@@ -59,12 +59,12 @@ export function RoomPanel({ onPick }: { onPick?: () => void }) {
         ))}
       </div>
       <p className="text-xs text-ink-muted">
-        가로·세로 {ROOM_LIMITS.width.min}~{ROOM_LIMITS.width.max} cm, 층고{" "}
+        가로 · 세로 {ROOM_LIMITS.width.min}~{ROOM_LIMITS.width.max} cm, 층고{" "}
         {ROOM_LIMITS.height.min}~{ROOM_LIMITS.height.max} cm
       </p>
 
       <hr className="border-border" />
-      <SectionTitle>문·창문</SectionTitle>
+      <SectionTitle>문 · 창문</SectionTitle>
       <ul className="flex flex-col gap-2">
         {room.openings.map((o) => {
           const on = selection?.kind === "opening" && selection.id === o.id;

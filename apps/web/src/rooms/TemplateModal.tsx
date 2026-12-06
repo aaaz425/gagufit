@@ -117,7 +117,7 @@ export function TemplateModal({ onClose }: { onClose: () => void }) {
             <p className="text-xs text-ink-muted">
               <Meta
                 items={[
-                  `가로·세로 ${ROOM_LIMITS.width.min}~${ROOM_LIMITS.width.max} cm`,
+                  `가로 · 세로 ${ROOM_LIMITS.width.min}~${ROOM_LIMITS.width.max} cm`,
                   `층고 ${ROOM_LIMITS.height.min}~${ROOM_LIMITS.height.max} cm`,
                 ]}
               />

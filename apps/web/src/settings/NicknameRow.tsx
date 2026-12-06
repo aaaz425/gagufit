@@ -119,7 +119,7 @@ function NicknameForm({
           <Counter value={value} max={COMMUNITY_LIMITS.nickname.max} />
         </div>
         <p className="text-xs text-ink-muted">
-          한글·영문·숫자, {COMMUNITY_LIMITS.nickname.min}~
+          한글 · 영문 · 숫자, {COMMUNITY_LIMITS.nickname.min}~
           {COMMUNITY_LIMITS.nickname.max}자
         </p>
       </div>
