@@ -30,6 +30,22 @@ export const MODEL_ROOM_LIMITS = {
   tag: 20,
 } as const;
 
+/** 쉼표로 나눈 입력 - 공백·중복·빈 칸 정리, 제한을 넘으면 null */
+export function parseTags(text: string): string[] | null {
+  const tags = [
+    ...new Set(
+      text
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean),
+    ),
+  ];
+  const ok =
+    tags.length <= MODEL_ROOM_LIMITS.tags &&
+    tags.every((t) => t.length <= MODEL_ROOM_LIMITS.tag);
+  return ok ? tags : null;
+}
+
 const COLUMNS =
   "id, name, pyeong, tags, description, sort_order, published, data";
 

@@ -1,7 +1,7 @@
 import { CURRENT_SCHEMA_VERSION, type Room } from "@gagufit/core";
 import { describe, expect, it } from "vitest";
 import type { ApiClient } from "./client";
-import { getModelRoom, registerModelRoom } from "./model-rooms";
+import { getModelRoom, parseTags, registerModelRoom } from "./model-rooms";
 
 const room: Room = {
   name: "내 방",
@@ -71,5 +71,16 @@ describe("getModelRoom", () => {
     for (const m of ["select", "eq"]) chain[m] = () => chain;
     const client = { from: () => chain } as unknown as ApiClient;
     expect((await getModelRoom(client, "a"))?.room.name).toBe("4평 침대 위쪽");
+  });
+});
+
+describe("parseTags", () => {
+  it("쉼표로 나눠 공백·중복·빈 칸을 정리", () => {
+    expect(parseTags(" 재택, 수납,, 재택 ")).toEqual(["재택", "수납"]);
+  });
+
+  it("제한을 넘으면 null", () => {
+    expect(parseTags("a".repeat(21))).toBeNull();
+    expect(parseTags("1,2,3,4,5,6,7,8,9,10,11")).toBeNull();
   });
 });
