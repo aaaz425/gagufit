@@ -5,7 +5,7 @@ select plan(8);
 
 insert into auth.users (id, email, is_anonymous) values
   ('00000000-0000-4000-8000-0000000000a1', 'grant@example.com', false),
-  ('00000000-0000-4000-8000-0000000000a2', null, true);
+  ('00000000-0000-4000-8000-0000000000a2', 'anon@example.com', true);
 
 set local role authenticated;
 select throws_ok($$select public.grant_admin('grant@example.com')$$, '42501', null, '로그인 사용자는 지정 불가');
@@ -15,7 +15,6 @@ set local role anon;
 select throws_ok($$select public.grant_admin('grant@example.com')$$, '42501', null, '비로그인은 지정 불가');
 reset role;
 
-update auth.users set email = 'anon@example.com' where id = '00000000-0000-4000-8000-0000000000a2';
 select throws_ok($$select public.grant_admin('anon@example.com')$$, 'P0001', 'anonymous user: anon@example.com', '익명 계정 거부');
 select throws_ok($$select public.grant_admin('none@example.com')$$, 'P0001', 'user not found: none@example.com', '없는 이메일 거부');
 
