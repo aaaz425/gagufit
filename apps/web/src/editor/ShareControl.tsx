@@ -1,7 +1,12 @@
 "use client";
 
-import { useDisableShare, useEnableShare, useRoomShare } from "@gagufit/api";
-import { Link2, LoaderCircle, Share2, Upload } from "lucide-react";
+import {
+  useDisableShare,
+  useEnableShare,
+  useIsAdmin,
+  useRoomShare,
+} from "@gagufit/api";
+import { Home, Link2, LoaderCircle, Share2, Upload } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "@/motion";
@@ -106,6 +111,9 @@ export function ShareBody({ roomId }: { roomId: string }) {
   const empty = room.furniture.length === 0;
   // 서버에 저장된 방으로 링크·글을 만들기 때문에 저장이 끝난 뒤에만
   const unsaved = useEditor((s) => s.saveStatus !== "saved");
+  const admin = useIsAdmin().data === true;
+  const setRegisterOpen = useEditor((s) => s.setRegisterOpen);
+  const setSheet = useEditor((s) => s.setSheet);
   const hint = empty ? EMPTY_HINT : unsaved ? UNSAVED_HINT : undefined;
   // 이미 켜진 링크는 그대로 쓰고, 새로 켜는 것만 막음
   const noShare = hint !== undefined && !token;
@@ -202,6 +210,19 @@ export function ShareBody({ roomId }: { roomId: string }) {
           <Upload size={20} aria-hidden />
           쇼룸에 올리기
         </Link>
+      )}
+      {admin && (
+        <button
+          type="button"
+          onClick={() => {
+            setSheet(null);
+            setRegisterOpen(true);
+          }}
+          className={`${ACTION} border border-border bg-canvas text-ink hover:bg-surface`}
+        >
+          <Home size={20} aria-hidden />
+          모델룸으로 등록
+        </button>
       )}
       {token && (
         <button

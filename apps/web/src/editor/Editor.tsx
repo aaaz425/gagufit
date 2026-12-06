@@ -16,6 +16,7 @@ import { MobileSheet } from "./panels/MobileSheet";
 import { PlanCanvas } from "./plan/PlanCanvas";
 import { readBackup } from "./save-backup";
 import { useEditor } from "./store";
+import { RegisterModelRoom } from "./RegisterModelRoom";
 import { Toast } from "./Toast";
 import { takeCarriedToast } from "./carriedToast";
 import { TopBar } from "./TopBar";
@@ -288,6 +289,7 @@ export function EditorLayout({ roomId }: { roomId: string | null }) {
           <RightPanel />
           <Toast bottom={24} />
         </main>
+        <RegisterModelRoom />
       </div>
     );
   }
@@ -304,6 +306,7 @@ export function EditorLayout({ roomId }: { roomId: string | null }) {
         <Toast bottom={insets.bottom + 16} />
       </main>
       <MobileSheet roomId={roomId} />
+      <RegisterModelRoom />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { InquiriesTab } from "./InquiriesTab";
+import { ModelRoomsTab } from "./ModelRoomsTab";
 import { ProductsTab } from "./ProductsTab";
 import { ReportsTab } from "./ReportsTab";
 
@@ -12,6 +13,7 @@ const TABS = [
   { id: "reports", label: "신고", content: <ReportsTab /> },
   { id: "inquiries", label: "문의", content: <InquiriesTab /> },
   { id: "products", label: "상품 관리", content: <ProductsTab /> },
+  { id: "model-rooms", label: "모델룸", content: <ModelRoomsTab /> },
 ] satisfies { id: string; label: string; content: ReactNode }[];
 
 export function AdminView() {
