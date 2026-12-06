@@ -10,7 +10,7 @@ import {
 } from "@gagufit/data";
 import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BUTTON_PRIMARY, Modal, ModalActions, ModalCancel } from "./Modal";
 import { NumberField } from "@/editor/ui";
 import { RoomThumb } from "./RoomThumb";
@@ -27,6 +27,12 @@ export function TemplateModal({ onClose }: { onClose: () => void }) {
   const [size, setSize] = useState({ width: 300, depth: 400, height: 240 });
   const custom = picked === CUSTOM;
   const customPreview = customRoom(size);
+  const fieldsRef = useRef<HTMLDivElement>(null);
+
+  // 모바일 전체 화면에서 입력 칸이 가려지지 않게
+  useEffect(() => {
+    if (custom) fieldsRef.current?.scrollIntoView({ block: "nearest" });
+  }, [custom]);
 
   // 생성 성공 뒤에도 편집기로 이동하는 동안 유지
   const busy = create.isPending || create.isSuccess;
@@ -98,7 +104,7 @@ export function TemplateModal({ onClose }: { onClose: () => void }) {
           </span>
         </button>
         {custom && (
-          <div className="col-span-2 flex flex-col gap-3 pb-1">
+          <div ref={fieldsRef} className="col-span-2 flex flex-col gap-3 pb-1">
             <div className="grid grid-cols-3 gap-2">
               <NumberField
                 label="평수"

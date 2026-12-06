@@ -51,7 +51,6 @@ export const ROOM_TEMPLATES: Readonly<Record<string, RoomTemplate>> = withIds<
   "one-room": template("원룸 기본", 300, 400, true),
   "one-room-long": template("원룸 긴 형", 250, 500, true),
   "one-half-room": template("1.5룸", 400, 450, true),
-  empty: template("빈 방", 300, 400, false),
 });
 
 /** 공유 데이터가 바뀌지 않게 복사 */
