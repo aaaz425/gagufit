@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePopup } from "@/popup";
 import { QUALITY_KEYS, QUALITY_ROWS, useQualitySettings } from "./quality";
 import { Switch } from "./ui";
+import { Meta } from "@/site/Meta";
 
 const POPOVER_FOCUS = "button,a[href],input";
 
@@ -57,9 +58,7 @@ export function SettingsPopover({
         <ArrowRight size={16} aria-hidden />
       </Link>
       <p className="hidden text-xs text-ink-subtle md:block">
-        실행 취소 ⌘Z
-        <br />
-        다시 실행 ⇧⌘Z
+        <Meta items={["실행 취소 ⌘Z", "다시 실행 ⇧⌘Z"]} />
       </p>
       <nav
         aria-label="약관"

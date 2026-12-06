@@ -16,6 +16,7 @@ import { usePopup } from "@/popup";
 import { placedName, strongestTone, warningBadgeLabel } from "./labels";
 import { FurnitureThumb } from "./plan/FurnitureSymbol";
 import { useEditor, useRoom } from "./store";
+import { Meta } from "@/site/Meta";
 
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 
@@ -257,11 +258,18 @@ export function QuoteBody({ onPick }: { onPick?: () => void }) {
         )}
       {quote.refCheckedAt && (
         <p className="shrink-0 rounded-sm bg-surface px-3 py-2 text-xs leading-[1.4] text-ink-muted">
-          참고가 {counts.ref}건은{" "}
-          <span className="tabular-nums">{formatDay(quote.refCheckedAt)}</span>{" "}
-          기준
-          <br />
-          실제 가격은 쿠팡에서 확인
+          <Meta
+            items={[
+              <>
+                참고가 {counts.ref}건은{" "}
+                <span className="tabular-nums">
+                  {formatDay(quote.refCheckedAt)}
+                </span>{" "}
+                기준
+              </>,
+              "실제 가격은 쿠팡에서 확인",
+            ]}
+          />
         </p>
       )}
     </>
