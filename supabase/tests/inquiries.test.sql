@@ -37,7 +37,7 @@ reset role;
 select pg_temp.as_user('00000000-0000-4000-8000-000000000002');
 select lives_ok(
   $$insert into public.inquiries (kind, body, url)
-    values ('furniture', 'need this', 'https://example.com/a')$$,
+    values ('furniture', 'pgtap-need-this', 'https://example.com/a')$$,
   '로그인하면 문의를 쓸 수 있음'
 );
 select throws_ok(
@@ -74,14 +74,14 @@ reset role;
 -- 관리자
 select pg_temp.as_user('00000000-0000-4000-8000-000000000001');
 select is(
-  (select count(*)::int from public.admin_inquiries('furniture', 'pending')),
+  (select count(*)::int from public.admin_inquiries('furniture', 'pending', 100) where body = 'pgtap-need-this'),
   1, '관리자는 유형·상태로 걸러 읽음'
 );
 select public.admin_answer_inquiry(
-  (select id from public.admin_inquiries('furniture') limit 1), ' 곧 추가할게요 '
+  (select id from public.admin_inquiries('furniture', null, 100) where body = 'pgtap-need-this'), ' 곧 추가할게요 '
 );
 select is(
-  (select status || answer from public.admin_inquiries('furniture') limit 1),
+  (select status || answer from public.admin_inquiries('furniture', null, 100) where body = 'pgtap-need-this'),
   'answered곧 추가할게요', '답변을 저장하면 답변 완료'
 );
 select throws_ok(
@@ -91,7 +91,7 @@ select throws_ok(
 reset role;
 select pg_temp.as_user('00000000-0000-4000-8000-000000000002');
 select is(
-  (select answer from public.inquiries where kind = 'furniture'),
+  (select answer from public.inquiries where body = 'pgtap-need-this'),
   '곧 추가할게요', '작성자가 답변을 읽음'
 );
 
