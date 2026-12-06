@@ -7,11 +7,11 @@ import {
   type PostSort,
 } from "@gagufit/api";
 import { CloudOff, LoaderCircle, Plus, Users } from "lucide-react";
-import type { ReactNode } from "react";
 import { GatedLink } from "@/auth/GatedLink";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { PostCard } from "./PostCard";
 import { SortMenu } from "./SortMenu";
+import { Chip } from "./shared";
 
 const SORTS: Record<PostSort, string> = {
   latest: "최신순",
@@ -158,31 +158,6 @@ export function CommunityList() {
         )}
       </main>
     </div>
-  );
-}
-
-function Chip({
-  on,
-  onClick,
-  children,
-}: {
-  on: boolean;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={on}
-      onClick={onClick}
-      className={`h-10 shrink-0 rounded-full border px-4 text-sm whitespace-nowrap transition-colors duration-(--duration-fast) active:scale-[0.97] ${
-        on
-          ? "border-transparent bg-primary-soft font-semibold text-primary"
-          : "border-border bg-canvas font-medium text-ink hover:bg-surface"
-      }`}
-    >
-      {children}
-    </button>
   );
 }
 

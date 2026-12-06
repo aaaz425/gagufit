@@ -7,6 +7,7 @@ import {
   type RoomSummary,
 } from "@gagufit/api";
 import { CloudOff } from "lucide-react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { exitDelay } from "@/motion";
@@ -47,6 +48,12 @@ export function RoomList() {
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-4 py-6 md:px-10 md:py-10">
         <header className="flex flex-col gap-2 pb-2">
           <h1 className="text-2xl font-extrabold text-ink">마이룸</h1>
+          <Link
+            href="/model-rooms"
+            className="-mt-2 flex h-11 w-fit items-center text-sm font-semibold text-primary hover:text-ink"
+          >
+            평형별 추천 배치 보기
+          </Link>
           {!(account.data && !account.data.isAnonymous) && (
             <p className="text-sm text-balance text-ink-muted">
               로그인하지 않으면 방이 {ANON_RETENTION_DAYS}일 뒤 삭제될 수

@@ -5,7 +5,7 @@ import { withIds } from "./with-ids";
 export type RoomTemplate = { id: string; name: string; room: Room };
 
 /** 아래 벽 오른쪽 구석, 경첩은 구석 쪽 */
-const entranceDoor: HingedDoor = {
+export const entranceDoor: HingedDoor = {
   id: "door-1",
   kind: "hinged",
   wall: 2,
