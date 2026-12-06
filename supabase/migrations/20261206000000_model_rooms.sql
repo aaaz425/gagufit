@@ -1,5 +1,5 @@
--- 모델룸 - 평형별 추천 배치, 관리자가 편집기에서 등록 (ADR 0007)
--- id는 URL 경로 - 기존 모델룸은 사람이 읽는 id, 새로 등록하면 uuid 문자열
+-- 모델룸 - 평형별 추천 배치, 관리자가 관리자 페이지에서 만들고 편집기로 배치 (ADR 0007)
+-- id는 URL 경로 - 기존 모델룸은 사람이 읽는 id, 새로 만들면 uuid 문자열
 create sequence public.model_rooms_order_seq;
 
 create table public.model_rooms (

@@ -55,21 +55,15 @@ export function Editor({
 }) {
   return (
     <EditorSourceContext value={source}>
-      <EditorLoader roomId={roomId} source={source} />
+      <EditorLoader roomId={roomId} />
     </EditorSourceContext>
   );
 }
 
-function EditorLoader({
-  roomId,
-  source,
-}: {
-  roomId: string;
-  source: RoomSource;
-}) {
+function EditorLoader({ roomId }: { roomId: string }) {
   const load = useEditor((s) => s.load);
   const showToast = useEditor((s) => s.showToast);
-  const query = useRoomQuery(roomId, source);
+  const query = useRoomQuery(roomId, useEditorSource());
   // 사이트 화면으로 나가면 실행 취소 토스트가 남지 않게 비움
   useEffect(() => () => useEditor.getState().showToast(null), []);
   // 방과 동시에 요청해 둠 - 상품 탭·링크는 방과 따로 채워짐
@@ -274,7 +268,7 @@ function EditorScreen({
   baseline: RoomRecord;
   onStop: (reason: "conflict" | "deleted") => void;
 }) {
-  useAutoSave(roomId, baseline, onStop, useEditorSource());
+  useAutoSave(roomId, baseline, onStop);
   return <EditorLayout roomId={roomId} />;
 }
 

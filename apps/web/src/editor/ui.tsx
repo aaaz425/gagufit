@@ -241,7 +241,7 @@ export function Switch({
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!on)}
-      className={`group flex h-[26px] w-11 shrink-0 items-center rounded-full p-[3px] disabled:cursor-not-allowed disabled:bg-surface disabled:hover:bg-surface ${
+      className={`group flex h-[26px] w-11 shrink-0 items-center rounded-full p-[3px] disabled:bg-surface disabled:hover:bg-surface ${
         on
           ? "bg-primary hover:bg-primary-hover"
           : "bg-border hover:bg-primary-soft"

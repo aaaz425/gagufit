@@ -47,10 +47,7 @@ export function ModelRoomsTab() {
   // 비공개로 빈 방을 만들고 바로 편집기로 - 이름·평형 등은 목록에서 고침
   const add = () => {
     const pyeong = 4;
-    const room = {
-      ...customRoom({ ...sizeFromPyeong(pyeong), height: 240 }),
-      name: "새 모델룸",
-    };
+    const room = customRoom({ ...sizeFromPyeong(pyeong), height: 240 });
     create.mutate(
       { init: { name: "새 모델룸", pyeong }, room },
       {

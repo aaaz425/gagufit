@@ -196,7 +196,7 @@ export function useSaveRoom(source: RoomSource = "room") {
     },
     onSuccess: () =>
       source === "model"
-        ? qc.invalidateQueries({ queryKey: ["model-rooms"] })
+        ? refreshModelRooms(qc)
         : qc.invalidateQueries({ queryKey: roomKeys.list }),
   });
 }
@@ -682,8 +682,12 @@ export function useAdminModelRooms() {
   });
 }
 
+// 편집기가 여는 record는 저장할 때마다 다시 읽지 않게 목록만
 const refreshModelRooms = (qc: ReturnType<typeof useQueryClient>) =>
-  qc.invalidateQueries({ queryKey: ["model-rooms"] });
+  Promise.all([
+    qc.invalidateQueries({ queryKey: modelRoomKeys.list }),
+    qc.invalidateQueries({ queryKey: modelRoomKeys.all }),
+  ]);
 
 export function useCreateModelRoom() {
   const client = useClient();
