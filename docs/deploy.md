@@ -115,6 +115,6 @@ pnpm --filter @gagufit/web start   # PORT=3000 기본, 환경변수는 build 전
 ## 관리자
 
 - `/admin` - 신고 처리, 상품 관리, 관리자만 접근 (아니면 404)
-- 지정은 SQL Editor에서 직접 - `insert into public.admins (user_id) values ('<auth.users id>');`
-- 해제 - 같은 표에서 delete
+- 지정은 SQL Editor에서 - `select public.grant_admin('<이메일>', '<메모>');` (가입한 계정만, 다시 실행하면 메모 갱신)
+- 해제 - `select public.revoke_admin('<이메일>');`
 - 로그인한 지 1시간이 지났다면 아무 화면을 한 번 열어 세션을 갱신한 뒤 `/admin` 접속
