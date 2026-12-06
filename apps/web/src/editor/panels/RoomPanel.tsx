@@ -4,10 +4,11 @@ import { resizeRoom, ROOM_LIMITS, type Opening } from "@gagufit/core";
 import { FLOOR_MATERIALS, WALL_MATERIALS } from "@gagufit/data";
 import { AppWindow, ChevronRight, DoorOpen, PanelLeftOpen } from "lucide-react";
 import { addOpeningToRoom } from "../actions";
-import { OPENING_LABELS, openingSummary } from "../labels";
+import { OPENING_LABELS, openingParts } from "../labels";
 import { useInitialIds } from "@/motion";
 import { useEditor, useRoom } from "../store";
 import { NumberField, SectionTitle } from "../ui";
+import { Meta } from "@/site/Meta";
 
 export function OpeningIcon({
   opening,
@@ -58,12 +59,12 @@ export function RoomPanel({ onPick }: { onPick?: () => void }) {
         ))}
       </div>
       <p className="text-xs text-ink-muted">
-        가로·세로 {ROOM_LIMITS.width.min}~{ROOM_LIMITS.width.max} cm, 층고{" "}
+        가로 · 세로 {ROOM_LIMITS.width.min}~{ROOM_LIMITS.width.max} cm, 층고{" "}
         {ROOM_LIMITS.height.min}~{ROOM_LIMITS.height.max} cm
       </p>
 
       <hr className="border-border" />
-      <SectionTitle>문·창문</SectionTitle>
+      <SectionTitle>문 · 창문</SectionTitle>
       <ul className="flex flex-col gap-2">
         {room.openings.map((o) => {
           const on = selection?.kind === "opening" && selection.id === o.id;
@@ -99,7 +100,7 @@ export function RoomPanel({ onPick }: { onPick?: () => void }) {
                     {OPENING_LABELS[o.kind]}
                   </span>
                   <span className="text-xs text-ink-muted tabular-nums">
-                    {openingSummary(o)}
+                    <Meta items={openingParts(o)} />
                   </span>
                 </span>
                 <ChevronRight

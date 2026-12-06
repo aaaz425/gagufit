@@ -6,6 +6,7 @@ import {
   type ReportStatus,
   type Resolution,
 } from "@gagufit/api";
+import { LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { ConfirmDeleteModal } from "@/community/shared";
 import { useEditor } from "@/editor/store";
@@ -44,8 +45,11 @@ export function ResolveActions({
             { onSuccess: () => showToast({ message: "유지했어요" }) },
           )
         }
-        className={`${TEXT_BUTTON} bg-primary-soft text-primary enabled:hover:bg-primary enabled:hover:text-white disabled:bg-surface disabled:text-ink-subtle`}
+        className={`${TEXT_BUTTON} inline-flex items-center gap-2 bg-primary-soft text-primary enabled:hover:bg-primary enabled:hover:text-white disabled:bg-surface disabled:text-ink-subtle`}
       >
+        {pending && resolve.variables?.resolution === "keep" && (
+          <LoaderCircle size={16} className="animate-spin" aria-hidden />
+        )}
         유지
       </button>
       <button

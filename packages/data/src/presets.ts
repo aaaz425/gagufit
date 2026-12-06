@@ -23,7 +23,7 @@ const RAW = {
   },
   mattress: {
     category: "mattress",
-    name: "매트리스·토퍼",
+    name: "매트리스 · 토퍼",
     size: { width: 110, depth: 200, height: 20 },
     minSize: { width: 70, depth: 140, height: 8 },
     material: "fabric",
@@ -32,7 +32,7 @@ const RAW = {
   },
   "loft-bed": {
     category: "loft-bed",
-    name: "이층·로프트 침대",
+    name: "이층 · 로프트 침대",
     size: { width: 110, depth: 205, height: 160 },
     minSize: { width: 70, depth: 140, height: 100 },
     material: "wood",
@@ -113,7 +113,7 @@ const RAW = {
   },
   shelf: {
     category: "shelf",
-    name: "선반·렌지대",
+    name: "선반 · 렌지대",
     size: { width: 60, depth: 40, height: 150 },
     minSize: { width: 20, depth: 15, height: 40 },
     material: "wood",
@@ -212,7 +212,7 @@ const RAW = {
   },
   "bar-table": {
     category: "bar-table",
-    name: "아일랜드·바 테이블",
+    name: "아일랜드 · 바 테이블",
     size: { width: 120, depth: 45, height: 90 },
     minSize: { width: 50, depth: 25, height: 60 },
     material: "wood",
@@ -275,7 +275,7 @@ const RAW = {
   },
   "air-purifier": {
     category: "air-purifier",
-    name: "공기청정기·제습기",
+    name: "공기청정기 · 제습기",
     size: { width: 35, depth: 35, height: 70 },
     minSize: { width: 15, depth: 15, height: 30 },
     material: "appliance",
@@ -284,7 +284,7 @@ const RAW = {
   },
   fan: {
     category: "fan",
-    name: "선풍기·서큘레이터",
+    name: "선풍기 · 서큘레이터",
     size: { width: 35, depth: 35, height: 100 },
     minSize: { width: 15, depth: 15, height: 30 },
     material: "appliance",
@@ -365,7 +365,7 @@ const RAW = {
   },
   partition: {
     category: "partition",
-    name: "파티션·가림막",
+    name: "파티션 · 가림막",
     size: { width: 120, depth: 5, height: 170 },
     minSize: { width: 30, depth: 3, height: 60 },
     material: "fabric",

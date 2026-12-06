@@ -16,6 +16,7 @@ import { Select } from "./Select";
 import { CELL, NUM, Table } from "./table";
 import { Pagination, parsePage } from "@/site/Pagination";
 import { adminHref, oneOf } from "./url";
+import { Spinner } from "@/site/Spinner";
 
 const KINDS = ["furniture", "other"] as const satisfies InquiryKind[];
 // 주소에 없으면 pending(대기), all은 필터 없음
@@ -74,7 +75,7 @@ export function InquiriesTab() {
         />
       </div>
       {inquiries.isPending ? (
-        <p className="text-sm text-ink-muted">불러오는 중</p>
+        <Spinner />
       ) : inquiries.isError ? (
         <p role="alert" className="text-sm text-danger">
           불러오지 못했어요

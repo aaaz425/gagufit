@@ -151,6 +151,8 @@ shadow:
 - 모달 - 템플릿 선택, 모바일은 전체 화면
 - 경고 배지 - 상단 바 경고 개수, `danger-soft` 배경 `danger` 글자(약한 경고만이면 `caution-soft`·`caution`)
 - 토글 - 켜짐 `primary`, 꺼짐 `border`
+- 영역 로딩 - 영역 가운데 `primary` 스피너만, 글자는 화면 낭독용(sr-only), 버튼은 안에 16px 스피너
+- 메타·부제 구분 - 가운데 점 대신 1px `border` 세로선
 
 ## 상호작용 상태
 

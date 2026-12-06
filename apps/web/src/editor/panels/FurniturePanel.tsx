@@ -3,13 +3,15 @@
 import { formatDay } from "@gagufit/core";
 import { FURNITURE_PRESETS } from "@gagufit/data";
 import { useProducts } from "@gagufit/api";
-import { CirclePlus, CloudOff, LoaderCircle, Search } from "lucide-react";
+import { CirclePlus, CloudOff, Search } from "lucide-react";
 import { useState } from "react";
 import { InquiryTrigger } from "@/inquiry/InquiryTrigger";
 import { addPresetToRoom } from "../actions";
 import { CATEGORY_GROUPS } from "../labels";
 import { ProductImage } from "./ProductImage";
 import { Segment, TOUCH_44 } from "../ui";
+import { Spinner } from "@/site/Spinner";
+import { Meta } from "@/site/Meta";
 
 /** 검색창 id - 빈 방 안내가 찾아 포커스 */
 export const FURNITURE_SEARCH_ID = "furniture-search";
@@ -81,8 +83,12 @@ export function FurniturePanel({ onAdded }: { onAdded?: () => void }) {
       </div>
       {source === "product" && (
         <p className="shrink-0 text-xs text-ink-muted">
-          {oldest && `참고가 ${formatDay(oldest)} 기준 · `}실제 가격은 쿠팡에서
-          확인
+          <Meta
+            items={[
+              ...(oldest ? [`참고가 ${formatDay(oldest)} 기준`] : []),
+              "실제 가격은 쿠팡에서 확인",
+            ]}
+          />
         </p>
       )}
       <ul className="-mr-4 -ml-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-4 pl-1">
@@ -131,12 +137,8 @@ export function FurniturePanel({ onAdded }: { onAdded?: () => void }) {
             </button>
           </li>
         ) : source === "product" && isPending ? (
-          <li
-            role="status"
-            className="flex items-center justify-center gap-2 py-6 text-sm text-ink-muted"
-          >
-            <LoaderCircle size={16} className="animate-spin" aria-hidden />
-            상품을 불러오는 중이에요
+          <li>
+            <Spinner label="상품을 불러오는 중" />
           </li>
         ) : (
           list.length === 0 && (

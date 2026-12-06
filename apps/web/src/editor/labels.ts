@@ -26,31 +26,31 @@ export const CATEGORY_LABELS: Record<FurnitureCategory, string> = {
   rug: "러그",
   etc: "기타",
   "low-table": "좌식 테이블",
-  shelf: "선반·렌지대",
+  shelf: "선반 · 렌지대",
   "shoe-cabinet": "신발장",
   mirror: "전신거울",
   "drying-rack": "빨래건조대",
   "floor-lamp": "스탠드 조명",
   plant: "화분",
-  mattress: "매트리스·토퍼",
-  "loft-bed": "이층·로프트 침대",
+  mattress: "매트리스 · 토퍼",
+  "loft-bed": "이층 · 로프트 침대",
   stool: "스툴",
   cabinet: "수납장",
   cart: "수납 트롤리",
   "storage-box": "리빙박스",
   "floor-chair": "좌식 의자",
   "bean-bag": "빈백",
-  "bar-table": "아일랜드·바 테이블",
+  "bar-table": "아일랜드 · 바 테이블",
   dryer: "건조기",
   "clothes-care": "의류관리기",
   "air-conditioner": "스탠드 에어컨",
-  "air-purifier": "공기청정기·제습기",
-  fan: "선풍기·서큘레이터",
+  "air-purifier": "공기청정기 · 제습기",
+  fan: "선풍기 · 서큘레이터",
   tv: "이동식 TV",
   treadmill: "러닝머신",
   "exercise-bike": "실내자전거",
   piano: "디지털 피아노",
-  partition: "파티션·가림막",
+  partition: "파티션 · 가림막",
   "cat-tower": "캣타워",
   "pet-house": "반려동물 집",
   bicycle: "자전거",
@@ -150,10 +150,12 @@ const WALL_LABELS = ["위쪽 벽", "오른쪽 벽", "아래쪽 벽", "왼쪽 벽
 export const wallLabel = (wall: number) =>
   WALL_LABELS[wall] ?? `벽 ${wall + 1}`;
 
-export function openingSummary(o: Opening): string {
+export function openingParts(o: Opening): string[] {
   const kind =
     o.kind === "hinged" ? "여닫이" : o.kind === "sliding" ? "미닫이" : null;
-  return [kind, wallLabel(o.wall), `${o.width} cm`].filter(Boolean).join(" · ");
+  return [kind, wallLabel(o.wall), `${o.width} cm`].filter(
+    (part): part is string => part !== null,
+  );
 }
 
 /** 받침 있으면 first, 없으면 second */

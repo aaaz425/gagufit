@@ -60,7 +60,9 @@ export function AccountSection() {
     );
   }
 
-  const label = account.data.providers.map((p) => PROVIDER_LABELS[p]).join("·");
+  const label = account.data.providers
+    .map((p) => PROVIDER_LABELS[p])
+    .join(", ");
 
   return (
     <>
@@ -76,9 +78,12 @@ export function AccountSection() {
               onSuccess: () => showToast({ message: "로그아웃했어요" }),
             })
           }
-          className={SMALL_BUTTON}
+          className={`${SMALL_BUTTON} gap-2`}
         >
-          {signOut.isPending ? "로그아웃 중" : "로그아웃"}
+          {signOut.isPending && (
+            <LoaderCircle size={16} className="animate-spin" aria-hidden />
+          )}
+          로그아웃
         </button>
       </div>
       <NicknameRow />

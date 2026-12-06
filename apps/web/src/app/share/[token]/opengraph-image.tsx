@@ -60,7 +60,7 @@ export default async function Image({
           {room.name}
         </div>
         <div style={{ display: "flex", fontSize: 24, color: C.inkMuted }}>
-          {`가구 ${room.furniture.length}개 · ${room.width} × ${room.depth} cm`}
+          {`가구 ${room.furniture.length}개 | ${room.width} × ${room.depth} cm`}
         </div>
         <div style={{ display: "flex", fontSize: 24, color: C.inkMuted }}>
           gagufit으로 배치한 방이에요

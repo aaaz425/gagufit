@@ -9,13 +9,14 @@ import {
   type Warning,
 } from "@gagufit/core";
 import { FURNITURE_COLORS, presetOf } from "@gagufit/data";
-import { ChevronDown, Receipt } from "lucide-react";
+import { ChevronDown, LoaderCircle, Receipt } from "lucide-react";
 import { useMemo, useState } from "react";
 import { usePresence } from "@/motion";
 import { usePopup } from "@/popup";
 import { placedName, strongestTone, warningBadgeLabel } from "./labels";
 import { FurnitureThumb } from "./plan/FurnitureSymbol";
 import { useEditor, useRoom } from "./store";
+import { Meta } from "@/site/Meta";
 
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 
@@ -240,8 +241,13 @@ export function QuoteBody({ onPick }: { onPick?: () => void }) {
         })}
       </ul>
       {loading && counts.none > 0 && (
-        <p role="status" className="text-xs text-ink-muted">
-          참고가를 불러오는 중이에요
+        <p role="status" className="flex justify-center">
+          <LoaderCircle
+            size={16}
+            className="animate-spin text-primary"
+            aria-hidden
+          />
+          <span className="sr-only">참고가를 불러오는 중</span>
         </p>
       )}
       {failed &&
@@ -252,9 +258,18 @@ export function QuoteBody({ onPick }: { onPick?: () => void }) {
         )}
       {quote.refCheckedAt && (
         <p className="shrink-0 rounded-sm bg-surface px-3 py-2 text-xs leading-[1.4] text-ink-muted">
-          참고가 {counts.ref}건은{" "}
-          <span className="tabular-nums">{formatDay(quote.refCheckedAt)}</span>{" "}
-          기준 · 실제 가격은 쿠팡에서 확인
+          <Meta
+            items={[
+              <>
+                참고가 {counts.ref}건은{" "}
+                <span className="tabular-nums">
+                  {formatDay(quote.refCheckedAt)}
+                </span>{" "}
+                기준
+              </>,
+              "실제 가격은 쿠팡에서 확인",
+            ]}
+          />
         </p>
       )}
     </>
