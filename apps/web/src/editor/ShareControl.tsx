@@ -123,7 +123,7 @@ export function ShareBody({ roomId }: { roomId: string }) {
       await copyText(issue());
       showToast({ message: "링크를 복사했어요" });
     } catch {
-      showToast({ message: "링크를 복사하지 못했어요" });
+      showToast({ message: "링크를 복사하지 못했어요", tone: "error" });
     } finally {
       setBusy(null);
     }
@@ -133,7 +133,7 @@ export function ShareBody({ roomId }: { roomId: string }) {
     try {
       await shareToKakao({ title: room.name, url: await issue() });
     } catch {
-      showToast({ message: "카카오톡 공유를 열지 못했어요" });
+      showToast({ message: "카카오톡 공유를 열지 못했어요", tone: "error" });
     } finally {
       setBusy(null);
     }
@@ -141,7 +141,8 @@ export function ShareBody({ roomId }: { roomId: string }) {
   const turnOff = () =>
     disable.mutate(undefined, {
       onSuccess: () => showToast({ message: "공유를 껐어요" }),
-      onError: () => showToast({ message: "공유를 끄지 못했어요" }),
+      onError: () =>
+        showToast({ message: "공유를 끄지 못했어요", tone: "error" }),
     });
 
   return (
