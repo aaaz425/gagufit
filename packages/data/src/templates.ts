@@ -71,18 +71,19 @@ const CM2_PER_PYEONG = 33058;
 /** 가로:세로 = 3:4 */
 const WIDTH_RATIO = 3 / 4;
 
-/** 평수를 3:4 가로·세로로 - 10cm 단위 반올림, 범위 밖이면 null */
+/** 평수를 3:4 가로·세로로 - 10cm 단위 반올림, ROOM_LIMITS로 자름 */
 export function sizeFromPyeong(
   pyeong: number,
-): Pick<RoomSize, "width" | "depth"> | null {
-  if (!(pyeong > 0)) return null;
-  const area = pyeong * CM2_PER_PYEONG;
+): Pick<RoomSize, "width" | "depth"> {
+  const area = Math.max(pyeong, 0) * CM2_PER_PYEONG;
   const width = Math.round(Math.sqrt(area * WIDTH_RATIO) / 10) * 10;
-  const depth = Math.round(area / width / 10) * 10;
-  const { width: w, depth: d } = ROOM_LIMITS;
-  const fits = (v: number, l: { min: number; max: number }) =>
-    v >= l.min && v <= l.max;
-  return fits(width, w) && fits(depth, d) ? { width, depth } : null;
+  const depth = width ? Math.round(area / width / 10) * 10 : 0;
+  const fit = (v: number, { min, max }: { min: number; max: number }) =>
+    Math.min(Math.max(v, min), max);
+  return {
+    width: fit(width, ROOM_LIMITS.width),
+    depth: fit(depth, ROOM_LIMITS.depth),
+  };
 }
 
 /** 문 없는 빈 방 - 치수는 방 크기 제한으로 맞춤 */

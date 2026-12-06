@@ -99,7 +99,7 @@ export function TemplateModal({ onClose }: { onClose: () => void }) {
         </button>
         {custom && (
           <div className="col-span-2 flex flex-col gap-3 pb-1">
-            <div className="flex gap-2">
+            <div className="grid grid-cols-3 gap-2">
               <NumberField
                 label="평수"
                 unit="평"
@@ -110,12 +110,9 @@ export function TemplateModal({ onClose }: { onClose: () => void }) {
                 onClear={() => setPyeong(undefined)}
                 onCommit={(v) => {
                   setPyeong(v);
-                  const next = sizeFromPyeong(v);
-                  if (next) setSize((s) => ({ ...s, ...next }));
+                  setSize((s) => ({ ...s, ...sizeFromPyeong(v) }));
                 }}
               />
-              <span className="flex-1" aria-hidden />
-              <span className="flex-1" aria-hidden />
             </div>
             <div className="flex gap-2">
               {(
@@ -132,7 +129,10 @@ export function TemplateModal({ onClose }: { onClose: () => void }) {
                   min={ROOM_LIMITS[key].min}
                   max={ROOM_LIMITS[key].max}
                   value={size[key]}
-                  onCommit={(v) => setSize((s) => ({ ...s, [key]: v }))}
+                  onCommit={(v) => {
+                    setPyeong(undefined);
+                    setSize((s) => ({ ...s, [key]: v }));
+                  }}
                 />
               ))}
             </div>

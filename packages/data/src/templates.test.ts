@@ -43,11 +43,9 @@ describe("평수 변환", () => {
     expect(sizeFromPyeong(5)).toEqual({ width: 350, depth: 470 });
   });
 
-  it("0 이하·숫자 아님·범위 밖은 null", () => {
-    expect(sizeFromPyeong(0)).toBeNull();
-    expect(sizeFromPyeong(NaN)).toBeNull();
-    expect(sizeFromPyeong(0.1)).toBeNull();
-    expect(sizeFromPyeong(1000)).toBeNull();
+  it("0 이하는 최소값, 범위 밖은 제한값으로", () => {
+    expect(sizeFromPyeong(0)).toEqual({ width: 100, depth: 100 });
+    expect(sizeFromPyeong(1000)).toEqual({ width: 2000, depth: 2000 });
   });
 });
 
