@@ -1,11 +1,6 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { InquiryDetailView } from "@/admin/InquiryDetailView";
 import { requireAdmin } from "@/admin/server";
-
-export const metadata: Metadata = {
-  robots: { index: false, follow: false },
-};
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
