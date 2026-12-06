@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ModelRoomList } from "@/rooms/ModelRoomList";
 
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function ModelRoomsPage() {
-  return <ModelRoomList />;
+  // useSearchParams는 Suspense 안에서 써야 정적 빌드가 됨
+  return (
+    <Suspense>
+      <ModelRoomList />
+    </Suspense>
+  );
 }
