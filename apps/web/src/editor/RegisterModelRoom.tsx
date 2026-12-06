@@ -2,6 +2,7 @@
 
 import {
   MODEL_ROOM_LIMITS,
+  parsePyeong,
   parseTags,
   useAdminModelRooms,
   useOverwriteModelRoom,
@@ -45,16 +46,12 @@ function RegisterModal({ onClose }: { onClose: () => void }) {
   const [targetId, setTargetId] = useState("");
 
   const tags = parseTags(tagText);
-  const pyeongValue = Number(pyeong);
+  const pyeongValue = parsePyeong(pyeong);
   const valid =
     room.furniture.length > 0 &&
     (mode === "overwrite"
       ? targetId !== ""
-      : name.trim() !== "" &&
-        Number.isInteger(pyeongValue) &&
-        pyeongValue >= 1 &&
-        pyeongValue <= 100 &&
-        tags !== null);
+      : name.trim() !== "" && pyeongValue !== null && tags !== null);
 
   const submit = () => {
     if (!valid || pending) return;
@@ -70,7 +67,7 @@ function RegisterModal({ onClose }: { onClose: () => void }) {
         {
           input: {
             name,
-            pyeong: pyeongValue,
+            pyeong: pyeongValue ?? 0,
             tags: tags ?? [],
             description,
           },

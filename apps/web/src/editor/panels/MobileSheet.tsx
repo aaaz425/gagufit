@@ -30,7 +30,7 @@ export function MobileSheet({ roomId }: { roomId: string | null }) {
   } else if (sheet === "quote") {
     body = <QuoteBody onPick={close} />;
   } else if (sheet === "share") {
-    body = roomId && <ShareBody roomId={roomId} />;
+    body = roomId && <ShareBody roomId={roomId} onClose={close} />;
   } else if (sheet === "room") {
     body = (
       <div className="-mx-4 min-h-0 flex-1 overflow-y-auto px-4">

@@ -2,6 +2,7 @@
 
 import {
   MODEL_ROOM_LIMITS,
+  parsePyeong,
   parseTags,
   useAdminModelRooms,
   useUpdateModelRoom,
@@ -12,6 +13,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { FIELD } from "@/community/shared";
 import { useEditor } from "@/editor/store";
+import { Switch } from "@/editor/ui";
 import {
   BUTTON_PRIMARY,
   Modal,
@@ -57,13 +59,22 @@ export function ModelRoomsTab() {
           <tr key={m.id}>
             <td className={`${NUM} text-ink-muted`}>{m.sortOrder}</td>
             <td className={`${CELL} max-w-[200px]`}>
-              <Link
-                href={`/model-rooms/${m.id}`}
-                className="block truncate font-medium text-ink hover:text-primary"
-                title={m.name}
-              >
-                {m.name}
-              </Link>
+              {m.published ? (
+                <Link
+                  href={`/model-rooms/${m.id}`}
+                  className="block truncate font-medium text-ink hover:text-primary"
+                  title={m.name}
+                >
+                  {m.name}
+                </Link>
+              ) : (
+                <span
+                  className="block truncate font-medium text-ink-muted"
+                  title={m.name}
+                >
+                  {m.name}
+                </span>
+              )}
             </td>
             <td className={NUM}>{m.pyeong}평</td>
             <td className={`${CELL} max-w-[160px]`}>
@@ -77,21 +88,12 @@ export function ModelRoomsTab() {
               </span>
             </td>
             <td className={CELL}>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={m.published}
-                aria-label={`${m.name} 공개`}
+              <Switch
+                on={m.published}
+                label={`${m.name} 공개`}
                 disabled={update.isPending}
-                onClick={() => togglePublished(m)}
-                className={`${TEXT_BUTTON} ${
-                  m.published
-                    ? "bg-primary-soft text-primary"
-                    : "bg-surface text-ink-muted"
-                }`}
-              >
-                {m.published ? "공개" : "비공개"}
-              </button>
+                onChange={() => togglePublished(m)}
+              />
             </td>
             <td className={`${CELL} text-right`}>
               <button
@@ -130,9 +132,7 @@ function ModelRoomModal({
   const tags = parseTags(tagText);
   const valid =
     name.trim() !== "" &&
-    Number.isInteger(Number(pyeong)) &&
-    Number(pyeong) >= 1 &&
-    Number(pyeong) <= 100 &&
+    parsePyeong(pyeong) !== null &&
     tags !== null &&
     order.trim() !== "" &&
     Number.isInteger(Number(order));
@@ -144,7 +144,7 @@ function ModelRoomModal({
         id: model.id,
         fields: {
           name,
-          pyeong: Number(pyeong),
+          pyeong: parsePyeong(pyeong) ?? model.pyeong,
           tags: tags ?? [],
           description,
           sortOrder: Number(order),

@@ -71,54 +71,56 @@ export function ModelRoomList() {
           <p className="text-sm text-ink-muted">아직 모델룸이 없어요</p>
         ) : null}
 
-        <div
-          role="region"
-          aria-label={`${pyeong}평 추천 배치`}
-          className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4"
-        >
-          {rooms.map((m) => {
-            const active = busy && starting === m.id;
-            return (
-              <div
-                key={m.id}
-                className="flex flex-col gap-3 rounded-md bg-canvas p-3 shadow-raised transition-shadow duration-(--duration-fast) ease-enter hover:shadow-floating"
-              >
-                <Link
-                  href={`/model-rooms/${m.id}`}
-                  onClick={() => markFromList(m.id)}
-                  className="flex flex-col gap-3 rounded-sm"
+        {rooms.length > 0 && (
+          <div
+            role="region"
+            aria-label={`${pyeong}평 추천 배치`}
+            className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4"
+          >
+            {rooms.map((m) => {
+              const active = busy && starting === m.id;
+              return (
+                <div
+                  key={m.id}
+                  className="flex flex-col gap-3 rounded-md bg-canvas p-3 shadow-raised transition-shadow duration-(--duration-fast) ease-enter hover:shadow-floating"
                 >
-                  <span className="block aspect-3/4 overflow-hidden rounded-sm bg-surface">
-                    <RoomThumb room={m.room} />
-                  </span>
-                  <span className="flex flex-col">
-                    <span className="text-base font-bold text-ink">
-                      {m.name}
+                  <Link
+                    href={`/model-rooms/${m.id}`}
+                    onClick={() => markFromList(m.id)}
+                    className="flex flex-col gap-3 rounded-sm"
+                  >
+                    <span className="block aspect-3/4 overflow-hidden rounded-sm bg-surface">
+                      <RoomThumb room={m.room} />
                     </span>
-                    <span className="text-base font-semibold text-primary tabular-nums">
-                      {m.room.width} × {m.room.depth} cm
+                    <span className="flex flex-col">
+                      <span className="text-base font-bold text-ink">
+                        {m.name}
+                      </span>
+                      <span className="text-base font-semibold text-primary tabular-nums">
+                        {m.room.width} × {m.room.depth} cm
+                      </span>
                     </span>
-                  </span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => start(m)}
-                  disabled={busy}
-                  className={`${BUTTON_SECONDARY} w-full gap-2`}
-                >
-                  {active && (
-                    <LoaderCircle
-                      size={16}
-                      className="animate-spin"
-                      aria-hidden
-                    />
-                  )}
-                  {active ? "방 만드는 중" : "이 배치로 시작"}
-                </button>
-              </div>
-            );
-          })}
-        </div>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => start(m)}
+                    disabled={busy}
+                    className={`${BUTTON_SECONDARY} w-full gap-2`}
+                  >
+                    {active && (
+                      <LoaderCircle
+                        size={16}
+                        className="animate-spin"
+                        aria-hidden
+                      />
+                    )}
+                    {active ? "방 만드는 중" : "이 배치로 시작"}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </main>
     </div>
   );

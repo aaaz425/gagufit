@@ -224,24 +224,31 @@ export function SectionTitle({ children }: { children: ReactNode }) {
 export function Switch({
   on,
   onChange,
+  label,
+  disabled,
 }: {
   on: boolean;
   onChange: (on: boolean) => void;
+  /** 감싸는 label이 없을 때 */
+  label?: string;
+  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={on}
+      aria-label={label}
+      disabled={disabled}
       onClick={() => onChange(!on)}
-      className={`flex h-[26px] w-11 shrink-0 items-center rounded-full p-[3px] ${
+      className={`group flex h-[26px] w-11 shrink-0 items-center rounded-full p-[3px] disabled:cursor-not-allowed disabled:bg-surface disabled:hover:bg-surface ${
         on
           ? "bg-primary hover:bg-primary-hover"
           : "bg-border hover:bg-primary-soft"
       }`}
     >
       <span
-        className={`size-5 rounded-full bg-canvas transition-transform duration-(--duration-fast) ease-enter ${
+        className={`size-5 rounded-full bg-canvas transition-transform duration-(--duration-fast) ease-enter group-disabled:bg-ink-subtle ${
           on ? "translate-x-[18px]" : ""
         }`}
       />
