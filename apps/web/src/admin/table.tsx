@@ -9,7 +9,7 @@ export function Table({
   children: ReactNode;
 }) {
   return (
-    <div className="overflow-x-auto rounded-md border border-border">
+    <div className="relative overflow-x-auto rounded-md border border-border">
       <table className="w-full min-w-[720px] border-collapse text-left text-sm">
         <thead className="bg-surface text-xs font-semibold text-ink-muted">
           <tr>

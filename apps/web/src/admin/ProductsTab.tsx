@@ -19,6 +19,7 @@ import {
 import { LoaderCircle, Plus } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Field } from "./Field";
 import { Select } from "./Select";
 import { Pagination, parsePage } from "@/site/Pagination";
 import { adminHref } from "./url";
@@ -267,7 +268,7 @@ function ProductModal({
           submit();
         }}
       >
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 pt-4">
+        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 pt-4 pb-2">
           <Field label="id">
             <input
               value={id}
@@ -381,24 +382,5 @@ function ProductModal({
         </ModalActions>
       </form>
     </Modal>
-  );
-}
-
-// plain - 안에 눌러서 여는 목록이 있어 label로 감싸지 않음(감싸면 목록 항목을 눌러도 버튼이 다시 눌림)
-function Field({
-  label,
-  plain,
-  children,
-}: {
-  label: string;
-  plain?: boolean;
-  children: React.ReactNode;
-}) {
-  const Wrapper = plain ? "div" : "label";
-  return (
-    <Wrapper className="flex flex-col gap-1.5">
-      <span className="text-sm font-semibold text-ink">{label}</span>
-      {children}
-    </Wrapper>
   );
 }
