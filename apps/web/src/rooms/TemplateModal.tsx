@@ -111,10 +111,13 @@ export function TemplateModal({ onClose }: { onClose: () => void }) {
               />
             ))}
           </div>
-          <p className="text-xs text-ink-muted">{rangeNote}</p>
-          <p className="text-xs text-ink-muted">
-            가로·세로 {ROOM_LIMITS.width.min}~{ROOM_LIMITS.width.max} cm
-          </p>
+          <div className="flex flex-col gap-1">
+            <p className="text-sm font-medium text-ink">{rangeNote}</p>
+            <p className="text-xs text-ink-muted">
+              가로·세로 {ROOM_LIMITS.width.min}~{ROOM_LIMITS.width.max} cm ·
+              층고 {ROOM_LIMITS.height.min}~{ROOM_LIMITS.height.max} cm
+            </p>
+          </div>
         </div>
       </fieldset>
       <div className="flex flex-col gap-2 pt-4">
