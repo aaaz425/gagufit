@@ -30,7 +30,7 @@ export function SiteNav() {
           <span className="flex size-8 items-center justify-center rounded-sm bg-primary text-white">
             <Armchair size={20} aria-hidden />
           </span>
-          <span className="max-[420px]:hidden">gagufit</span>
+          <span className="max-[450px]:sr-only">gagufit</span>
         </Link>
         <nav aria-label="주 메뉴" className="flex items-center">
           {LINKS.map((link, i) => {

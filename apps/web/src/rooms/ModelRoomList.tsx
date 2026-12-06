@@ -6,18 +6,21 @@ import {
   MODEL_ROOM_SIZES,
   roomFromTemplate,
   type ModelRoom,
+  type Pyeong,
 } from "@gagufit/data";
 import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Chip } from "@/community/shared";
+import { BUTTON_SECONDARY } from "./Modal";
 import { RoomThumb } from "./RoomThumb";
 
-const PYEONGS = Object.keys(MODEL_ROOM_SIZES).map(Number);
+const PYEONGS = Object.keys(MODEL_ROOM_SIZES).map(Number) as Pyeong[];
 
 export function ModelRoomList() {
   const router = useRouter();
   const create = useCreateRoom();
-  const [pyeong, setPyeong] = useState(PYEONGS[0]);
+  const [pyeong, setPyeong] = useState<Pyeong>(PYEONGS[0]);
   const [starting, setStarting] = useState<string | null>(null);
   const { width, depth } = MODEL_ROOM_SIZES[pyeong];
   const rooms = Object.values(MODEL_ROOMS).filter((m) => m.pyeong === pyeong);
@@ -38,26 +41,12 @@ export function ModelRoomList() {
         <h1 className="text-2xl font-extrabold text-ink">모델룸</h1>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <div role="tablist" aria-label="평형" className="flex gap-2">
-            {PYEONGS.map((p) => {
-              const on = p === pyeong;
-              return (
-                <button
-                  key={p}
-                  type="button"
-                  role="tab"
-                  aria-selected={on}
-                  onClick={() => setPyeong(p)}
-                  className={`h-11 rounded-full px-5 text-sm font-semibold ${
-                    on
-                      ? "bg-primary-soft text-primary"
-                      : "border border-border bg-canvas text-ink hover:bg-surface"
-                  }`}
-                >
-                  {p}평
-                </button>
-              );
-            })}
+          <div role="group" aria-label="평형" className="flex gap-2">
+            {PYEONGS.map((p) => (
+              <Chip key={p} on={p === pyeong} onClick={() => setPyeong(p)}>
+                {p}평
+              </Chip>
+            ))}
           </div>
           <span className="text-sm text-ink-muted tabular-nums">
             {width} × {depth} cm
@@ -65,45 +54,50 @@ export function ModelRoomList() {
         </div>
 
         <div
-          role="tabpanel"
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          role="region"
+          aria-label={`${pyeong}평 추천 배치`}
+          className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4"
         >
-          {rooms.map((m) => (
-            <div
-              key={m.id}
-              className="flex flex-col gap-3 rounded-md bg-canvas p-3 shadow-raised"
-            >
-              <span className="block aspect-4/3 overflow-hidden rounded-sm bg-surface">
-                <RoomThumb room={m.room} />
-              </span>
-              <span className="flex flex-col">
-                <span className="text-base font-bold text-ink">{m.name}</span>
-                <span className="text-sm text-ink-muted">{m.description}</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => start(m)}
-                disabled={busy}
-                className="flex h-11 items-center justify-center gap-2 rounded-sm bg-primary text-sm font-semibold text-white enabled:hover:bg-primary-hover disabled:bg-surface disabled:text-ink-subtle"
+          {rooms.map((m) => {
+            const active = busy && starting === m.id;
+            return (
+              <div
+                key={m.id}
+                className="flex flex-col gap-3 rounded-md bg-canvas p-3 shadow-raised"
               >
-                {busy && starting === m.id && (
-                  <LoaderCircle
-                    size={16}
-                    className="animate-spin"
-                    aria-hidden
-                  />
+                <span className="block aspect-3/4 overflow-hidden rounded-sm bg-surface">
+                  <RoomThumb room={m.room} />
+                </span>
+                <span className="flex flex-col">
+                  <span className="text-base font-bold text-ink">{m.name}</span>
+                  <span className="text-sm text-ink-muted">
+                    {m.description}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => start(m)}
+                  disabled={busy}
+                  className={`${BUTTON_SECONDARY} mt-auto w-full gap-2`}
+                >
+                  {active && (
+                    <LoaderCircle
+                      size={16}
+                      className="animate-spin"
+                      aria-hidden
+                    />
+                  )}
+                  {active ? "방 만드는 중" : "이 배치로 시작"}
+                </button>
+                {create.isError && starting === m.id && (
+                  <p role="alert" className="text-sm text-danger">
+                    방을 만들지 못했어요. 다시 시도해 주세요
+                  </p>
                 )}
-                {busy && starting === m.id ? "방 만드는 중" : "이 배치로 시작"}
-              </button>
-            </div>
-          ))}
+              </div>
+            );
+          })}
         </div>
-
-        {create.isError && (
-          <p role="alert" className="text-sm text-danger">
-            방을 만들지 못했어요. 다시 시도해 주세요
-          </p>
-        )}
       </main>
     </div>
   );

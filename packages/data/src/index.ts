@@ -11,5 +11,6 @@ export {
   MODEL_ROOMS,
   MODEL_ROOM_SIZES,
   type ModelRoom,
+  type Pyeong,
 } from "./model-rooms";
 export { productsFromRows, type ProductRow } from "./products";

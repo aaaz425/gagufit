@@ -50,7 +50,7 @@ export function RoomList() {
           <h1 className="text-2xl font-extrabold text-ink">마이룸</h1>
           <Link
             href="/model-rooms"
-            className="text-sm font-semibold text-primary hover:text-ink"
+            className="-mt-2 flex h-11 w-fit items-center text-sm font-semibold text-primary hover:text-ink"
           >
             평형별 추천 배치 보기
           </Link>

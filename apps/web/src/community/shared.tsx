@@ -141,3 +141,29 @@ export function takeFromList(id: string): boolean {
     return false;
   }
 }
+
+/** 필터 칩 - 쇼룸·모델룸 공용 */
+export function Chip({
+  on,
+  onClick,
+  children,
+}: {
+  on: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={`h-10 shrink-0 rounded-full border px-4 text-sm whitespace-nowrap transition-colors duration-(--duration-fast) active:scale-[0.97] ${
+        on
+          ? "border-transparent bg-primary-soft font-semibold text-primary"
+          : "border-border bg-canvas font-medium text-ink hover:bg-surface"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
