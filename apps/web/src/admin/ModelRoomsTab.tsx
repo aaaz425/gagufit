@@ -6,6 +6,7 @@ import {
   parseTags,
   useAdminModelRooms,
   useCreateModelRoom,
+  useDeleteModelRoom,
   useUpdateModelRoom,
   type ModelRoom,
 } from "@gagufit/api";
@@ -18,6 +19,7 @@ import { FIELD } from "@/community/shared";
 import { useEditor } from "@/editor/store";
 import { Switch } from "@/editor/ui";
 import {
+  BUTTON_DANGER,
   BUTTON_PRIMARY,
   Modal,
   ModalActions,
@@ -29,12 +31,12 @@ import { CELL, NUM, Table, TEXT_BUTTON } from "./table";
 const editHref = (id: string) => `/admin/model-rooms/${id}/edit`;
 
 export function ModelRoomsTab() {
-  const router = useRouter();
   const models = useAdminModelRooms();
-  const create = useCreateModelRoom();
   const update = useUpdateModelRoom();
   const showToast = useEditor((s) => s.showToast);
-  const [editing, setEditing] = useState<ModelRoom | null>(null);
+  // 수정할 줄, "new"는 새 모델룸
+  const [editing, setEditing] = useState<ModelRoom | "new" | null>(null);
+  const [deleting, setDeleting] = useState<ModelRoom | null>(null);
 
   const togglePublished = (m: ModelRoom) =>
     update.mutate(
@@ -44,34 +46,15 @@ export function ModelRoomsTab() {
       },
     );
 
-  // 비공개로 빈 방을 만들고 바로 편집기로 - 이름·평형 등은 목록에서 고침
-  const add = () => {
-    const pyeong = 4;
-    const room = customRoom({ ...sizeFromPyeong(pyeong), height: 240 });
-    create.mutate(
-      { init: { name: "새 모델룸", pyeong }, room },
-      {
-        onSuccess: (id) => router.push(editHref(id)),
-        onError: () => showToast({ message: "만들지 못했어요", tone: "error" }),
-      },
-    );
-  };
-
   return (
     <>
       <div className="flex">
         <button
           type="button"
-          onClick={add}
-          disabled={create.isPending || create.isSuccess}
+          onClick={() => setEditing("new")}
           className={`${BUTTON_PRIMARY} ml-auto gap-2`}
         >
-          {create.isPending || create.isSuccess ? (
-            <LoaderCircle size={16} className="animate-spin" aria-hidden />
-          ) : (
-            <Plus size={16} aria-hidden />
-          )}
-          새 모델룸
+          <Plus size={16} aria-hidden />새 모델룸
         </button>
       </div>
       {models.isPending ? (
@@ -138,54 +121,86 @@ export function ModelRoomsTab() {
                 >
                   수정
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleting(m)}
+                  className={`${TEXT_BUTTON} ml-2 bg-danger-soft text-danger hover:bg-danger hover:text-white`}
+                >
+                  삭제
+                </button>
               </td>
             </tr>
           ))}
         </Table>
       )}
       {editing && (
-        <ModelRoomModal model={editing} onClose={() => setEditing(null)} />
+        <ModelRoomModal
+          model={editing === "new" ? null : editing}
+          onClose={() => setEditing(null)}
+        />
+      )}
+      {deleting && (
+        <DeleteModelRoomModal
+          model={deleting}
+          onClose={() => setDeleting(null)}
+        />
       )}
     </>
   );
 }
 
+/** 수정(model) 또는 새로 만들기(null) - 새로 만들면 입력한 평형의 빈 방을 비공개로 만들고 편집기로 이동 */
 function ModelRoomModal({
   model,
   onClose,
 }: {
-  model: ModelRoom;
+  model: ModelRoom | null;
   onClose: () => void;
 }) {
+  const router = useRouter();
+  const create = useCreateModelRoom();
   const update = useUpdateModelRoom();
   const showToast = useEditor((s) => s.showToast);
-  const [name, setName] = useState(model.name);
-  const [pyeong, setPyeong] = useState(String(model.pyeong));
-  const [tagText, setTagText] = useState(model.tags.join(", "));
-  const [description, setDescription] = useState(model.description);
-  const [order, setOrder] = useState(String(model.sortOrder));
+  const [name, setName] = useState(model?.name ?? "");
+  const [pyeong, setPyeong] = useState(model ? String(model.pyeong) : "");
+  const [tagText, setTagText] = useState(model?.tags.join(", ") ?? "");
+  const [description, setDescription] = useState(model?.description ?? "");
+  const [order, setOrder] = useState(model ? String(model.sortOrder) : "");
+  const pending = update.isPending || create.isPending || create.isSuccess;
 
   const tags = parseTags(tagText);
   const valid =
-    name.trim() !== "" &&
-    parsePyeong(pyeong) !== null &&
-    tags !== null &&
-    order.trim() !== "" &&
-    Number.isInteger(Number(order));
+    (name.trim() !== "" &&
+      parsePyeong(pyeong) !== null &&
+      tags !== null &&
+      model === null &&
+      order.trim() === "") ||
+    (order.trim() !== "" && Number.isInteger(Number(order)));
 
   const submit = () => {
-    if (!valid || update.isPending) return;
-    update.mutate(
-      {
-        id: model.id,
-        fields: {
-          name,
-          pyeong: parsePyeong(pyeong) ?? model.pyeong,
-          tags: tags ?? [],
-          description,
-          sortOrder: Number(order),
+    const size = parsePyeong(pyeong);
+    if (!valid || pending || size === null) return;
+    const fields = {
+      name,
+      pyeong: size,
+      tags: tags ?? [],
+      description,
+      sortOrder: order.trim() === "" ? undefined : Number(order),
+    };
+    if (model === null) {
+      const room = customRoom({ ...sizeFromPyeong(size), height: 240 });
+      create.mutate(
+        { init: fields, room },
+        {
+          onSuccess: (id) => router.push(editHref(id)),
+          onError: () =>
+            showToast({ message: "만들지 못했어요", tone: "error" }),
         },
-      },
+      );
+      return;
+    }
+    update.mutate(
+      { id: model.id, fields },
       {
         onSuccess: () => {
           onClose();
@@ -197,10 +212,10 @@ function ModelRoomModal({
 
   return (
     <Modal
-      title="모델룸 수정"
+      title={model ? "모델룸 수정" : "새 모델룸"}
       onClose={onClose}
       fullOnMobile
-      locked={update.isPending}
+      locked={pending}
     >
       <form
         className="flex min-h-0 flex-1 flex-col"
@@ -231,6 +246,7 @@ function ModelRoomModal({
               <input
                 inputMode="numeric"
                 value={order}
+                placeholder={model ? undefined : "맨 뒤"}
                 onChange={(e) => setOrder(e.target.value)}
                 className={`${FIELD} h-11 tabular-nums`}
               />
@@ -253,25 +269,70 @@ function ModelRoomModal({
             />
           </Field>
         </div>
-        {update.isError && (
+        {(update.isError || create.isError) && (
           <p role="alert" className="px-6 pt-2 text-sm text-danger">
             저장하지 못했어요. 입력을 확인해 주세요
           </p>
         )}
         <ModalActions>
-          <ModalCancel disabled={update.isPending} />
+          <ModalCancel disabled={pending} />
           <button
             type="submit"
-            disabled={!valid || update.isPending}
+            disabled={!valid || pending}
             className={`${BUTTON_PRIMARY} gap-2`}
           >
-            {update.isPending && (
+            {pending && (
               <LoaderCircle size={16} className="animate-spin" aria-hidden />
             )}
-            저장
+            {model ? "저장" : "만들기"}
           </button>
         </ModalActions>
       </form>
+    </Modal>
+  );
+}
+
+function DeleteModelRoomModal({
+  model,
+  onClose,
+}: {
+  model: ModelRoom;
+  onClose: () => void;
+}) {
+  const del = useDeleteModelRoom();
+  const showToast = useEditor((s) => s.showToast);
+  return (
+    <Modal
+      title={`'${model.name}' 모델룸을 지울까요?`}
+      onClose={onClose}
+      locked={del.isPending}
+    >
+      {del.isError && (
+        <p role="alert" className="px-6 pt-2 text-sm text-danger">
+          지우지 못했어요. 다시 시도해 주세요
+        </p>
+      )}
+      <ModalActions>
+        <ModalCancel disabled={del.isPending} />
+        <button
+          type="button"
+          disabled={del.isPending}
+          onClick={() =>
+            del.mutate(model.id, {
+              onSuccess: () => {
+                onClose();
+                showToast({ message: "지웠어요" });
+              },
+            })
+          }
+          className={`${BUTTON_DANGER} gap-2`}
+        >
+          {del.isPending && (
+            <LoaderCircle size={16} className="animate-spin" aria-hidden />
+          )}
+          지우기
+        </button>
+      </ModalActions>
     </Modal>
   );
 }
