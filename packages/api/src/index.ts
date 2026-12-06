@@ -38,6 +38,7 @@ export {
   useRoomShare,
   useRooms,
   useSaveRoom,
+  type RoomSource,
   useSharedRoomQuery,
 } from "./hooks";
 export { disableShare, enableShare, getShare, getSharedRoom } from "./shares";
@@ -107,4 +108,19 @@ export {
   useAnswerInquiry,
   useCreateInquiry,
   useMyInquiries,
+} from "./hooks";
+export {
+  MODEL_ROOM_LIMITS,
+  parsePyeong,
+  knownTags,
+  type ModelRoom,
+  type ModelRoomFields,
+} from "./model-rooms";
+export {
+  useAdminModelRooms,
+  useIsAdmin,
+  useModelRooms,
+  useCreateModelRoom,
+  useDeleteModelRoom,
+  useUpdateModelRoom,
 } from "./hooks";
