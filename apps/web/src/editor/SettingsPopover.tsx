@@ -52,7 +52,9 @@ export function SettingsPopover({
         <ArrowRight size={16} aria-hidden />
       </Link>
       <p className="hidden text-xs text-ink-subtle md:block">
-        실행 취소 ⌘Z · 다시 실행 ⇧⌘Z
+        실행 취소 ⌘Z
+        <br />
+        다시 실행 ⇧⌘Z
       </p>
       <nav
         aria-label="약관"
