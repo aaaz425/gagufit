@@ -17,6 +17,7 @@ import {
   updateModelRoom,
   type ModelRoomFields,
 } from "./model-rooms";
+import { isAdmin } from "./admin";
 import { listProducts } from "./products";
 import {
   createRoom,
@@ -269,6 +270,18 @@ export function useAccount() {
   return useQuery({
     queryKey: accountKey,
     queryFn: () => getAccount(client),
+  });
+}
+
+// 익명은 관리자가 될 수 없어 묻지 않음 - 계정이 바뀌면 ["admin"] 캐시와 함께 초기화
+export function useIsAdmin() {
+  const client = useClient();
+  const account = useAccount();
+  return useQuery({
+    queryKey: ["admin", "me"],
+    queryFn: () => isAdmin(client),
+    enabled: account.data?.isAnonymous === false,
+    staleTime: Infinity,
   });
 }
 
