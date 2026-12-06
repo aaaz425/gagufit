@@ -6,6 +6,13 @@ import { useEditor } from "./store";
 
 const TOAST_MS = 4000;
 
+// 바탕별 글자 대비 4.5:1 이상
+const TONE_CLASS = {
+  default: "bg-primary text-white",
+  warning: "bg-warning text-ink",
+  error: "bg-danger text-white",
+} as const;
+
 export function Toast({ bottom }: { bottom: number }) {
   const toast = useEditor((s) => s.toast);
   const showToast = useEditor((s) => s.showToast);
@@ -26,7 +33,7 @@ export function Toast({ bottom }: { bottom: number }) {
     <div
       role="status"
       data-exiting={exiting || undefined}
-      className="motion-toast pointer-events-auto absolute left-1/2 z-30 flex w-[min(360px,calc(100%-32px))] -translate-x-1/2 items-center gap-3 rounded-md bg-ink py-3 pr-2 pl-4 text-sm font-medium text-white shadow-floating"
+      className={`motion-toast pointer-events-auto absolute left-1/2 z-30 flex w-[min(360px,calc(100%-32px))] -translate-x-1/2 items-center gap-3 rounded-md py-3 pr-2 pl-4 text-sm font-medium shadow-floating ${TONE_CLASS[kept.tone ?? "default"]}`}
       style={{ bottom }}
     >
       <span className="flex-1">{kept.message}</span>
@@ -34,7 +41,7 @@ export function Toast({ bottom }: { bottom: number }) {
         <button
           type="button"
           onClick={undo}
-          className="h-11 rounded-sm px-2 font-bold text-primary-inverse hover:bg-canvas/10"
+          className="h-11 rounded-sm px-2 font-bold underline outline-current hover:bg-ink/15"
         >
           실행 취소
         </button>
