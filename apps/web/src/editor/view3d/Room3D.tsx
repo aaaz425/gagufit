@@ -461,17 +461,17 @@ function Room3D({
             </EffectComposer>
           )}
         </Canvas>
+        <button
+          type="button"
+          aria-label="시점 초기화"
+          onClick={reset}
+          // 2D 확대 버튼과 같은 자리 규칙 - 패널 옆
+          style={{ left: insets.left + 24, bottom: insets.bottom + 24 }}
+          className="absolute flex size-11 items-center justify-center rounded-sm bg-canvas text-ink shadow-raised hover:bg-surface"
+        >
+          <RotateCcw size={20} />
+        </button>
       </Canvas3DBoundary>
-      <button
-        type="button"
-        aria-label="시점 초기화"
-        onClick={reset}
-        // 2D 확대 버튼과 같은 자리 규칙 - 패널 옆
-        style={{ left: insets.left + 24, bottom: insets.bottom + 24 }}
-        className="absolute flex size-11 items-center justify-center rounded-sm bg-canvas text-ink shadow-raised hover:bg-surface"
-      >
-        <RotateCcw size={20} />
-      </button>
     </div>
   );
 }
