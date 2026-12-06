@@ -25,6 +25,7 @@ import { useProducts } from "@gagufit/api";
 import { FURNITURE_COLORS, FURNITURE_PRESETS, presetOf } from "@gagufit/data";
 import {
   ExternalLink,
+  LoaderCircle,
   RotateCw,
   TriangleAlert,
 } from "lucide-react";
@@ -55,7 +56,6 @@ import { useEditor, useRoom, warningsOf, type Selection } from "../store";
 import { NumberField, SectionTitle, Segment, TOUCH_44 } from "../ui";
 import { OpeningIcon } from "./RoomPanel";
 import { Meta } from "@/site/Meta";
-import { Spinner } from "@/site/Spinner";
 
 /** 선택한 가구·문·창문 속성 */
 export function PropertiesPanel({
@@ -192,8 +192,16 @@ function ProductOffers({ productId }: { productId: string }) {
   const { data, isPending, isError } = useProducts();
   if (isPending) {
     return (
-      <div className="flex h-11 items-center justify-center gap-2 rounded-md border border-border bg-surface text-xs text-ink-muted">
-        <Spinner />
+      <div
+        role="status"
+        className="flex h-11 items-center justify-center rounded-md border border-border bg-surface"
+      >
+        <LoaderCircle
+          size={16}
+          className="animate-spin text-primary"
+          aria-hidden
+        />
+        <span className="sr-only">불러오는 중</span>
       </div>
     );
   }

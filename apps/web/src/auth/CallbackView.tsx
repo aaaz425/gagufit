@@ -6,7 +6,6 @@ import {
   useFinishWithdrawReauth,
   WithdrawMismatchError,
 } from "@gagufit/api";
-import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -15,6 +14,7 @@ import { PROVIDER_LABELS } from "./providers";
 import { clearPending, readPending } from "./redirect";
 import { unlinkProvider } from "./unlink";
 import { markWithdrawn } from "./withdrawn";
+import { Spinner } from "@/site/Spinner";
 
 type View =
   | { kind: "working" }
@@ -142,12 +142,7 @@ export function CallbackView() {
       )}
       {(view.kind === "working" || view.kind === "choose") && (
         <>
-          <LoaderCircle
-            size={28}
-            className="animate-spin text-ink-muted"
-            aria-hidden
-          />
-          <p className="text-sm text-ink-muted">확인하는 중</p>
+          <Spinner label="확인하는 중" />
         </>
       )}
       {view.kind === "choose" && (

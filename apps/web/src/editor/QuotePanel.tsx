@@ -9,13 +9,12 @@ import {
   type Warning,
 } from "@gagufit/core";
 import { FURNITURE_COLORS, presetOf } from "@gagufit/data";
-import { ChevronDown, Receipt } from "lucide-react";
+import { ChevronDown, LoaderCircle, Receipt } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePresence } from "@/motion";
 import { placedName, strongestTone, warningBadgeLabel } from "./labels";
 import { FurnitureThumb } from "./plan/FurnitureSymbol";
 import { useEditor, useRoom } from "./store";
-import { Spinner } from "@/site/Spinner";
 
 const won = (n: number) => `${n.toLocaleString("ko-KR")}원`;
 
@@ -248,7 +247,16 @@ export function QuoteBody({ onPick }: { onPick?: () => void }) {
           );
         })}
       </ul>
-      {loading && counts.none > 0 && <Spinner label="참고가를 불러오는 중" />}
+      {loading && counts.none > 0 && (
+        <p role="status" className="flex justify-center">
+          <LoaderCircle
+            size={16}
+            className="animate-spin text-primary"
+            aria-hidden
+          />
+          <span className="sr-only">참고가를 불러오는 중</span>
+        </p>
+      )}
       {failed &&
         room.furniture.some((f) => f.product && f.price === undefined) && (
           <p role="status" className="text-xs text-ink-muted">
