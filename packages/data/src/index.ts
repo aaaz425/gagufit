@@ -9,6 +9,7 @@ export { FURNITURE_PRESETS, presetOf } from "./presets";
 export { customRoom, roomFromTemplate } from "./templates";
 export {
   floorAreaCm2,
+  SIZE_RANGE_IDS,
   SIZE_RANGES,
   sizeRangeOf,
   type SizeRangeId,

@@ -2,7 +2,12 @@
 
 import { useCreateRoom } from "@gagufit/api";
 import { ROOM_LIMITS } from "@gagufit/core";
-import { customRoom, SIZE_RANGES, type SizeRangeId } from "@gagufit/data";
+import {
+  customRoom,
+  SIZE_RANGE_IDS,
+  SIZE_RANGES,
+  type SizeRangeId,
+} from "@gagufit/data";
 import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -12,7 +17,6 @@ import { useEditor } from "@/editor/store";
 import { NumberField } from "@/editor/ui";
 import { RoomThumb } from "./RoomThumb";
 
-const RANGE_IDS = Object.keys(SIZE_RANGES) as SizeRangeId[];
 const CUSTOM = "custom";
 const HEIGHT = 240;
 
@@ -20,7 +24,7 @@ export function TemplateModal({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const create = useCreateRoom();
   const showToast = useEditor((s) => s.showToast);
-  const first = RANGE_IDS[0];
+  const first = SIZE_RANGE_IDS[0];
   const [picked, setPicked] = useState<SizeRangeId | typeof CUSTOM>(first);
   const [size, setSize] = useState({
     width: SIZE_RANGES[first].width,
@@ -49,9 +53,12 @@ export function TemplateModal({ onClose }: { onClose: () => void }) {
       fullOnMobile
       locked={busy}
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pt-4">
+      <fieldset
+        disabled={busy}
+        className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pt-4"
+      >
         <div role="group" aria-label="평형" className="flex flex-wrap gap-2">
-          {RANGE_IDS.map((id) => (
+          {SIZE_RANGE_IDS.map((id) => (
             <Chip
               key={id}
               on={picked === id}
@@ -101,7 +108,7 @@ export function TemplateModal({ onClose }: { onClose: () => void }) {
             가로·세로 {ROOM_LIMITS.width.min}~{ROOM_LIMITS.width.max} cm
           </p>
         </div>
-      </div>
+      </fieldset>
       <div className="flex flex-col gap-2 pt-4">
         <ModalActions>
           <ModalCancel disabled={busy} />

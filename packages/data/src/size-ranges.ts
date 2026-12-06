@@ -17,14 +17,14 @@ export const SIZE_RANGES = {
 
 export type SizeRangeId = keyof typeof SIZE_RANGES;
 
+/** 표시 순서 */
+export const SIZE_RANGE_IDS = Object.keys(SIZE_RANGES) as SizeRangeId[];
+
+const MAXES: Record<SizeRangeId, { min?: number; max?: number }> = SIZE_RANGES;
+
 export function sizeRangeOf(pyeong: number): SizeRangeId {
-  const ids = Object.keys(SIZE_RANGES) as SizeRangeId[];
-  return (
-    ids.find((id) => {
-      const { max } = SIZE_RANGES[id] as { max?: number };
-      return max === undefined || pyeong <= max;
-    }) ?? "from-11"
-  );
+  // 마지막 구간은 max가 없어 항상 찾음
+  return SIZE_RANGE_IDS.find((id) => pyeong <= (MAXES[id].max ?? Infinity))!;
 }
 
 const CM2_PER_PYEONG = 33058;

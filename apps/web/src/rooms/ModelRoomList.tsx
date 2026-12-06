@@ -4,9 +4,9 @@ import { useCreateRoom, useModelRooms, type ModelRoom } from "@gagufit/api";
 import {
   MODEL_ROOM_TAGS,
   roomFromTemplate,
+  SIZE_RANGE_IDS,
   SIZE_RANGES,
   sizeRangeOf,
-  type SizeRangeId,
 } from "@gagufit/data";
 import { LoaderCircle } from "lucide-react";
 import Link from "next/link";
@@ -18,14 +18,13 @@ import { BUTTON_SECONDARY } from "./Modal";
 import { ModelRoomMeta } from "./ModelRoomMeta";
 import { RoomThumb } from "./RoomThumb";
 
-const RANGE_IDS = Object.keys(SIZE_RANGES) as SizeRangeId[];
-
 /** 구간(?r=)·태그(?t=)는 쿼리에 둠 - 상세에서 돌아와도 같은 필터 */
 export function ModelRoomList() {
   const router = useRouter();
   const params = useSearchParams();
   const models = useModelRooms();
-  const range = RANGE_IDS.find((id) => id === params.get("r")) ?? RANGE_IDS[0];
+  const range =
+    SIZE_RANGE_IDS.find((id) => id === params.get("r")) ?? SIZE_RANGE_IDS[0];
   const tag = MODEL_ROOM_TAGS.find((t) => t === params.get("t"));
   const go = (next: { r: string; t?: string }) => {
     const q = new URLSearchParams({ r: next.r });
@@ -60,7 +59,7 @@ export function ModelRoomList() {
         <h1 className="text-2xl font-extrabold text-ink">모델룸</h1>
 
         <div role="group" aria-label="평형" className="flex flex-wrap gap-2">
-          {RANGE_IDS.map((id) => (
+          {SIZE_RANGE_IDS.map((id) => (
             <Chip
               key={id}
               on={id === range}
@@ -92,7 +91,11 @@ export function ModelRoomList() {
             불러오지 못했어요
           </p>
         ) : rooms.length === 0 ? (
-          <p className="text-sm text-ink-muted">아직 모델룸이 없어요</p>
+          <p className="text-sm text-ink-muted">
+            {tag && models.data.some((m) => sizeRangeOf(m.pyeong) === range)
+              ? "맞는 모델룸이 없어요"
+              : "아직 모델룸이 없어요"}
+          </p>
         ) : null}
 
         {rooms.length > 0 && (
