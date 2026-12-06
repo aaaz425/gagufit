@@ -11,9 +11,9 @@ export function ComposeHost({ roomId }: { roomId: string }) {
   const status = useEditor((s) => s.saveStatus);
   const setComposing = useEditor((s) => s.setComposing);
   const account = useAccount();
-  if (!composing) return null;
+  if (!composing || !account.data) return null;
   const close = () => setComposing(false);
-  if (account.data?.isAnonymous) return <LoginModal onClose={close} />;
+  if (account.data.isAnonymous) return <LoginModal onClose={close} />;
   return (
     <ComposeModal
       roomId={roomId}

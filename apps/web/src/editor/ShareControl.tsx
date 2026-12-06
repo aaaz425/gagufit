@@ -1,6 +1,11 @@
 "use client";
 
-import { useDisableShare, useEnableShare, useRoomShare } from "@gagufit/api";
+import {
+  useAccount,
+  useDisableShare,
+  useEnableShare,
+  useRoomShare,
+} from "@gagufit/api";
 import { Link2, LoaderCircle, Share2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "@/motion";
@@ -104,6 +109,7 @@ export function ShareBody({
 }) {
   const room = useRoom();
   const showToast = useEditor((s) => s.showToast);
+  const account = useAccount();
   const share = useRoomShare(roomId);
   const enable = useEnableShare(roomId);
   const disable = useDisableShare(roomId);
@@ -203,6 +209,7 @@ export function ShareBody({
       ) : (
         <button
           type="button"
+          disabled={!account.data}
           onClick={() => {
             useEditor.getState().setComposing(true);
             onDone();

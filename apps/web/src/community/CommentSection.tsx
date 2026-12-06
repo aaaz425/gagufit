@@ -32,11 +32,7 @@ export function CommentSection({ postId }: { postId: string }) {
 
   return (
     <section aria-labelledby="comments-title" className="flex flex-col gap-4">
-      <h2
-        id="comments-title"
-        tabIndex={-1}
-        className="text-xl font-semibold text-ink outline-none"
-      >
+      <h2 id="comments-title" className="text-xl font-semibold text-ink">
         댓글 <span className="tabular-nums">{list?.length ?? 0}</span>
       </h2>
 

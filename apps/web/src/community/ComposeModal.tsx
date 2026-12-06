@@ -1,17 +1,19 @@
 "use client";
 
 import {
+  useAccount,
   useCreatePost,
   useRoomQuery,
   useRooms,
   type PostInput,
+  type RoomRecord,
   type RoomSummary,
 } from "@gagufit/api";
 import type { Room } from "@gagufit/core";
 import { CloudOff, LoaderCircle, Plus, SearchX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   BUTTON_PRIMARY,
   BUTTON_SECONDARY,
@@ -24,11 +26,13 @@ import { errorMessage, useLoginGate } from "./shared";
 
 /** 올리기 모달 여는 훅 - 익명이면 로그인 모달, roomId가 없으면 방 고르기부터 */
 export function useComposeModal() {
+  const account = useAccount();
   const gate = useLoginGate();
   const [target, setTarget] = useState<{ roomId?: string } | null>(null);
   return {
     open: (roomId?: string) => {
-      if (gate.pass()) setTarget({ roomId });
+      // 계정을 모르면 로그인한 사용자에게 로그인 모달이 뜰 수 있어 무시
+      if (account.data && gate.pass()) setTarget({ roomId });
     },
     modal: (
       <>
@@ -103,7 +107,7 @@ export function ComposeModal({
 
   return (
     <Modal
-      title={picked && !blocked ? "쇼룸에 올리기" : "올릴 방을 골라 주세요"}
+      title={picked ? "쇼룸에 올리기" : "올릴 방을 골라 주세요"}
       onClose={onClose}
       fullOnMobile
       locked={done}
@@ -231,11 +235,24 @@ function Form({
   onBack: () => void;
 }) {
   const room = useRoomQuery(roomId);
-  // 캐시에 남은 이전 방이 아니라 모달을 연 뒤 서버에서 받은 방으로 올림
-  const [openedAt] = useState(() => Date.now());
-  const record = room.data && room.dataUpdatedAt >= openedAt ? room.data : null;
+  const refetch = room.refetch;
+  // 진행 중이던 요청이 아니라 지금 시작한 요청의 결과로 올림 - undefined는 불러오는 중
+  const [record, setRecord] = useState<RoomRecord | null | undefined>();
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let live = true;
+    void refetch().then((r) => {
+      if (!live) return;
+      setFailed(r.isError);
+      setRecord(r.data ?? null);
+    });
+    return () => {
+      live = false;
+    };
+  }, [refetch, attempt]);
 
-  if (room.isError)
+  if (failed)
     return (
       <Notice
         icon={<CloudOff size={28} aria-hidden />}
@@ -243,7 +260,10 @@ function Form({
         action={
           <button
             type="button"
-            onClick={() => room.refetch()}
+            onClick={() => {
+              setFailed(false);
+              setAttempt((n) => n + 1);
+            }}
             className={BUTTON_SECONDARY}
           >
             다시 시도
@@ -251,7 +271,7 @@ function Form({
         }
       />
     );
-  if (room.isSuccess && !room.data)
+  if (record === null)
     return (
       <Notice
         icon={<SearchX size={28} aria-hidden />}
