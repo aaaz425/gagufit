@@ -6,6 +6,7 @@ import {
   customRoom,
   SIZE_RANGE_IDS,
   SIZE_RANGES,
+  sizeRangeOfRoom,
   type SizeRangeId,
 } from "@gagufit/data";
 import { LoaderCircle } from "lucide-react";
@@ -32,6 +33,12 @@ export function TemplateModal({ onClose }: { onClose: () => void }) {
     height: HEIGHT,
   });
   const room = customRoom(size, true);
+  const fit = sizeRangeOfRoom(room.width, room.depth);
+  // 양끝 구간은 라벨 그대로, 사이 구간은 "정도"
+  const edge = fit === SIZE_RANGE_IDS[0] || fit === SIZE_RANGE_IDS.at(-1);
+  const rangeNote = edge
+    ? SIZE_RANGES[fit].label
+    : `${SIZE_RANGES[fit].label} 정도`;
 
   // 생성 성공 뒤에도 편집기로 이동하는 동안 유지
   const busy = create.isPending || create.isSuccess;
@@ -104,6 +111,9 @@ export function TemplateModal({ onClose }: { onClose: () => void }) {
               />
             ))}
           </div>
+          {picked === CUSTOM && (
+            <p className="text-xs text-ink-muted">{rangeNote}</p>
+          )}
           <p className="text-xs text-ink-muted">
             가로·세로 {ROOM_LIMITS.width.min}~{ROOM_LIMITS.width.max} cm
           </p>

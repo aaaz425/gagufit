@@ -31,6 +31,11 @@ const CM2_PER_PYEONG = 33058;
 // 욕실·현관 몫 5㎡ - 방 바닥 넓이에 더하면 추정 전용면적
 const EXTRA_AREA_CM2 = 50000;
 
+/** 방 가로·세로(cm)가 속한 구간 - 바닥 넓이에 5㎡를 더해 전용면적으로 봄 */
+export function sizeRangeOfRoom(width: number, depth: number): SizeRangeId {
+  return sizeRangeOf((width * depth + EXTRA_AREA_CM2) / CM2_PER_PYEONG);
+}
+
 /** 전용 평 → 그만큼의 방 바닥 넓이(cm²) */
 export function floorAreaCm2(pyeong: number): number {
   return Math.round(pyeong * CM2_PER_PYEONG) - EXTRA_AREA_CM2;

@@ -12,6 +12,7 @@ export {
   SIZE_RANGE_IDS,
   SIZE_RANGES,
   sizeRangeOf,
+  sizeRangeOfRoom,
   type SizeRangeId,
 } from "./size-ranges";
 export { MODEL_ROOM_TAGS } from "./model-room-tags";
