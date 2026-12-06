@@ -43,6 +43,7 @@ export function PostForm({
       <label className="flex flex-col gap-1.5">
         <span className="text-sm font-semibold text-ink">제목</span>
         <input
+          autoFocus
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="예: 6평 원룸 화이트 우드 배치"

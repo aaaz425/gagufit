@@ -93,6 +93,7 @@ function ConfirmBody({
         <button
           type="button"
           disabled={pending}
+          autoFocus
           onClick={submit}
           className={`${BUTTON_PRIMARY} gap-2`}
         >
