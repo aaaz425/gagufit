@@ -79,7 +79,9 @@ function PostMenu({ post }: { post: PostSummary }) {
   const { mounted, exiting } = usePresence(menu);
   const del = useDeletePost(post.id);
 
-  const popupRef = usePopup<HTMLDivElement>(mounted, () => setMenu(false));
+  const popupRef = usePopup<HTMLDivElement>(menu, mounted, () =>
+    setMenu(false),
+  );
 
   return (
     <>

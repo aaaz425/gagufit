@@ -9,7 +9,7 @@ import {
 import { Link2, LoaderCircle, Share2, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { usePresence } from "@/motion";
-import { usePopup } from "@/popup";
+import { focusOpener, usePopup } from "@/popup";
 import { copyText, KAKAO_KEY, preloadKakao, shareToKakao } from "@/share/kakao";
 import { KakaoSymbol } from "@/share/KakaoSymbol";
 import { useEditor, useRoom } from "./store";
@@ -62,6 +62,7 @@ function SharePopover({
   onClose: () => void;
 }) {
   const popupRef = usePopup<HTMLDivElement>(
+    !exiting,
     true,
     onClose,
     "button:not([disabled]),a[href]",
@@ -75,7 +76,14 @@ function SharePopover({
       data-exiting={exiting || undefined}
       className="motion-menu absolute top-full right-0 z-30 mt-1 flex w-[min(360px,calc(100vw-16px))] flex-col gap-3 rounded-md border border-border bg-canvas p-4 shadow-floating"
     >
-      <ShareBody roomId={roomId} onDone={onClose} />
+      <ShareBody
+        roomId={roomId}
+        onDone={() => {
+          // 열 모달이 이 버튼을 복귀 대상으로 잡도록
+          focusOpener(popupRef.current);
+          onClose();
+        }}
+      />
     </div>
   );
 }

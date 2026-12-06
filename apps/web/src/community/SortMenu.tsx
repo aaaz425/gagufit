@@ -18,6 +18,7 @@ export function SortMenu<T extends string>({
   const [open, setOpen] = useState(false);
   const { mounted, exiting } = usePresence(open);
   const popupRef = usePopup<HTMLDivElement>(
+    open,
     mounted,
     () => setOpen(false),
     '[aria-checked="true"]',

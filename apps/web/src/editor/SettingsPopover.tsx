@@ -17,7 +17,12 @@ export function SettingsPopover({
   onClose: () => void;
 }) {
   const [quality, setQuality] = useQualitySettings();
-  const popupRef = usePopup<HTMLDivElement>(true, onClose, POPOVER_FOCUS);
+  const popupRef = usePopup<HTMLDivElement>(
+    !exiting,
+    true,
+    onClose,
+    POPOVER_FOCUS,
+  );
 
   return (
     <div

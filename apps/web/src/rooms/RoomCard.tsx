@@ -39,7 +39,9 @@ export function RoomCard({
 }) {
   const [menu, setMenu] = useState(false);
   const { mounted: menuMounted, exiting: menuExiting } = usePresence(menu);
-  const popupRef = usePopup<HTMLDivElement>(menuMounted, () => setMenu(false));
+  const popupRef = usePopup<HTMLDivElement>(menu, menuMounted, () =>
+    setMenu(false),
+  );
 
   return (
     <div
