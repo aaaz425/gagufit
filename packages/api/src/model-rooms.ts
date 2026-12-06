@@ -141,15 +141,25 @@ export async function getModelRoom(
   return data ? toModelRoom(data) : null;
 }
 
-/** 새 모델룸 - 비공개로 맨 뒤에 놓고 id를 돌려줌, 이름 등은 관리자 탭에서 고침 */
+/** 새 모델룸 - 비공개로 만들고 id를 돌려줌, 순서를 비우면 맨 뒤 */
 export async function createModelRoom(
   client: ApiClient,
-  init: { name: string; pyeong: number },
+  init: Omit<ModelRoomFields, "published" | "sortOrder"> & {
+    sortOrder?: number;
+  },
   room: Room,
 ): Promise<string> {
   const { data, error } = await client
     .from("model_rooms")
-    .insert({ ...init, published: false, data: toSaved(room) })
+    .insert({
+      name: init.name.trim(),
+      pyeong: init.pyeong,
+      tags: init.tags,
+      description: init.description.trim(),
+      sort_order: init.sortOrder,
+      published: false,
+      data: toSaved(room),
+    })
     .select("id")
     .single();
   if (error) throw error;
@@ -213,4 +223,12 @@ export async function updateModelRoom(
     .select("id");
   if (error) throw error;
   if (data.length === 0) throw new Error("model room not found");
+}
+
+export async function deleteModelRoom(
+  client: ApiClient,
+  id: string,
+): Promise<void> {
+  const { error } = await client.from("model_rooms").delete().eq("id", id);
+  if (error) throw error;
 }

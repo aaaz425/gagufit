@@ -49,7 +49,11 @@ describe("createModelRoom", () => {
         },
       }),
     } as unknown as ApiClient;
-    await createModelRoom(client, { name: "이름", pyeong: 4 }, room);
+    await createModelRoom(
+      client,
+      { name: "이름", pyeong: 4, tags: [], description: "" },
+      room,
+    );
     expect(inserted?.published).toBe(false);
     expect(inserted?.data.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect(inserted?.data.room.furniture[0]).not.toHaveProperty("price");

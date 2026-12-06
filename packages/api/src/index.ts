@@ -121,5 +121,6 @@ export {
   useIsAdmin,
   useModelRooms,
   useCreateModelRoom,
+  useDeleteModelRoom,
   useUpdateModelRoom,
 } from "./hooks";

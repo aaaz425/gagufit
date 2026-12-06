@@ -12,6 +12,7 @@ import {
   listAllModelRooms,
   listModelRooms,
   createModelRoom,
+  deleteModelRoom,
   getModelRoomRecord,
   saveModelRoomData,
   updateModelRoom,
@@ -710,10 +711,22 @@ export function useCreateModelRoom() {
       init,
       room,
     }: {
-      init: { name: string; pyeong: number };
+      init: Parameters<typeof createModelRoom>[1];
       room: Room;
     }) => createModelRoom(client, init, room),
     onSuccess: () => refreshModelRooms(qc),
+  });
+}
+
+export function useDeleteModelRoom() {
+  const client = useClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => deleteModelRoom(client, id),
+    onSuccess: (_, id) => {
+      qc.removeQueries({ queryKey: modelRoomKeys.record(id) });
+      return refreshModelRooms(qc);
+    },
   });
 }
 
