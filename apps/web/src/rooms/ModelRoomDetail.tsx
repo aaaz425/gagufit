@@ -1,7 +1,7 @@
 "use client";
 
 import { useCreateRoom, type ModelRoom } from "@gagufit/api";
-import { roomFromTemplate } from "@gagufit/data";
+import { roomFromTemplate, sizeRangeOf } from "@gagufit/data";
 import { ChevronLeft, LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -10,6 +10,7 @@ import { takeFromList } from "@/community/shared";
 import { useEditor } from "@/editor/store";
 import { RoomViewer } from "@/share/RoomViewer";
 import { BUTTON_PRIMARY } from "./Modal";
+import { ModelRoomMeta } from "./ModelRoomMeta";
 
 /** /model-rooms/[id] - 읽기 전용 2D·3D 보기와 시작 */
 export function ModelRoomDetail({ model }: { model: ModelRoom }) {
@@ -18,7 +19,7 @@ export function ModelRoomDetail({ model }: { model: ModelRoom }) {
   const showToast = useEditor((s) => s.showToast);
 
   // 생성 성공 뒤에도 편집기로 이동하는 동안 유지
-  // 목록에서 왔으면 뒤로 링크가 브라우저 뒤로 가기와 같게 - 고른 평형 탭이 그대로
+  // 목록에서 왔으면 뒤로 링크가 브라우저 뒤로 가기와 같게 - 고른 구간 탭이 그대로
   const fromList = useRef(false);
   useEffect(() => {
     if (takeFromList(model.id)) fromList.current = true;
@@ -40,7 +41,7 @@ export function ModelRoomDetail({ model }: { model: ModelRoom }) {
     <div className="flex flex-1 flex-col bg-canvas">
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:px-10 md:py-10">
         <Link
-          href={`/model-rooms?p=${model.pyeong}`}
+          href={`/model-rooms?r=${sizeRangeOf(model.pyeong)}`}
           onClick={(e) => {
             if (!fromList.current) return;
             e.preventDefault();
@@ -53,9 +54,11 @@ export function ModelRoomDetail({ model }: { model: ModelRoom }) {
         </Link>
 
         <header className="flex flex-col gap-1">
-          <h1 className="text-xl font-semibold text-ink">
-            {model.pyeong}평 {model.name}
-          </h1>
+          <h1 className="text-xl font-semibold text-ink">{model.name}</h1>
+          <p className="text-xl font-semibold text-primary tabular-nums">
+            {model.room.width} × {model.room.depth} cm
+          </p>
+          <ModelRoomMeta model={model} />
           <p className="text-sm text-ink-muted">{model.description}</p>
         </header>
 

@@ -9,7 +9,12 @@ import {
   useUpdateModelRoom,
   type ModelRoom,
 } from "@gagufit/api";
-import { customRoom, MODEL_ROOM_TAGS, sizeFromPyeong } from "@gagufit/data";
+import {
+  customRoom,
+  MODEL_ROOM_TAGS,
+  SIZE_RANGES,
+  sizeRangeOf,
+} from "@gagufit/data";
 import { LoaderCircle, Plus } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -25,10 +30,8 @@ import {
   ModalCancel,
 } from "@/rooms/Modal";
 import { Field } from "./Field";
-import { Select } from "./Select";
 import { CELL, NUM, Table, TEXT_BUTTON } from "./table";
 
-const CUSTOM = "custom";
 /** 숫자 외 입력은 지움 */
 const digits = (v: string) => v.replace(/\D/g, "");
 
@@ -140,9 +143,6 @@ export function ModelRoomsTab() {
       {editing && (
         <ModelRoomModal
           model={editing === "new" ? null : editing}
-          pyeongs={[...new Set((models.data ?? []).map((m) => m.pyeong))].sort(
-            (a, b) => a - b,
-          )}
           nextOrder={
             Math.max(0, ...(models.data ?? []).map((m) => m.sortOrder)) + 1
           }
@@ -159,16 +159,13 @@ export function ModelRoomsTab() {
   );
 }
 
-/** 수정(model) 또는 새로 만들기(null) - 새로 만들면 입력한 평형의 빈 방을 비공개로 만들고 편집기로 이동 */
+/** 수정(model) 또는 새로 만들기(null) - 새로 만들면 입력한 평이 속한 구간의 대표 치수 빈 방을 비공개로 만들고 편집기로 이동 */
 function ModelRoomModal({
   model,
-  pyeongs,
   nextOrder,
   onClose,
 }: {
   model: ModelRoom | null;
-  /** 지금 있는 평형들 - 오름차순 */
-  pyeongs: number[];
   /** 새로 만들 때 순서 기본값 - 맨 뒤 */
   nextOrder: number;
   onClose: () => void;
@@ -179,25 +176,16 @@ function ModelRoomModal({
   const showToast = useEditor((s) => s.showToast);
   const [name, setName] = useState(model?.name ?? "");
   const [description, setDescription] = useState(model?.description ?? "");
-  // 목록에 없는 평형이거나 목록이 비면 직접 입력
-  const initial = model?.pyeong ?? pyeongs[0];
-  const [choice, setChoice] = useState(
-    initial !== undefined && pyeongs.includes(initial)
-      ? String(initial)
-      : CUSTOM,
-  );
-  const [custom, setCustom] = useState(
-    initial !== undefined && !pyeongs.includes(initial) ? String(initial) : "",
-  );
+  const [pyeong, setPyeong] = useState(model ? String(model.pyeong) : "");
   const [order, setOrder] = useState(
     String(model ? model.sortOrder : nextOrder),
   );
   const [tags, setTags] = useState<string[]>(model?.tags ?? []);
   const pending = update.isPending || create.isPending || create.isSuccess;
 
-  const size = parsePyeong(choice === CUSTOM ? custom : choice);
-  const valid =
-    name.trim() !== "" && size !== null && (model === null || order !== "");
+  const size = parsePyeong(pyeong);
+  const pyeongInvalid = pyeong !== "" && size === null;
+  const valid = name.trim() !== "" && size !== null;
 
   const submit = () => {
     if (!valid || pending || size === null) return;
@@ -209,7 +197,8 @@ function ModelRoomModal({
       sortOrder: order === "" ? undefined : Number(order),
     };
     if (model === null) {
-      const room = customRoom({ ...sizeFromPyeong(size), height: 240 });
+      const { width, depth } = SIZE_RANGES[sizeRangeOf(size)];
+      const room = customRoom({ width, depth, height: 240 });
       create.mutate(
         { init: fields, room },
         {
@@ -262,32 +251,27 @@ function ModelRoomModal({
               className={`${FIELD} h-11`}
             />
           </Field>
-          <Field label="평형" plain>
-            <Select
-              ariaLabel="평형"
-              fullWidth
-              value={choice}
-              options={[
-                ...pyeongs.map((p) => ({ value: String(p), label: `${p}평` })),
-                { value: CUSTOM, label: "직접 입력" },
-              ]}
-              onChange={setChoice}
+          <Field label="평형">
+            <input
+              inputMode="numeric"
+              value={pyeong}
+              placeholder="1~100"
+              aria-invalid={pyeongInvalid}
+              aria-describedby={pyeongInvalid ? "pyeong-error" : undefined}
+              onChange={(e) => setPyeong(digits(e.target.value))}
+              className={`${pyeongInvalid ? FIELD.replace("border-border", "border-danger") : FIELD} h-11 tabular-nums`}
             />
-            {choice === CUSTOM && (
-              <input
-                inputMode="numeric"
-                aria-label="평형 직접 입력"
-                value={custom}
-                onChange={(e) => setCustom(digits(e.target.value))}
-                className={`${FIELD} h-11 tabular-nums`}
-              />
+            {pyeongInvalid && (
+              <p id="pyeong-error" className="text-xs text-danger">
+                1~100 사이로 입력해 주세요
+              </p>
             )}
           </Field>
           <Field label="순서">
             <input
               inputMode="numeric"
               value={order}
-              placeholder={model ? undefined : "맨 뒤"}
+              placeholder={model ? "그대로" : "맨 뒤"}
               onChange={(e) => setOrder(digits(e.target.value))}
               className={`${FIELD} h-11 tabular-nums`}
             />

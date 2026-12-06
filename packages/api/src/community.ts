@@ -1,4 +1,5 @@
 import { CURRENT_SCHEMA_VERSION, migrate, type Room } from "@gagufit/core";
+import { floorAreaCm2, SIZE_RANGES } from "@gagufit/data";
 import type { ApiClient } from "./client";
 
 // DB check 제약과 같은 값 - 앞뒤 공백 제거 기준
@@ -119,22 +120,13 @@ export type PostSort = "latest" | "likes" | "comments";
 
 const SORT_COLUMN = { likes: "like_count", comments: "comment_count" } as const;
 
-/** 방 면적 구간(평) - 경계값은 아래 구간에 포함, 3평은 "3평 이하" */
+/** 방 바닥 넓이를 추정 전용면적으로 환산해 평형 구간으로 거름 */
 export const AREA_FILTERS = {
   all: { label: "전체" },
-  "to-3": { label: "3평 이하", max: 3 },
-  "3-5": { label: "3~5평", min: 3, max: 5 },
-  "5-8": { label: "5~8평", min: 5, max: 8 },
-  "from-8": { label: "8평 이상", min: 8 },
-} as const satisfies Record<
-  string,
-  { label: string; min?: number; max?: number }
->;
+  ...SIZE_RANGES,
+} as const;
 
 export type AreaFilter = keyof typeof AREA_FILTERS;
-
-// 1평 = 3.3058㎡
-const CM2_PER_PYEONG = 33058;
 
 export type PostListOptions = {
   sort?: PostSort;
@@ -167,8 +159,8 @@ export async function listPosts(
   const column = sort === "latest" ? null : SORT_COLUMN[sort];
   let query = client.from("posts_public").select(LIST_COLUMNS);
   const { min, max } = AREA_FILTERS[area] as { min?: number; max?: number };
-  if (min !== undefined) query = query.gt("area_cm2", min * CM2_PER_PYEONG);
-  if (max !== undefined) query = query.lte("area_cm2", max * CM2_PER_PYEONG);
+  if (min !== undefined) query = query.gt("area_cm2", floorAreaCm2(min));
+  if (max !== undefined) query = query.lte("area_cm2", floorAreaCm2(max));
   if (column) query = query.order(column, { ascending: false });
   query = query
     .order("created_at", { ascending: false })

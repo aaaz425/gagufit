@@ -119,14 +119,14 @@ describe("listPosts", () => {
     ).rejects.toMatchObject({ kind: "invalid" });
   });
 
-  it("평 구간은 아래 경계를 포함하고 위 경계는 제외", async () => {
+  it("평형 구간은 전용면적 경계에서 5㎡를 뺀 바닥 넓이로 거름", async () => {
     const { client, calls } = fake({ data: [] });
-    await listPosts(client, { area: "3-5" });
+    await listPosts(client, { area: "7-8" });
     expect(
       calls.filter((c) => c.method === "gt" || c.method === "lte"),
     ).toEqual([
-      { method: "gt", args: ["area_cm2", 3 * 33058] },
-      { method: "lte", args: ["area_cm2", 5 * 33058] },
+      { method: "gt", args: ["area_cm2", 6.5 * 33058 - 50000] },
+      { method: "lte", args: ["area_cm2", 8.5 * 33058 - 50000] },
     ]);
   });
 

@@ -1,16 +1,12 @@
 import {
   OPENING_DEFAULTS,
   resizeRoom,
-  ROOM_LIMITS,
   type HingedDoor,
   type Room,
 } from "@gagufit/core";
 import { DEFAULT_FLOOR_MATERIAL, DEFAULT_WALL_MATERIAL } from "./materials";
-import { withIds } from "./with-ids";
 
 type RoomSize = Pick<Room, "width" | "depth" | "height">;
-
-export type RoomTemplate = { id: string; name: string; room: Room };
 
 /** 아래 벽 오른쪽 구석, 경첩은 구석 쪽 */
 export const entranceDoor: HingedDoor = {
@@ -23,39 +19,8 @@ export const entranceDoor: HingedDoor = {
   swing: "in",
 };
 
-function template(
-  name: string,
-  width: number,
-  depth: number,
-  door: boolean,
-): Omit<RoomTemplate, "id"> {
-  return {
-    name,
-    room: {
-      name,
-      width,
-      depth,
-      height: 240,
-      floorMaterial: DEFAULT_FLOOR_MATERIAL,
-      wallMaterial: DEFAULT_WALL_MATERIAL,
-      openings: door ? [entranceDoor] : [],
-      furniture: [],
-    },
-  };
-}
-
-export const ROOM_TEMPLATES: Readonly<Record<string, RoomTemplate>> = withIds<
-  string,
-  Omit<RoomTemplate, "id">
->({
-  "one-room": template("원룸 기본", 300, 400, true),
-  "one-room-long": template("원룸 긴 형", 250, 500, true),
-  "one-half-room": template("1.5룸", 400, 450, true),
-});
-
 /** 공유 데이터가 바뀌지 않게 복사 */
-export function roomFromTemplate(template: RoomTemplate): Room {
-  const { room } = template;
+export function roomFromTemplate({ room }: { room: Room }): Room {
   return {
     ...room,
     openings: room.openings.map((o) => ({ ...o })),
@@ -66,26 +31,19 @@ export function roomFromTemplate(template: RoomTemplate): Room {
   };
 }
 
-const CM2_PER_PYEONG = 33058;
-/** 가로:세로 = 3:4 */
-const WIDTH_RATIO = 3 / 4;
-
-/** 평수를 3:4 가로·세로로 - 10cm 단위 반올림, ROOM_LIMITS로 자름 */
-export function sizeFromPyeong(
-  pyeong: number,
-): Pick<RoomSize, "width" | "depth"> {
-  const area = Math.max(pyeong, 0) * CM2_PER_PYEONG;
-  const width = Math.round(Math.sqrt(area * WIDTH_RATIO) / 10) * 10;
-  const depth = width ? Math.round(area / width / 10) * 10 : 0;
-  const fit = (v: number, { min, max }: { min: number; max: number }) =>
-    Math.min(Math.max(v, min), max);
-  return {
-    width: fit(width, ROOM_LIMITS.width),
-    depth: fit(depth, ROOM_LIMITS.depth),
-  };
-}
-
-/** 문 없는 빈 방 - 치수는 방 크기 제한으로 맞춤 */
-export function customRoom(size: RoomSize): Room {
-  return resizeRoom(template("내 방", 300, 400, false).room, size);
+/** 빈 방 - 치수는 방 크기 제한으로 맞춤, 현관문은 선택 */
+export function customRoom(size: RoomSize, door = false): Room {
+  return resizeRoom(
+    {
+      name: "내 방",
+      width: 300,
+      depth: 400,
+      height: 240,
+      floorMaterial: DEFAULT_FLOOR_MATERIAL,
+      wallMaterial: DEFAULT_WALL_MATERIAL,
+      openings: door ? [{ ...entranceDoor }] : [],
+      furniture: [],
+    },
+    size,
+  );
 }

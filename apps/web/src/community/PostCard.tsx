@@ -42,6 +42,9 @@ export function PostCard({ post }: { post: PostSummary }) {
               {post.title}
             </span>
           </span>
+          <span className="text-base font-semibold text-primary tabular-nums">
+            {post.room.width} × {post.room.depth} cm
+          </span>
           <span className="flex items-center gap-2 text-sm text-ink-muted">
             <span className="min-w-0 truncate">{post.nickname}</span>
             {post.mine && <Badge>내 글</Badge>}
