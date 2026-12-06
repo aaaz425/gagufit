@@ -1,7 +1,7 @@
 -- 모델룸 RLS·제한 테스트 - 로컬에서 `supabase test db`로 실행, 끝에 롤백
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(11);
 
 insert into auth.users (id, is_anonymous)
 values
@@ -45,6 +45,7 @@ select throws_ok(
   '42501', null, '일반 계정은 등록할 수 없음'
 );
 update public.model_rooms set name = 'y' where id = 't-open';
+delete from public.model_rooms where id = 't-open';
 reset role;
 
 select pg_temp.as_user('00000000-0000-4000-8000-000000000001');
@@ -70,9 +71,18 @@ select is(
   (select name from public.model_rooms where id = 't-open'), '공개',
   '일반 계정의 수정은 적용되지 않음'
 );
+select is(
+  (select count(*) from public.model_rooms where id = 't-open'), 1::bigint,
+  '일반 계정의 삭제는 적용되지 않음'
+);
 select throws_ok(
   $$update public.model_rooms set id = 'other' where id = 't-open'$$,
   '42501', null, 'id는 바꿀 수 없음'
+);
+delete from public.model_rooms where id = 't-hidden';
+select is(
+  (select count(*) from public.model_rooms where id = 't-hidden'), 0::bigint,
+  '관리자는 삭제'
 );
 reset role;
 

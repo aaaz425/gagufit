@@ -43,12 +43,16 @@ create policy model_rooms_update on public.model_rooms
   using ((select public.is_admin()))
   with check ((select public.is_admin()));
 
+create policy model_rooms_delete on public.model_rooms
+  for delete to authenticated using ((select public.is_admin()));
+
 revoke all on public.model_rooms from public, anon, authenticated;
 grant select on public.model_rooms to anon, authenticated;
 grant insert (name, pyeong, tags, description, sort_order, published, data)
   on public.model_rooms to authenticated;
 grant update (name, pyeong, tags, description, sort_order, published, data)
   on public.model_rooms to authenticated;
+grant delete on public.model_rooms to authenticated;
 grant usage on sequence public.model_rooms_order_seq to authenticated;
 
 -- 코드에 있던 모델룸 8개 - 크기·가구는 당시 값 그대로
