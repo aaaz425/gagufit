@@ -25,7 +25,6 @@ import { useProducts } from "@gagufit/api";
 import { FURNITURE_COLORS, FURNITURE_PRESETS, presetOf } from "@gagufit/data";
 import {
   ExternalLink,
-  LoaderCircle,
   RotateCw,
   TriangleAlert,
 } from "lucide-react";
@@ -55,6 +54,8 @@ import { useIsModelEditor } from "../source";
 import { useEditor, useRoom, warningsOf, type Selection } from "../store";
 import { NumberField, SectionTitle, Segment, TOUCH_44 } from "../ui";
 import { OpeningIcon } from "./RoomPanel";
+import { Meta } from "@/site/Meta";
+import { Spinner } from "@/site/Spinner";
 
 /** 선택한 가구·문·창문 속성 */
 export function PropertiesPanel({
@@ -89,7 +90,7 @@ function Header({
 }: {
   icon: ReactNode;
   title: string;
-  subtitle?: string;
+  subtitle?: ReactNode;
 }) {
   return (
     <div className="flex items-center gap-3">
@@ -167,7 +168,11 @@ function OpeningInfo({ opening: o }: { opening: Opening }) {
           </span>
         }
         title={OPENING_LABELS[o.kind]}
-        subtitle={`${o.kind === "window" ? "창문" : "문"} · ${wallLabel(o.wall)}`}
+        subtitle={
+          <Meta
+            items={[o.kind === "window" ? "창문" : "문", wallLabel(o.wall)]}
+          />
+        }
       />
       <Facts
         rows={[
@@ -188,8 +193,7 @@ function ProductOffers({ productId }: { productId: string }) {
   if (isPending) {
     return (
       <div className="flex h-11 items-center justify-center gap-2 rounded-md border border-border bg-surface text-xs text-ink-muted">
-        <LoaderCircle size={16} className="animate-spin" aria-hidden />
-        <span role="status">불러오는 중이에요</span>
+        <Spinner />
       </div>
     );
   }
@@ -595,7 +599,11 @@ function OpeningProps({
           </span>
         }
         title={OPENING_LABELS[o.kind]}
-        subtitle={`${o.kind === "window" ? "창문" : "문"} · ${wallLabel(o.wall)}`}
+        subtitle={
+          <Meta
+            items={[o.kind === "window" ? "창문" : "문", wallLabel(o.wall)]}
+          />
+        }
       />
       {o.kind !== "window" && (
         <>

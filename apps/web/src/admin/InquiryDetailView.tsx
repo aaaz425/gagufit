@@ -19,6 +19,8 @@ import {
 } from "@/inquiry/shared";
 import { useEditor } from "@/editor/store";
 import { BUTTON_PRIMARY } from "@/rooms/Modal";
+import { Spinner } from "@/site/Spinner";
+import { Meta } from "@/site/Meta";
 
 /** /admin/inquiries/[id] - 문의 전문과 답변 작성·수정 */
 export function InquiryDetailView({ id }: { id: string }) {
@@ -39,7 +41,7 @@ export function InquiryDetailView({ id }: { id: string }) {
         문의 목록
       </Link>
       {query.isPending ? (
-        <p className="text-sm text-ink-muted">불러오는 중</p>
+        <Spinner />
       ) : query.isError ? (
         <p role="alert" className="text-sm text-danger">
           불러오지 못했어요
@@ -73,7 +75,7 @@ function Detail({ inquiry: i, back }: { inquiry: AdminInquiry; back: string }) {
           <InquiryStatusBadge status={i.status} />
         </div>
         <p className="text-sm text-ink-muted">
-          {i.nickname ?? "-"} · {formatTimestamp(i.createdAt)}
+          <Meta items={[i.nickname ?? "-", formatTimestamp(i.createdAt)]} />
         </p>
       </header>
       <p className="text-base break-words whitespace-pre-wrap">{i.body}</p>

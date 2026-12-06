@@ -33,6 +33,7 @@ import {
   ModalActions,
   ModalCancel,
 } from "@/rooms/Modal";
+import { Spinner } from "@/site/Spinner";
 
 const presetOfBase = (base: string) => {
   const id = currentPresetId(base);
@@ -119,7 +120,7 @@ export function ProductsTab() {
         </button>
       </div>
       {products.isPending ? (
-        <p className="text-sm text-ink-muted">불러오는 중</p>
+        <Spinner />
       ) : products.isError ? (
         <p role="alert" className="text-sm text-danger">
           불러오지 못했어요

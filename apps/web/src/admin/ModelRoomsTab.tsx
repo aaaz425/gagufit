@@ -31,6 +31,7 @@ import {
 } from "@/rooms/Modal";
 import { Field } from "./Field";
 import { CELL, NUM, Table, TEXT_BUTTON } from "./table";
+import { Spinner } from "@/site/Spinner";
 
 /** 숫자 외 입력은 지움 */
 const digits = (v: string) => v.replace(/\D/g, "");
@@ -65,7 +66,7 @@ export function ModelRoomsTab() {
         </button>
       </div>
       {models.isPending ? (
-        <p className="text-sm text-ink-muted">불러오는 중</p>
+        <Spinner />
       ) : models.isError ? (
         <p role="alert" className="text-sm text-danger">
           불러오지 못했어요

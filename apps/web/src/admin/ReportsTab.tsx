@@ -16,6 +16,7 @@ import { ResolveActions } from "./ResolveActions";
 import { CELL, NUM, Table } from "./table";
 import { Pagination, parsePage } from "@/site/Pagination";
 import { adminHref, oneOf } from "./url";
+import { Spinner } from "@/site/Spinner";
 
 const KINDS = ["post", "comment"] as const;
 // 주소에 없으면 open(미처리), all은 필터 없음
@@ -74,7 +75,7 @@ export function ReportsTab() {
         />
       </div>
       {reports.isPending ? (
-        <p className="text-sm text-ink-muted">불러오는 중</p>
+        <Spinner />
       ) : reports.isError ? (
         <p role="alert" className="text-sm text-danger">
           불러오지 못했어요

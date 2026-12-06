@@ -18,6 +18,7 @@ import { PAGE_LIST } from "@/site/pageWidth";
 import { BUTTON_SECONDARY } from "./Modal";
 import { ModelRoomMeta } from "./ModelRoomMeta";
 import { RoomThumb } from "./RoomThumb";
+import { Spinner } from "@/site/Spinner";
 
 /** 구간(?r=)·태그(?t=)는 쿼리에 둠 - 상세에서 돌아와도 같은 필터 */
 export function ModelRoomList() {
@@ -86,7 +87,7 @@ export function ModelRoomList() {
         </div>
 
         {models.isPending ? (
-          <p className="text-sm text-ink-muted">불러오는 중</p>
+          <Spinner />
         ) : models.isError ? (
           <p role="alert" className="text-sm text-danger">
             불러오지 못했어요

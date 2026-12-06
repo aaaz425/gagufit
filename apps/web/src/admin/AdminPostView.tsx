@@ -9,6 +9,8 @@ import { useEffect, useRef } from "react";
 import { RoomViewer } from "@/share/RoomViewer";
 import { KindBadge, StatusBadges } from "./ReportBadges";
 import { ResolveActions } from "./ResolveActions";
+import { Spinner } from "@/site/Spinner";
+import { Meta } from "@/site/Meta";
 
 /** /admin/posts/[id] - 신고 확인용 원문, 숨김·삭제 처리된 댓글도 보여 주고 각각 처리 */
 export function AdminPostView({ id }: { id: string }) {
@@ -30,7 +32,7 @@ export function AdminPostView({ id }: { id: string }) {
         신고 목록
       </Link>
       {query.isPending ? (
-        <p className="text-sm text-ink-muted">불러오는 중</p>
+        <Spinner />
       ) : query.isError ? (
         <p role="alert" className="text-sm text-danger">
           불러오지 못했어요
@@ -56,8 +58,12 @@ export function AdminPostView({ id }: { id: string }) {
               {query.data.post.title}
             </h1>
             <p className="text-sm text-ink-muted">
-              {query.data.post.nickname ?? "-"} ·{" "}
-              {formatTimestamp(query.data.post.createdAt)}
+              <Meta
+                items={[
+                  query.data.post.nickname ?? "-",
+                  formatTimestamp(query.data.post.createdAt),
+                ]}
+              />
             </p>
             <div>
               <ResolveActions
