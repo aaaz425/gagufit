@@ -62,11 +62,13 @@ export function Editor({ roomId }: { roomId: string }) {
     load(restore ? backup.room : record.room);
     if (notifyConflict.current) {
       notifyConflict.current = false;
-      showToast({ message: "다른 곳에서 바뀐 내용을 불러왔어요" });
+      showToast({
+        message: "다른 곳에서 바뀐 내용을 불러왔어요",
+        tone: "warning",
+      });
     } else if (restore)
       showToast({
         message: "저장하지 못한 변경을 되살렸어요",
-        tone: "warning",
       });
     else {
       const message = takeCarriedToast(roomId);

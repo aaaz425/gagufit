@@ -6,7 +6,6 @@ colors:
   primary: "#0B7D61"
   primary-hover: "#096A52"
   primary-soft: "#E6F4EF"
-  primary-inverse: "#7FD6B9"
   ink: "#1F2328"
   ink-muted: "#5B616E"
   ink-subtle: "#8A909C"
@@ -75,14 +74,13 @@ shadow:
 
 ## 색
 
-- `primary` - 주요 버튼, 선택된 가구 외곽선, 활성 탭, 링크
+- `primary` - 주요 버튼, 선택된 가구 외곽선, 활성 탭, 링크, 보통 토스트 바탕(흰 글자 5.1:1)
 - `primary-soft` - 선택 항목 배경, 활성 칩
-- `primary-inverse` - 어두운 바탕 위 동작 글자, `ink` 위 9.2:1
 - `ink` 본문, `ink-muted` 보조 문구·저장 상태, `ink-subtle` 비활성·placeholder 전용
 - `canvas` 기본 배경, `surface` 패널·카드 영역 구분, `border` 구분선
-- `danger` - 겹침·벽 밖 이탈 경고, 삭제
+- `danger` - 겹침·벽 밖 이탈 경고, 삭제, 오류 토스트 바탕(흰 글자 5.3:1)
   - 경고 외의 장식에 빨간 계열 금지 - 경고가 묻힘
-- `warning` - 노랑 토스트 바탕, `ink` 글자 11:1
+- `warning` - 토스트 바탕 전용(`caution`과 구분), `ink` 글자 10:1
 - `caution` - 약한 경고(가구 앞쪽 막힘), 흰 바탕 5.5:1·`caution-soft` 위 4.9:1
 - `scene-*` - 2D 탑뷰·3D 씬 기본색
   - 3D는 three.js 재질에 같은 값 사용 - 웹 코드 상수로 공유
@@ -140,7 +138,7 @@ shadow:
 - 메뉴 - `canvas` + `border` + `floating`, 항목 40px, 삭제만 `danger`
 - 토스트 - 종류별 바탕, 화면 아래 가운데, 동작 글자는 본문색 굵게 밑줄
   - 보통(기본) - `primary` 바탕 흰 글자
-  - 경고 - `warning` 바탕 `ink` 글자, 막힌 동작·되살림 등 실패는 아닌 안내
+  - 경고 - `warning` 바탕 `ink` 글자, 막힌 동작·충돌 등 실패는 아닌 안내
   - 오류 - `danger` 바탕 흰 글자, 저장·공유 등 실패
   - 안내용은 동작 없이 문구만(길게 누르기 안내)
 - 확인 모달 - 제목에 대상 이름, 결과 한 줄, 오른쪽 취소·확인, 지우기는 `danger`
@@ -161,11 +159,12 @@ shadow:
   - 누를 수 있는 요소 `pointer`, disabled·`aria-disabled` `not-allowed`
     - 예외 - 눌러서 이유를 안내하는 unavailable 옵션은 `pointer`
   - focus-visible - `primary` 2px 외곽선, 간격 2px
+    - 예외 - 토스트 동작은 `primary`·`danger` 바탕에서 안 보여 글자색 외곽선
 - hover - 배경 `surface`(primary 버튼 `primary-hover`, 삭제 `danger-soft`), 배경 없는 글자는 `ink`로
   - tonal - `primary` 배경 흰 글자
   - 토글 - 켜짐 `primary-hover`, 꺼짐 `primary-soft`
   - danger 버튼 - `danger-soft` 배경 `danger` 글자
-  - 어두운 바탕(토스트) 위 동작 - `canvas` 10% 배경
+  - 토스트 동작 - `ink` 15% 배경, 세 바탕 모두 글자 4.5:1 이상
 - disabled - `surface` 배경 `ink-subtle` 글자, hover 효과 없음
 - 2D 평면 커서
 

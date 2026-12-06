@@ -6,7 +6,7 @@ import { useEditor } from "./store";
 
 const TOAST_MS = 4000;
 
-// 바탕별 글자 대비 4.5:1 이상 - 동작 버튼은 글자색을 그대로 따름
+// 바탕별 글자 대비 4.5:1 이상
 const TONE_CLASS = {
   default: "bg-primary text-white",
   warning: "bg-warning text-ink",
@@ -41,7 +41,7 @@ export function Toast({ bottom }: { bottom: number }) {
         <button
           type="button"
           onClick={undo}
-          className="h-11 rounded-sm px-2 font-bold underline hover:bg-canvas/20"
+          className="h-11 rounded-sm px-2 font-bold underline outline-current hover:bg-ink/15"
         >
           실행 취소
         </button>
