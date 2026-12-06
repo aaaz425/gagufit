@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePresence } from "@/motion";
 import { QuoteBody } from "../QuotePanel";
 import { ShareBody } from "../ShareControl";
@@ -18,6 +18,26 @@ export function MobileSheet({ roomId }: { roomId: string | null }) {
   const [kept, setKept] = useState(current);
   if (current && current !== kept) setKept(current);
   const { mounted, exiting } = usePresence(current !== null);
+  const section = useRef<HTMLElement>(null);
+  const isOpen = current !== null;
+
+  // 열면 시트로 포커스, Esc·닫힘이면 연 버튼으로 복귀
+  useEffect(() => {
+    if (!isOpen) return;
+    const from = document.activeElement;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSheet(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      if (from instanceof HTMLElement && from.isConnected) from.focus();
+    };
+  }, [isOpen, setSheet]);
+  useEffect(() => {
+    if (isOpen && !section.current?.contains(document.activeElement))
+      section.current?.focus();
+  }, [isOpen, mounted]);
   const sheet = current ?? kept;
   // 속성 시트는 선택이 풀리며 내용이 비므로 퇴장 없이 닫음
   if (!mounted || !sheet || (!current && sheet === "props")) return null;
@@ -57,6 +77,8 @@ export function MobileSheet({ roomId }: { roomId: string | null }) {
         onClick={close}
       />
       <section
+        ref={section}
+        tabIndex={-1}
         role="dialog"
         aria-modal
         aria-label={
@@ -67,7 +89,7 @@ export function MobileSheet({ roomId }: { roomId: string | null }) {
               : undefined
         }
         data-exiting={exit}
-        className={`motion-sheet relative flex max-h-[72dvh] flex-col gap-4 rounded-t-lg bg-canvas px-4 pb-[max(24px,env(safe-area-inset-bottom))] ${
+        className={`motion-sheet relative flex max-h-[72dvh] flex-col gap-4 rounded-t-lg bg-canvas px-4 pb-[max(24px,env(safe-area-inset-bottom))] outline-none ${
           // 검색 결과 수에 따라 시트 높이가 흔들리지 않게
           sheet === "furniture" ? "h-[64dvh]" : ""
         }`}
