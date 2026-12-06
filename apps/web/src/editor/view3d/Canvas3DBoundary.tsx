@@ -1,6 +1,7 @@
 "use client";
 
 import { Component, type ReactNode } from "react";
+import { useEditor } from "../store";
 
 /** 3D가 깨져도(WebGL 미지원·렌더 오류) 편집기·2D는 유지 */
 export class Canvas3DBoundary extends Component<
@@ -11,6 +12,12 @@ export class Canvas3DBoundary extends Component<
 
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+
+  componentDidCatch() {
+    useEditor
+      .getState()
+      .showToast({ message: "3D를 표시할 수 없어요", tone: "error" });
   }
 
   render() {
