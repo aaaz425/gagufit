@@ -1,12 +1,12 @@
 "use client";
 
 import { useAccount } from "@gagufit/api";
-import { Armchair } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { LoginModal } from "@/auth/LoginModal";
 import { Container } from "./Container";
+import { SiteLogo } from "./SiteLogo";
 
 const LINKS = [
   { href: "/rooms", label: "마이룸" },
@@ -23,15 +23,7 @@ export function SiteNav() {
   return (
     <header className="border-b border-border bg-canvas">
       <Container className="flex h-14 items-center justify-between">
-        <Link
-          href="/"
-          className="flex items-center gap-2 text-lg font-extrabold text-ink"
-        >
-          <span className="flex size-8 items-center justify-center rounded-sm bg-primary text-white">
-            <Armchair size={20} aria-hidden />
-          </span>
-          <span className="max-[450px]:sr-only">gagufit</span>
-        </Link>
+        <SiteLogo />
         <nav aria-label="주 메뉴" className="flex items-center">
           {LINKS.map((link, i) => {
             const current =
