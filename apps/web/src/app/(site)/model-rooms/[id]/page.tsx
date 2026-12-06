@@ -11,7 +11,7 @@ export async function generateMetadata({
 }: PageProps<"/model-rooms/[id]">): Promise<Metadata> {
   const { id } = await params;
   const model = await loadModelRoom(id);
-  return { title: model ? `${model.pyeong}평 ${model.name}` : "모델룸" };
+  return { title: model?.name ?? "모델룸" };
 }
 
 export default async function ModelRoomPage({
