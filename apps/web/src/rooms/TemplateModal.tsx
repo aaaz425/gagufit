@@ -130,6 +130,7 @@ export function TemplateModal({ onClose }: { onClose: () => void }) {
           <ModalCancel disabled={busy} />
           <button
             type="button"
+            autoFocus
             onClick={start}
             disabled={busy}
             className={`${BUTTON_PRIMARY} gap-2`}

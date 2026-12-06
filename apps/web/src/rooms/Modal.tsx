@@ -6,6 +6,8 @@ import {
   useContext,
   useEffect,
   useId,
+  useRef,
+  useState,
   type ReactNode,
 } from "react";
 import { useExit } from "@/motion";
@@ -14,7 +16,11 @@ import { useExit } from "@/motion";
 const CloseContext = createContext<() => void>(() => {});
 export const useModalClose = () => useContext(CloseContext);
 
-/** 딤 + 가운데 창 - Esc·딤 누르면 닫힘, fullOnMobile이면 모바일에서 전체 화면 */
+const FOCUSABLE =
+  'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
+/** 딤 + 가운데 창 - Esc·딤 누르면 닫힘, fullOnMobile이면 모바일에서 전체 화면
+ *  열면 첫 입력칸(없으면 창)에 포커스, Tab은 창 안에서만, 닫히면 연 요소로 복귀 */
 export function Modal({
   title,
   onClose,
@@ -35,10 +41,47 @@ export function Modal({
     if (!locked) exitNow();
   }, [locked, exitNow]);
   const exit = exiting || undefined;
+  const dialog = useRef<HTMLDivElement>(null);
+  // 자식 autoFocus보다 먼저 읽어야 해서 렌더 중에 잡음
+  const [opener] = useState(() =>
+    typeof document === "undefined" ? null : document.activeElement,
+  );
+
+  useEffect(() => {
+    const box = dialog.current;
+    if (box && !box.contains(document.activeElement)) {
+      (box.querySelector<HTMLElement>("input,textarea,select") ?? box).focus();
+    }
+    return () => {
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+    };
+  }, [opener]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
+      if (e.key !== "Tab" || !dialog.current) return;
+      const items = [
+        ...dialog.current.querySelectorAll<HTMLElement>(FOCUSABLE),
+      ];
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (
+        !first ||
+        active === dialog.current ||
+        !dialog.current.contains(active)
+      ) {
+        // 창 자체(또는 밖)에 있으면 안쪽 끝으로
+        e.preventDefault();
+        (e.shiftKey ? last : first)?.focus();
+      } else if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -56,11 +99,13 @@ export function Modal({
         }}
       >
         <div
+          ref={dialog}
+          tabIndex={-1}
           role="dialog"
           aria-modal
           aria-labelledby={titleId}
           data-exiting={exit}
-          className={`motion-pop flex flex-col bg-canvas shadow-floating ${
+          className={`motion-pop flex flex-col bg-canvas shadow-floating outline-none ${
             fullOnMobile
               ? "h-dvh w-full md:h-auto md:max-h-[90dvh] md:max-w-[560px] md:rounded-lg"
               : "w-full max-w-[400px] rounded-lg"

@@ -100,6 +100,7 @@ export function HandoffModal({
               },
             })
           }
+          autoFocus
           className={`${BUTTON_PRIMARY} gap-2`}
         >
           {claim.isPending && (

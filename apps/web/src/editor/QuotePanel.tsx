@@ -10,8 +10,9 @@ import {
 } from "@gagufit/core";
 import { FURNITURE_COLORS, presetOf } from "@gagufit/data";
 import { ChevronDown, LoaderCircle, Receipt } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { usePresence } from "@/motion";
+import { usePopup } from "@/popup";
 import { placedName, strongestTone, warningBadgeLabel } from "./labels";
 import { FurnitureThumb } from "./plan/FurnitureSymbol";
 import { useEditor, useRoom } from "./store";
@@ -100,6 +101,8 @@ export function QuoteButton({
   );
 }
 
+const QUOTE_FOCUS = "button:not([disabled]),a[href]";
+
 function QuotePopover({
   exiting,
   onClose,
@@ -107,27 +110,16 @@ function QuotePopover({
   exiting: boolean;
   onClose: () => void;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    // 알약까지 포함한 부모 기준 - 알약 누름은 알약이 처리
-    const area = ref.current?.parentElement;
-    const onPointer = (e: PointerEvent) => {
-      if (area && !area.contains(e.target as Node)) onClose();
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [onClose]);
+  const popupRef = usePopup<HTMLDivElement>(
+    !exiting,
+    true,
+    onClose,
+    QUOTE_FOCUS,
+  );
 
   return (
     <div
-      ref={ref}
+      ref={popupRef}
       role="dialog"
       aria-label="견적"
       data-exiting={exiting || undefined}
