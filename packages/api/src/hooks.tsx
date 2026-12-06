@@ -8,6 +8,16 @@ import {
 } from "@tanstack/react-query";
 import { createContext, useContext, type ReactNode } from "react";
 import type { ApiClient } from "./client";
+import { isAdmin } from "./admin";
+import {
+  listAllModelRooms,
+  listModelRooms,
+  overwriteModelRoom,
+  registerModelRoom,
+  updateModelRoom,
+  type ModelRoomFields,
+  type ModelRoomInput,
+} from "./model-rooms";
 import { listProducts } from "./products";
 import { createRoom, deleteRoom, getRoom, listRooms, saveRoom } from "./rooms";
 import {
@@ -77,6 +87,11 @@ export const roomKeys = {
 
 export const inquiryKeys = {
   mine: ["inquiries", "mine"] as const,
+};
+
+export const modelRoomKeys = {
+  list: ["model-rooms", "list"] as const,
+  all: ["model-rooms", "all"] as const,
 };
 
 export const accountKey = ["auth", "account"] as const;
@@ -625,5 +640,73 @@ export function useAnswerInquiry(id: string) {
         qc.invalidateQueries({ queryKey: ["admin", "inquiries"] }),
         qc.invalidateQueries({ queryKey: inquiryKeys.mine }),
       ]),
+  });
+}
+
+export function useModelRooms() {
+  const client = useClient();
+  return useQuery({
+    queryKey: modelRoomKeys.list,
+    queryFn: () => listModelRooms(client),
+  });
+}
+
+// 비공개 포함 - 관리자가 아니면 공개된 것만 옴
+export function useAdminModelRooms() {
+  const client = useClient();
+  return useQuery({
+    queryKey: modelRoomKeys.all,
+    queryFn: () => listAllModelRooms(client),
+  });
+}
+
+// 관리자 화면 표시용 - 세션 동안 한 번만 확인, 실패하면 아님
+export function useIsAdmin() {
+  const client = useClient();
+  return useQuery({
+    queryKey: ["admin", "me"],
+    queryFn: async () => {
+      await ensureSession(client);
+      return isAdmin(client);
+    },
+    staleTime: Infinity,
+  });
+}
+
+const refreshModelRooms = (qc: ReturnType<typeof useQueryClient>) =>
+  qc.invalidateQueries({ queryKey: ["model-rooms"] });
+
+export function useRegisterModelRoom() {
+  const client = useClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ input, room }: { input: ModelRoomInput; room: Room }) =>
+      registerModelRoom(client, input, room),
+    onSuccess: () => refreshModelRooms(qc),
+  });
+}
+
+export function useOverwriteModelRoom() {
+  const client = useClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, room }: { id: string; room: Room }) =>
+      overwriteModelRoom(client, id, room),
+    onSuccess: () => refreshModelRooms(qc),
+  });
+}
+
+export function useUpdateModelRoom() {
+  const client = useClient();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      fields,
+    }: {
+      id: string;
+      fields: Partial<ModelRoomFields>;
+    }) => updateModelRoom(client, id, fields),
+    onSuccess: () => refreshModelRooms(qc),
   });
 }

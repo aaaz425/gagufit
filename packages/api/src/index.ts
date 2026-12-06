@@ -108,3 +108,17 @@ export {
   useCreateInquiry,
   useMyInquiries,
 } from "./hooks";
+export {
+  MODEL_ROOM_LIMITS,
+  type ModelRoom,
+  type ModelRoomFields,
+  type ModelRoomInput,
+} from "./model-rooms";
+export {
+  useAdminModelRooms,
+  useIsAdmin,
+  useModelRooms,
+  useOverwriteModelRoom,
+  useRegisterModelRoom,
+  useUpdateModelRoom,
+} from "./hooks";

@@ -2,3 +2,4 @@
 export { createApiClient, type ApiClient } from "./client";
 export { getSharedRoom } from "./shares";
 export { ACCESS_TOKEN_COOKIE, isAdminToken } from "./admin";
+export { getModelRoom, type ModelRoom } from "./model-rooms";

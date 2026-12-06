@@ -1,0 +1,177 @@
+import { CURRENT_SCHEMA_VERSION, migrate, type Room } from "@gagufit/core";
+import type { ApiClient } from "./client";
+
+export type ModelRoom = {
+  id: string;
+  name: string;
+  /** 정수 평 */
+  pyeong: number;
+  tags: string[];
+  description: string;
+  /** 작은 순서가 앞 */
+  sortOrder: number;
+  published: boolean;
+  /** 이름은 "N평 이름"으로 만듦 - 시작하면 내 방 이름이 됨 */
+  room: Room;
+};
+
+/** 방 데이터를 뺀 수정 가능한 값 */
+export type ModelRoomFields = Pick<
+  ModelRoom,
+  "name" | "pyeong" | "tags" | "description" | "sortOrder" | "published"
+>;
+
+export type ModelRoomInput = Omit<ModelRoomFields, "sortOrder" | "published">;
+
+export const MODEL_ROOM_LIMITS = {
+  name: 30,
+  description: 100,
+  tags: 10,
+  tag: 20,
+} as const;
+
+const COLUMNS =
+  "id, name, pyeong, tags, description, sort_order, published, data";
+
+type Row = {
+  id: string;
+  name: string;
+  pyeong: number;
+  tags: string[];
+  description: string;
+  sort_order: number;
+  published: boolean;
+  data: unknown;
+};
+
+const toModelRoom = (r: Row): ModelRoom => ({
+  id: r.id,
+  name: r.name,
+  pyeong: r.pyeong,
+  tags: r.tags,
+  description: r.description,
+  sortOrder: r.sort_order,
+  published: r.published,
+  room: { ...migrate(r.data).room, name: `${r.pyeong}평 ${r.name}` },
+});
+
+// 사용자 입력가는 개인 값이라 뺌
+const toSaved = (room: Room) => ({
+  schemaVersion: CURRENT_SCHEMA_VERSION,
+  room: {
+    ...room,
+    furniture: room.furniture.map((f) => {
+      const copy = { ...f };
+      delete copy.price;
+      return copy;
+    }),
+  },
+});
+
+// 못 여는 방 하나가 목록 전체를 막지 않게 뺌
+const parseRows = (rows: Row[]) =>
+  rows.flatMap((r) => {
+    try {
+      return [toModelRoom(r)];
+    } catch {
+      return [];
+    }
+  });
+
+/** 공개된 모델룸 - 관리자가 불러도 비공개는 뺌, 로그인 없이 가능 */
+export async function listModelRooms(client: ApiClient): Promise<ModelRoom[]> {
+  const { data, error } = await client
+    .from("model_rooms")
+    .select(COLUMNS)
+    .eq("published", true)
+    .order("sort_order")
+    .order("id");
+  if (error) throw error;
+  return parseRows(data);
+}
+
+/** 비공개 포함 - 관리자만 비공개가 보임 */
+export async function listAllModelRooms(
+  client: ApiClient,
+): Promise<ModelRoom[]> {
+  const { data, error } = await client
+    .from("model_rooms")
+    .select(COLUMNS)
+    .order("sort_order")
+    .order("id");
+  if (error) throw error;
+  return parseRows(data);
+}
+
+/** 없거나 비공개면 null, 로그인 없이 가능 */
+export async function getModelRoom(
+  client: ApiClient,
+  id: string,
+): Promise<ModelRoom | null> {
+  const { data, error } = await client
+    .from("model_rooms")
+    .select(COLUMNS)
+    .eq("id", id)
+    .eq("published", true)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? toModelRoom(data) : null;
+}
+
+/** 새로 등록 - 공개 상태로 맨 뒤에 놓고 id를 돌려줌 */
+export async function registerModelRoom(
+  client: ApiClient,
+  input: ModelRoomInput,
+  room: Room,
+): Promise<string> {
+  const { data, error } = await client
+    .from("model_rooms")
+    .insert({
+      name: input.name.trim(),
+      pyeong: input.pyeong,
+      tags: input.tags,
+      description: input.description.trim(),
+      data: toSaved(room),
+    })
+    .select("id")
+    .single();
+  if (error) throw error;
+  return data.id;
+}
+
+/** 방 데이터만 바꿈 - 이름·평형 등은 그대로 */
+export async function overwriteModelRoom(
+  client: ApiClient,
+  id: string,
+  room: Room,
+): Promise<void> {
+  const { data, error } = await client
+    .from("model_rooms")
+    .update({ data: toSaved(room) })
+    .eq("id", id)
+    .select("id");
+  if (error) throw error;
+  if (data.length === 0) throw new Error("model room not found");
+}
+
+export async function updateModelRoom(
+  client: ApiClient,
+  id: string,
+  fields: Partial<ModelRoomFields>,
+): Promise<void> {
+  const { name, pyeong, tags, description, sortOrder, published } = fields;
+  const { data, error } = await client
+    .from("model_rooms")
+    .update({
+      name: name?.trim(),
+      pyeong,
+      tags,
+      description: description?.trim(),
+      sort_order: sortOrder,
+      published,
+    })
+    .eq("id", id)
+    .select("id");
+  if (error) throw error;
+  if (data.length === 0) throw new Error("model room not found");
+}
