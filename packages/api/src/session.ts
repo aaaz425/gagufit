@@ -1,3 +1,4 @@
+import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import type { ApiClient } from "./client";
 
 const pending = new WeakMap<ApiClient, Promise<void>>();
@@ -19,7 +20,9 @@ const checked = new WeakSet<ApiClient>();
 async function isStaleSession(client: ApiClient): Promise<boolean> {
   if (checked.has(client)) return false;
   const { error } = await client.auth.getUser();
-  if (error?.code === "user_not_found") return true;
+  // session_not_found는 auth-js가 로컬 세션을 지우고 AuthSessionMissingError로 돌려줌
+  if (error?.code === "user_not_found" || isAuthSessionMissingError(error))
+    return true;
   if (!error) checked.add(client);
   return false;
 }
@@ -32,4 +35,5 @@ async function signIn(client: ApiClient): Promise<void> {
   }
   const { error } = await client.auth.signInAnonymously();
   if (error) throw error;
+  checked.add(client);
 }

@@ -4,7 +4,11 @@ import { ensureSession } from "./session";
 
 function fakeClient(
   hasSession: boolean,
-  userError: { code: string } | null = null,
+  userError: {
+    code?: string;
+    name?: string;
+    __isAuthError?: boolean;
+  } | null = null,
 ) {
   const signInAnonymously = vi.fn(async () => ({ error: null }));
   const signOut = vi.fn(async () => ({ error: null }));
@@ -48,5 +52,14 @@ describe("ensureSession", () => {
     await ensureSession(client);
     expect(signOut).not.toHaveBeenCalled();
     expect(signInAnonymously).not.toHaveBeenCalled();
+  });
+
+  it("세션이 이미 사라진 오류도 새 익명 세션", async () => {
+    const { client, signInAnonymously } = fakeClient(true, {
+      __isAuthError: true,
+      name: "AuthSessionMissingError",
+    });
+    await ensureSession(client);
+    expect(signInAnonymously).toHaveBeenCalledTimes(1);
   });
 });
