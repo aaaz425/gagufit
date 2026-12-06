@@ -1,6 +1,11 @@
 "use client";
 
-import { useProducts, useRoomQuery, type RoomRecord } from "@gagufit/api";
+import {
+  useProducts,
+  useRoomQuery,
+  type RoomRecord,
+  type RoomSource,
+} from "@gagufit/api";
 import { CloudOff, SearchX } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -15,6 +20,11 @@ import { MobileBottom } from "./panels/MobileBottom";
 import { MobileSheet } from "./panels/MobileSheet";
 import { PlanCanvas } from "./plan/PlanCanvas";
 import { readBackup } from "./save-backup";
+import {
+  EditorSourceContext,
+  MODEL_ROOMS_ADMIN_HREF,
+  useEditorSource,
+} from "./source";
 import { useEditor } from "./store";
 import { Toast } from "./Toast";
 import { takeCarriedToast } from "./carriedToast";
@@ -36,10 +46,24 @@ export function useIsDesktop() {
   );
 }
 
-export function Editor({ roomId }: { roomId: string }) {
+export function Editor({
+  roomId,
+  source = "room",
+}: {
+  roomId: string;
+  source?: RoomSource;
+}) {
+  return (
+    <EditorSourceContext value={source}>
+      <EditorLoader roomId={roomId} />
+    </EditorSourceContext>
+  );
+}
+
+function EditorLoader({ roomId }: { roomId: string }) {
   const load = useEditor((s) => s.load);
   const showToast = useEditor((s) => s.showToast);
-  const query = useRoomQuery(roomId);
+  const query = useRoomQuery(roomId, useEditorSource());
   // 사이트 화면으로 나가면 실행 취소 토스트가 남지 않게 비움
   useEffect(() => () => useEditor.getState().showToast(null), []);
   // 방과 동시에 요청해 둠 - 상품 탭·링크는 방과 따로 채워짐
@@ -105,6 +129,7 @@ export function Editor({ roomId }: { roomId: string }) {
 }
 
 function LoadError({ onRetry }: { onRetry: () => void }) {
+  const model = useEditorSource() === "model";
   return (
     <main className="flex h-dvh flex-col items-center justify-center gap-3 bg-surface px-4 text-center">
       <span className="flex size-16 items-center justify-center rounded-full bg-canvas text-ink-muted shadow-raised">
@@ -116,10 +141,10 @@ function LoadError({ onRetry }: { onRetry: () => void }) {
       </p>
       <div className="flex gap-2">
         <Link
-          href="/rooms"
+          href={model ? MODEL_ROOMS_ADMIN_HREF : "/rooms"}
           className="flex h-11 items-center rounded-sm border border-border bg-canvas px-5 text-sm font-semibold text-ink"
         >
-          마이룸으로
+          {model ? "모델룸 관리로" : "마이룸으로"}
         </Link>
         <button
           type="button"
@@ -140,6 +165,7 @@ function NotFound({
   title?: string;
   description?: string;
 }) {
+  const model = useEditorSource() === "model";
   return (
     <main className="flex h-dvh flex-col items-center justify-center gap-3 bg-surface px-4 text-center">
       <span className="flex size-16 items-center justify-center rounded-full bg-canvas text-ink-muted shadow-raised">
@@ -148,10 +174,10 @@ function NotFound({
       <h1 className="text-lg font-bold text-ink">{title}</h1>
       <p className="max-w-[300px] text-sm text-ink-muted">{description}</p>
       <Link
-        href="/rooms"
+        href={model ? MODEL_ROOMS_ADMIN_HREF : "/rooms"}
         className="flex h-11 items-center rounded-sm bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover"
       >
-        마이룸으로
+        {model ? "모델룸 관리로" : "마이룸으로"}
       </Link>
     </main>
   );

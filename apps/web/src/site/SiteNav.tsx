@@ -1,6 +1,6 @@
 "use client";
 
-import { useAccount } from "@gagufit/api";
+import { useAccount, useIsAdmin } from "@gagufit/api";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -19,13 +19,16 @@ const LINKS = [
 export function SiteNav() {
   const pathname = usePathname();
   const account = useAccount();
+  const links = useIsAdmin().data
+    ? [...LINKS, { href: "/admin", label: "관리자" }]
+    : LINKS;
   const [loginOpen, setLoginOpen] = useState(false);
   return (
     <header className="border-b border-border bg-canvas">
       <Container className="flex h-14 items-center justify-between">
         <SiteLogo />
         <nav aria-label="주 메뉴" className="flex items-center">
-          {LINKS.map((link, i) => {
+          {links.map((link, i) => {
             const current =
               pathname === link.href || pathname.startsWith(`${link.href}/`);
             return (
