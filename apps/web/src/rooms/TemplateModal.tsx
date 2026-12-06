@@ -16,6 +16,7 @@ import { Chip } from "@/community/shared";
 import { BUTTON_PRIMARY, Modal, ModalActions, ModalCancel } from "./Modal";
 import { useEditor } from "@/editor/store";
 import { NumberField } from "@/editor/ui";
+import { Meta } from "@/site/Meta";
 import { RoomThumb } from "./RoomThumb";
 
 const CUSTOM = "custom";
@@ -114,8 +115,12 @@ export function TemplateModal({ onClose }: { onClose: () => void }) {
           <div className="flex flex-col gap-2">
             <p className="text-sm font-medium text-ink">{rangeNote}</p>
             <p className="text-xs text-ink-muted">
-              가로·세로 {ROOM_LIMITS.width.min}~{ROOM_LIMITS.width.max} cm ·
-              층고 {ROOM_LIMITS.height.min}~{ROOM_LIMITS.height.max} cm
+              <Meta
+                items={[
+                  `가로·세로 ${ROOM_LIMITS.width.min}~${ROOM_LIMITS.width.max} cm`,
+                  `층고 ${ROOM_LIMITS.height.min}~${ROOM_LIMITS.height.max} cm`,
+                ]}
+              />
             </p>
           </div>
         </div>
