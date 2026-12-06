@@ -1,30 +1,23 @@
 import { checkRoom } from "@gagufit/core";
 import { describe, expect, it } from "vitest";
 import { FURNITURE_PRESETS } from "./presets";
-import {
-  customRoom,
-  ROOM_TEMPLATES,
-  roomFromTemplate,
-  sizeFromPyeong,
-} from "./templates";
+import { customRoom } from "./templates";
 
-describe("방 템플릿", () => {
-  it("판정 경고 없음 - 빈 상태·문 반대쪽에 침대", () => {
-    for (const t of Object.values(ROOM_TEMPLATES)) {
-      const room = roomFromTemplate(t);
-      expect(checkRoom(room, FURNITURE_PRESETS)).toEqual([]);
+describe("방 만들기", () => {
+  it("현관문 있는 빈 방과 침대를 두어도 판정 경고 없음", () => {
+    const room = customRoom({ width: 330, depth: 450, height: 240 }, true);
+    expect(checkRoom(room, FURNITURE_PRESETS)).toEqual([]);
 
-      // 문은 아래 벽 - 침대는 위 벽 쪽 가운데
-      room.furniture.push({
-        id: "f1",
-        presetId: "bed",
-        position: { x: room.width / 2, y: 110 },
-        rotation: 0,
-        size: FURNITURE_PRESETS.bed.size,
-        color: "beige-fabric",
-      });
-      expect(checkRoom(room, FURNITURE_PRESETS)).toEqual([]);
-    }
+    // 문은 아래 벽 - 침대는 위 벽 쪽 가운데
+    room.furniture.push({
+      id: "f1",
+      presetId: "bed",
+      position: { x: room.width / 2, y: 110 },
+      rotation: 0,
+      size: FURNITURE_PRESETS.bed.size,
+      color: "beige-fabric",
+    });
+    expect(checkRoom(room, FURNITURE_PRESETS)).toEqual([]);
   });
 });
 
@@ -38,18 +31,7 @@ describe("가구 프리셋", () => {
   });
 });
 
-describe("평수 변환", () => {
-  it("3:4 비율, 10cm 단위", () => {
-    expect(sizeFromPyeong(5)).toEqual({ width: 350, depth: 470 });
-  });
-
-  it("0 이하는 최소값, 범위 밖은 제한값으로", () => {
-    expect(sizeFromPyeong(0)).toEqual({ width: 100, depth: 100 });
-    expect(sizeFromPyeong(1000)).toEqual({ width: 2000, depth: 2000 });
-  });
-});
-
-describe("직접 입력 방", () => {
+describe("방 크기 제한", () => {
   it("문 없이 제한 안으로 맞춤", () => {
     const room = customRoom({ width: 50, depth: 5000, height: 240 });
     expect(room).toMatchObject({ width: 100, depth: 2000, height: 240 });

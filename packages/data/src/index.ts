@@ -6,11 +6,12 @@ export {
   WALL_MATERIALS,
 } from "./materials";
 export { FURNITURE_PRESETS, presetOf } from "./presets";
+export { customRoom, roomFromTemplate } from "./templates";
 export {
-  customRoom,
-  ROOM_TEMPLATES,
-  roomFromTemplate,
-  sizeFromPyeong,
-} from "./templates";
+  floorAreaCm2,
+  SIZE_RANGES,
+  sizeRangeOf,
+  type SizeRangeId,
+} from "./size-ranges";
 export { MODEL_ROOM_TAGS } from "./model-room-tags";
 export { productsFromRows, type ProductRow } from "./products";
