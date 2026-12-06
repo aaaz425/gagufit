@@ -5,11 +5,14 @@ import {
   parsePyeong,
   parseTags,
   useAdminModelRooms,
+  useCreateModelRoom,
   useUpdateModelRoom,
   type ModelRoom,
 } from "@gagufit/api";
-import { LoaderCircle } from "lucide-react";
+import { customRoom, sizeFromPyeong } from "@gagufit/data";
+import { LoaderCircle, Plus } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FIELD } from "@/community/shared";
 import { useEditor } from "@/editor/store";
@@ -23,8 +26,12 @@ import {
 import { Field } from "./Field";
 import { CELL, NUM, Table, TEXT_BUTTON } from "./table";
 
+const editHref = (id: string) => `/admin/model-rooms/${id}/edit`;
+
 export function ModelRoomsTab() {
+  const router = useRouter();
   const models = useAdminModelRooms();
+  const create = useCreateModelRoom();
   const update = useUpdateModelRoom();
   const showToast = useEditor((s) => s.showToast);
   const [editing, setEditing] = useState<ModelRoom | null>(null);
@@ -37,76 +44,108 @@ export function ModelRoomsTab() {
       },
     );
 
-  if (models.isPending)
-    return <p className="text-sm text-ink-muted">불러오는 중</p>;
-  if (models.isError)
-    return (
-      <p role="alert" className="text-sm text-danger">
-        불러오지 못했어요
-      </p>
+  // 비공개로 빈 방을 만들고 바로 편집기로 - 이름·평형 등은 목록에서 고침
+  const add = () => {
+    const pyeong = 4;
+    const room = {
+      ...customRoom({ ...sizeFromPyeong(pyeong), height: 240 }),
+      name: "새 모델룸",
+    };
+    create.mutate(
+      { init: { name: "새 모델룸", pyeong }, room },
+      {
+        onSuccess: (id) => router.push(editHref(id)),
+        onError: () => showToast({ message: "만들지 못했어요", tone: "error" }),
+      },
     );
-  if (models.data.length === 0)
-    return (
-      <p className="text-sm text-ink-muted">
-        모델룸이 없어요. 편집기 공유 메뉴에서 등록해요
-      </p>
-    );
+  };
 
   return (
     <>
-      <Table head={["순서", "이름", "평형", "태그", "설명", "공개", ""]}>
-        {models.data.map((m) => (
-          <tr key={m.id}>
-            <td className={`${NUM} text-ink-muted`}>{m.sortOrder}</td>
-            <td className={`${CELL} max-w-[200px]`}>
-              {m.published ? (
-                <Link
-                  href={`/model-rooms/${m.id}`}
-                  className="block truncate font-medium text-ink hover:text-primary"
-                  title={m.name}
-                >
-                  {m.name}
-                </Link>
-              ) : (
-                <span
-                  className="block truncate font-medium text-ink-muted"
-                  title={m.name}
-                >
-                  {m.name}
+      <div className="flex">
+        <button
+          type="button"
+          onClick={add}
+          disabled={create.isPending || create.isSuccess}
+          className={`${BUTTON_PRIMARY} ml-auto gap-2`}
+        >
+          {create.isPending || create.isSuccess ? (
+            <LoaderCircle size={16} className="animate-spin" aria-hidden />
+          ) : (
+            <Plus size={16} aria-hidden />
+          )}
+          새 모델룸
+        </button>
+      </div>
+      {models.isPending ? (
+        <p className="text-sm text-ink-muted">불러오는 중</p>
+      ) : models.isError ? (
+        <p role="alert" className="text-sm text-danger">
+          불러오지 못했어요
+        </p>
+      ) : models.data.length === 0 ? (
+        <p className="text-sm text-ink-muted">모델룸이 없어요</p>
+      ) : (
+        <Table head={["순서", "이름", "평형", "태그", "설명", "공개", ""]}>
+          {models.data.map((m) => (
+            <tr key={m.id}>
+              <td className={`${NUM} text-ink-muted`}>{m.sortOrder}</td>
+              <td className={`${CELL} max-w-[200px]`}>
+                {m.published ? (
+                  <Link
+                    href={`/model-rooms/${m.id}`}
+                    className="block truncate font-medium text-ink hover:text-primary"
+                    title={m.name}
+                  >
+                    {m.name}
+                  </Link>
+                ) : (
+                  <span
+                    className="block truncate font-medium text-ink-muted"
+                    title={m.name}
+                  >
+                    {m.name}
+                  </span>
+                )}
+              </td>
+              <td className={NUM}>{m.pyeong}평</td>
+              <td className={`${CELL} max-w-[160px]`}>
+                <span className="block truncate" title={m.tags.join(", ")}>
+                  {m.tags.join(", ")}
                 </span>
-              )}
-            </td>
-            <td className={NUM}>{m.pyeong}평</td>
-            <td className={`${CELL} max-w-[160px]`}>
-              <span className="block truncate" title={m.tags.join(", ")}>
-                {m.tags.join(", ")}
-              </span>
-            </td>
-            <td className={`${CELL} max-w-[240px]`}>
-              <span className="block truncate" title={m.description}>
-                {m.description}
-              </span>
-            </td>
-            <td className={CELL}>
-              <Switch
-                on={m.published}
-                label={`${m.name} 공개`}
-                disabled={update.isPending}
-                onChange={() => togglePublished(m)}
-              />
-            </td>
-            <td className={`${CELL} text-right`}>
-              <button
-                type="button"
-                onClick={() => setEditing(m)}
-                className={`${TEXT_BUTTON} bg-primary-soft text-primary hover:bg-primary hover:text-white`}
-              >
-                수정
-              </button>
-            </td>
-          </tr>
-        ))}
-      </Table>
+              </td>
+              <td className={`${CELL} max-w-[240px]`}>
+                <span className="block truncate" title={m.description}>
+                  {m.description}
+                </span>
+              </td>
+              <td className={CELL}>
+                <Switch
+                  on={m.published}
+                  label={`${m.name} 공개`}
+                  disabled={update.isPending}
+                  onChange={() => togglePublished(m)}
+                />
+              </td>
+              <td className={`${CELL} text-right whitespace-nowrap`}>
+                <Link
+                  href={editHref(m.id)}
+                  className={`${TEXT_BUTTON} mr-2 inline-flex items-center bg-primary-soft text-primary hover:bg-primary hover:text-white`}
+                >
+                  배치 편집
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setEditing(m)}
+                  className={`${TEXT_BUTTON} bg-primary-soft text-primary hover:bg-primary hover:text-white`}
+                >
+                  수정
+                </button>
+              </td>
+            </tr>
+          ))}
+        </Table>
+      )}
       {editing && (
         <ModelRoomModal model={editing} onClose={() => setEditing(null)} />
       )}

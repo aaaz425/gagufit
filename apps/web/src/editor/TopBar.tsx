@@ -15,6 +15,7 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { usePresence } from "@/motion";
 import { strongestTone, warningBadgeLabel } from "./labels";
 import { QuoteButton } from "./QuotePanel";
+import { MODEL_ROOMS_ADMIN_HREF, useIsModelEditor } from "./source";
 import { SettingsPopover } from "./SettingsPopover";
 import { ShareButton } from "./ShareControl";
 import {
@@ -42,6 +43,7 @@ export function TopBar({
   const undo = useEditor((s) => s.undo);
   const redo = useEditor((s) => s.redo);
   const warnings = warningsOf(room);
+  const model = useIsModelEditor();
 
   return (
     <header
@@ -50,14 +52,20 @@ export function TopBar({
       }`}
     >
       <Link
-        href="/rooms"
-        aria-label="마이룸으로"
-        title="마이룸으로"
+        href={model ? MODEL_ROOMS_ADMIN_HREF : "/rooms"}
+        aria-label={model ? "모델룸 관리로" : "마이룸으로"}
+        title={model ? "모델룸 관리로" : "마이룸으로"}
         className="flex size-11 shrink-0 items-center justify-center rounded-sm text-ink hover:bg-surface"
       >
         <ChevronLeft size={compact ? 22 : 20} />
       </Link>
-      <RoomName />
+      {model ? (
+        <span className="h-11 min-w-0 truncate px-1 text-base leading-11 font-bold text-ink">
+          {room.name}
+        </span>
+      ) : (
+        <RoomName />
+      )}
       <SaveState compact={compact} />
       <div className="flex items-center">
         <IconButton
@@ -101,9 +109,9 @@ export function TopBar({
           )}
         </span>
       )}
-      <QuoteButton compact={compact} warnings={warnings} />
+      {!model && <QuoteButton compact={compact} warnings={warnings} />}
       {!compact && <ViewSwitch />}
-      <ShareButton roomId={roomId} compact={compact} />
+      {!model && <ShareButton roomId={roomId} compact={compact} />}
       <SettingsButton compact={compact} />
     </header>
   );
