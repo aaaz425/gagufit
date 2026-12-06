@@ -3,7 +3,7 @@
 import { MODEL_ROOMS, MODEL_ROOM_SIZES, type Pyeong } from "@gagufit/data";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Chip } from "@/community/shared";
+import { Chip, markFromList } from "@/community/shared";
 import { RoomThumb } from "./RoomThumb";
 
 const PYEONGS = Object.keys(MODEL_ROOM_SIZES).map(Number) as Pyeong[];
@@ -49,6 +49,7 @@ export function ModelRoomList() {
             <Link
               key={m.id}
               href={`/model-rooms/${m.id}`}
+              onClick={() => markFromList(m.id)}
               className="flex flex-col gap-3 rounded-md bg-canvas p-3 shadow-raised transition-shadow duration-(--duration-fast) ease-enter hover:shadow-floating"
             >
               <span className="block aspect-3/4 overflow-hidden rounded-sm bg-surface">

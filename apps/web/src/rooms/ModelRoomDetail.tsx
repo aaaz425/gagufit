@@ -5,6 +5,8 @@ import { roomFromTemplate, type ModelRoom } from "@gagufit/data";
 import { ChevronLeft, LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { takeFromList } from "@/community/shared";
 import { useEditor } from "@/editor/store";
 import { RoomViewer } from "@/share/RoomViewer";
 import { BUTTON_PRIMARY } from "./Modal";
@@ -16,6 +18,12 @@ export function ModelRoomDetail({ model }: { model: ModelRoom }) {
   const showToast = useEditor((s) => s.showToast);
 
   // 생성 성공 뒤에도 편집기로 이동하는 동안 유지
+  // 목록에서 왔으면 뒤로 링크가 브라우저 뒤로 가기와 같게 - 고른 평형 탭이 그대로
+  const fromList = useRef(false);
+  useEffect(() => {
+    if (takeFromList(model.id)) fromList.current = true;
+  }, [model.id]);
+
   const busy = create.isPending || create.isSuccess;
 
   const start = () =>
@@ -33,6 +41,11 @@ export function ModelRoomDetail({ model }: { model: ModelRoom }) {
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:px-10 md:py-10">
         <Link
           href={`/model-rooms?p=${model.pyeong}`}
+          onClick={(e) => {
+            if (!fromList.current) return;
+            e.preventDefault();
+            router.back();
+          }}
           className="-ml-2 flex h-11 w-fit items-center gap-1 rounded-sm px-2 text-sm font-medium text-ink-muted hover:text-ink"
         >
           <ChevronLeft size={20} aria-hidden />
