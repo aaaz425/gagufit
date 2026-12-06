@@ -11,6 +11,7 @@ import { Container } from "./Container";
 const LINKS = [
   { href: "/rooms", label: "마이룸" },
   { href: "/community", label: "쇼룸" },
+  { href: "/model-rooms", label: "모델룸" },
   { href: "/settings", label: "설정" },
 ];
 
@@ -29,7 +30,7 @@ export function SiteNav() {
           <span className="flex size-8 items-center justify-center rounded-sm bg-primary text-white">
             <Armchair size={20} aria-hidden />
           </span>
-          gagufit
+          <span className="max-[420px]:hidden">gagufit</span>
         </Link>
         <nav aria-label="주 메뉴" className="flex items-center">
           {LINKS.map((link, i) => {
@@ -41,7 +42,7 @@ export function SiteNav() {
                 <Link
                   href={link.href}
                   aria-current={current ? "page" : undefined}
-                  className={`flex h-11 items-center px-3 text-sm md:px-4 ${
+                  className={`flex h-11 items-center px-2 text-sm min-[420px]:px-3 md:px-4 ${
                     current
                       ? "font-bold text-ink"
                       : "font-medium text-ink-muted hover:text-ink"
@@ -58,7 +59,7 @@ export function SiteNav() {
               <button
                 type="button"
                 onClick={() => setLoginOpen(true)}
-                className="flex h-11 items-center px-3 text-sm font-semibold text-primary hover:text-ink md:px-4"
+                className="flex h-11 items-center px-2 text-sm font-semibold text-primary hover:text-ink min-[420px]:px-3 md:px-4"
               >
                 로그인
               </button>

@@ -7,4 +7,9 @@ export {
 } from "./materials";
 export { FURNITURE_PRESETS, presetOf } from "./presets";
 export { ROOM_TEMPLATES, roomFromTemplate } from "./templates";
+export {
+  MODEL_ROOMS,
+  MODEL_ROOM_SIZES,
+  type ModelRoom,
+} from "./model-rooms";
 export { productsFromRows, type ProductRow } from "./products";
