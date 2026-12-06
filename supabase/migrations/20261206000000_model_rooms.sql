@@ -21,6 +21,8 @@ create table public.model_rooms (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter sequence public.model_rooms_order_seq owned by public.model_rooms.sort_order;
+
 create index model_rooms_order_idx on public.model_rooms (sort_order, id);
 
 create trigger model_rooms_set_updated_at
