@@ -35,7 +35,8 @@ export function ReportButton({
         type="button"
         onClick={() => {
           if (!gate.pass()) return;
-          if (reported) showToast({ message: "이미 신고했어요" });
+          if (reported)
+            showToast({ message: "이미 신고했어요", tone: "warning" });
           else setOpen(true);
         }}
         className={className}

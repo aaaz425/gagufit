@@ -169,6 +169,7 @@ export function ViewSwitch() {
         if (next === "3d" && !webgl) {
           showToast({
             message: "이 브라우저에서는 3D를 쓸 수 없어 2D로 보여드려요",
+            tone: "warning",
           });
           return;
         }
