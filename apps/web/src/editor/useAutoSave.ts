@@ -1,4 +1,5 @@
 import { useSaveRoom, type RoomRecord } from "@gagufit/api";
+import { useEditorSource } from "./source";
 import type { Room } from "@gagufit/core";
 import { useEffect, useRef } from "react";
 import { clearBackup, writeBackup } from "./save-backup";
@@ -17,7 +18,7 @@ export function useAutoSave(
   baseline: RoomRecord,
   onStop: (reason: "conflict" | "deleted") => void,
 ) {
-  const { mutateAsync } = useSaveRoom();
+  const { mutateAsync } = useSaveRoom(useEditorSource());
   const onStopRef = useRef(onStop);
   useEffect(() => {
     onStopRef.current = onStop;

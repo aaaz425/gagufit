@@ -51,6 +51,7 @@ import {
 } from "../labels";
 import { FurnitureThumb } from "../plan/FurnitureSymbol";
 import { ProductImage } from "./ProductImage";
+import { useIsModelEditor } from "../source";
 import { useEditor, useRoom, warningsOf, type Selection } from "../store";
 import { NumberField, SectionTitle, Segment, TOUCH_44 } from "../ui";
 import { OpeningIcon } from "./RoomPanel";
@@ -384,6 +385,7 @@ function FurnitureProps({
 }) {
   const update = useEditor((s) => s.update);
   const showToast = useEditor((s) => s.showToast);
+  const model = useIsModelEditor();
   const preset = presetOf(f.presetId);
   const minSize = minSizeOf(FURNITURE_PRESETS, f.presetId);
   // 실제 상품은 크기가 정해져 있어 빠른 선택을 숨김
@@ -429,12 +431,16 @@ function FurnitureProps({
         }
       />
       {f.product && <ProductOffers productId={f.product.id} />}
-      <SectionTitle>내 가격</SectionTitle>
-      <OwnPrice
-        value={f.price}
-        productId={f.product?.id}
-        onChange={(price) => set({ price })}
-      />
+      {!model && (
+        <>
+          <SectionTitle>내 가격</SectionTitle>
+          <OwnPrice
+            value={f.price}
+            productId={f.product?.id}
+            onChange={(price) => set({ price })}
+          />
+        </>
+      )}
       <SectionTitle>크기</SectionTitle>
       {choices && (
         <SizeChoices

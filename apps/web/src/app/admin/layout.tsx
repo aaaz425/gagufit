@@ -1,11 +1,20 @@
+import type { Metadata } from "next";
+import { AdminShell } from "@/admin/AdminShell";
+import { requireAdmin } from "@/admin/server";
 import { PageToast } from "@/community/shared";
 
-// 셸은 각 페이지에서 감쌈 - 여기서 감싸면 notFound() 때 셸이 두 번 그려짐
-export default function AdminLayout({ children }: LayoutProps<"/admin">) {
+// 제목을 두지 않음 - 404일 때도 탭 제목으로 페이지 존재가 드러나지 않게
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
+
+// 셸을 그리기 전에 확인 - 레이아웃의 notFound()는 루트 not-found가 받아 비관리자에게 관리자 헤더가 안 보임
+export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
+  await requireAdmin();
   return (
-    <>
+    <AdminShell>
       {children}
       <PageToast />
-    </>
+    </AdminShell>
   );
 }

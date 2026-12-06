@@ -1,14 +1,13 @@
 "use client";
 
-import { useAccount } from "@gagufit/api";
-import { Armchair } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useAccount, useIsAdmin } from "@gagufit/api";
 import { useState } from "react";
 import { LoginModal } from "@/auth/LoginModal";
 import { Container } from "./Container";
+import { NavLinks, type NavLink } from "./NavLinks";
+import { SiteLogo } from "./SiteLogo";
 
-const LINKS = [
+const LINKS: NavLink[] = [
   { href: "/rooms", label: "마이룸" },
   { href: "/community", label: "쇼룸" },
   { href: "/model-rooms", label: "모델룸" },
@@ -17,42 +16,17 @@ const LINKS = [
 
 /** 로그인은 익명일 때만 보임 - 로그인 뒤 계정은 설정에서 */
 export function SiteNav() {
-  const pathname = usePathname();
   const account = useAccount();
+  const links = useIsAdmin().data
+    ? [...LINKS, { href: "/admin", label: "관리자" }]
+    : LINKS;
   const [loginOpen, setLoginOpen] = useState(false);
   return (
     <header className="border-b border-border bg-canvas">
       <Container className="flex h-14 items-center justify-between">
-        <Link
-          href="/"
-          className="flex items-center gap-2 text-lg font-extrabold text-ink"
-        >
-          <span className="flex size-8 items-center justify-center rounded-sm bg-primary text-white">
-            <Armchair size={20} aria-hidden />
-          </span>
-          <span className="max-[450px]:sr-only">gagufit</span>
-        </Link>
+        <SiteLogo />
         <nav aria-label="주 메뉴" className="flex items-center">
-          {LINKS.map((link, i) => {
-            const current =
-              pathname === link.href || pathname.startsWith(`${link.href}/`);
-            return (
-              <span key={link.href} className="flex items-center">
-                {i > 0 && <span aria-hidden className="h-3.5 w-px bg-border" />}
-                <Link
-                  href={link.href}
-                  aria-current={current ? "page" : undefined}
-                  className={`flex h-11 items-center px-2 text-sm min-[420px]:px-3 md:px-4 ${
-                    current
-                      ? "font-bold text-ink"
-                      : "font-medium text-ink-muted hover:text-ink"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              </span>
-            );
-          })}
+          <NavLinks links={links} />
           {account.data?.isAnonymous && (
             <span className="flex items-center">
               <span aria-hidden className="h-3.5 w-px bg-border" />
