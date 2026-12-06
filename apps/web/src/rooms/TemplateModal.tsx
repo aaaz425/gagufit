@@ -45,7 +45,10 @@ export function TemplateModal({ onClose }: { onClose: () => void }) {
       {
         onSuccess: (id) => router.replace(`/rooms/${id}`),
         onError: () =>
-          showToast({ message: "방을 만들지 못했어요. 다시 시도해 주세요" }),
+          showToast({
+            message: "방을 만들지 못했어요. 다시 시도해 주세요",
+            tone: "error",
+          }),
       },
     );
 
