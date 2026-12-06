@@ -12,6 +12,7 @@ import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BUTTON_PRIMARY, Modal, ModalActions, ModalCancel } from "./Modal";
+import { useEditor } from "@/editor/store";
 import { NumberField } from "@/editor/ui";
 import { RoomThumb } from "./RoomThumb";
 
@@ -22,6 +23,7 @@ const MAX_PYEONG = 100;
 export function TemplateModal({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const create = useCreateRoom();
+  const showToast = useEditor((s) => s.showToast);
   const [picked, setPicked] = useState(TEMPLATES[0].id);
   const [pyeong, setPyeong] = useState<number>();
   const [size, setSize] = useState({ width: 300, depth: 400, height: 240 });
@@ -42,6 +44,8 @@ export function TemplateModal({ onClose }: { onClose: () => void }) {
       custom ? customPreview : roomFromTemplate(ROOM_TEMPLATES[picked]),
       {
         onSuccess: (id) => router.replace(`/rooms/${id}`),
+        onError: () =>
+          showToast({ message: "방을 만들지 못했어요. 다시 시도해 주세요" }),
       },
     );
 
@@ -149,11 +153,6 @@ export function TemplateModal({ onClose }: { onClose: () => void }) {
         )}
       </div>
       <div className="flex flex-col gap-2 pt-4">
-        {create.isError && (
-          <p role="alert" className="px-6 text-sm text-danger">
-            방을 만들지 못했어요. 다시 시도해 주세요
-          </p>
-        )}
         <ModalActions>
           <ModalCancel disabled={busy} />
           <button
