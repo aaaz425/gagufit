@@ -35,6 +35,7 @@ import type { QualitySettings } from "../quality";
 import type { WarningTone } from "../labels";
 import { SCENE_COLORS } from "../scene-colors";
 import type { ScreenBox } from "../SelectionToolbar";
+import { Canvas3DBoundary } from "./Canvas3DBoundary";
 import { FurnitureMesh } from "./furniture-mesh";
 import { m, planToWorld } from "./geometry";
 import { RoomShell } from "./room-shell";
@@ -392,73 +393,75 @@ function Room3D({
         e.currentTarget.focus({ preventScroll: true })
       }
     >
-      <Canvas
-        frameloop="demand"
-        // 색을 덜 바꾸는 톤 매핑 - 가구·벽 색이 본래 색에 가깝게
-        gl={{ toneMapping: NeutralToneMapping }}
-        dpr={quality.hiDpi ? [1, 2] : 1}
-        shadows={quality.shadows && "percentage"}
-        camera={{ fov: FOV, near: 0.05, far: 100 }}
-        onCreated={(state) => {
-          three.current = state;
-        }}
-        onPointerMissed={(e) => {
-          if (e.type === "click") onSelect(null);
-        }}
-      >
-        <Lights room={shellRoom} shadows={quality.shadows} />
-        {REFLECTIONS}
-        <group position={[origin[0], 0, origin[1]]}>
-          <RoomShell
-            room={shellRoom}
-            hiRes={quality.hiDpi}
-            onClick={handleEmptyClick}
-          />
-          {furniture.map(({ furniture: f, preset }) => (
-            <FurnitureMesh
-              key={f.id}
-              furniture={f}
-              preset={preset}
-              selected={f.id === selectedId}
-              warning={warningTones.get(f.id)}
-              realShadows={quality.shadows}
-              animate={animate}
-              enter={!initialIds.has(f.id)}
-              onClick={handleFurnitureClick}
-              onPointerDown={
-                readOnly ? stopPointerDown : handleFurniturePointerDown
-              }
+      <Canvas3DBoundary>
+        <Canvas
+          frameloop="demand"
+          // 색을 덜 바꾸는 톤 매핑 - 가구·벽 색이 본래 색에 가깝게
+          gl={{ toneMapping: NeutralToneMapping }}
+          dpr={quality.hiDpi ? [1, 2] : 1}
+          shadows={quality.shadows && "percentage"}
+          camera={{ fov: FOV, near: 0.05, far: 100 }}
+          onCreated={(state) => {
+            three.current = state;
+          }}
+          onPointerMissed={(e) => {
+            if (e.type === "click") onSelect(null);
+          }}
+        >
+          <Lights room={shellRoom} shadows={quality.shadows} />
+          {REFLECTIONS}
+          <group position={[origin[0], 0, origin[1]]}>
+            <RoomShell
+              room={shellRoom}
+              hiRes={quality.hiDpi}
+              onClick={handleEmptyClick}
             />
-          ))}
-        </group>
-        <OrbitControls
-          // 초기화 때 새로 만들어 끌기 뒤 남은 damping 회전을 버림
-          key={resetKey}
-          ref={controls}
-          makeDefault
-          maxPolarAngle={Math.PI / 2 - 0.05}
-          minDistance={0.5}
-          maxDistance={
-            Math.hypot(m(room.width), m(room.depth), m(room.height)) * 3
-          }
-        />
-        <SelectionAnchor
-          room={room}
-          selectedId={selectedId}
-          onSelectionBox={onSelectionBox}
-        />
-        <CameraRig
-          room={room}
-          controls={controls}
-          resetKey={resetKey}
-          insets={insets}
-        />
-        {quality.post && (
-          <EffectComposer multisampling={0} enableNormalPass>
-            <SSAO radius={0.1} intensity={6} luminanceInfluence={0.6} />
-          </EffectComposer>
-        )}
-      </Canvas>
+            {furniture.map(({ furniture: f, preset }) => (
+              <FurnitureMesh
+                key={f.id}
+                furniture={f}
+                preset={preset}
+                selected={f.id === selectedId}
+                warning={warningTones.get(f.id)}
+                realShadows={quality.shadows}
+                animate={animate}
+                enter={!initialIds.has(f.id)}
+                onClick={handleFurnitureClick}
+                onPointerDown={
+                  readOnly ? stopPointerDown : handleFurniturePointerDown
+                }
+              />
+            ))}
+          </group>
+          <OrbitControls
+            // 초기화 때 새로 만들어 끌기 뒤 남은 damping 회전을 버림
+            key={resetKey}
+            ref={controls}
+            makeDefault
+            maxPolarAngle={Math.PI / 2 - 0.05}
+            minDistance={0.5}
+            maxDistance={
+              Math.hypot(m(room.width), m(room.depth), m(room.height)) * 3
+            }
+          />
+          <SelectionAnchor
+            room={room}
+            selectedId={selectedId}
+            onSelectionBox={onSelectionBox}
+          />
+          <CameraRig
+            room={room}
+            controls={controls}
+            resetKey={resetKey}
+            insets={insets}
+          />
+          {quality.post && (
+            <EffectComposer multisampling={0} enableNormalPass>
+              <SSAO radius={0.1} intensity={6} luminanceInfluence={0.6} />
+            </EffectComposer>
+          )}
+        </Canvas>
+      </Canvas3DBoundary>
       <button
         type="button"
         aria-label="시점 초기화"
