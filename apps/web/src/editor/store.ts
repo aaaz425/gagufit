@@ -34,8 +34,6 @@ type EditorState = {
   /** 데스크톱 왼쪽 패널 펼침 */
   leftOpen: boolean;
   sheet: Sheet;
-  /** 관리자 - 모델룸으로 등록 창 */
-  registerOpen: boolean;
   toast: Toast | null;
   /** 도면에서 끄는 중 - 실행 취소 막음 */
   dragging: boolean;
@@ -59,7 +57,6 @@ type EditorState = {
   setPanel: (panel: PanelTab) => void;
   setLeftOpen: (open: boolean) => void;
   setSheet: (sheet: Sheet) => void;
-  setRegisterOpen: (open: boolean) => void;
   showToast: (toast: Toast | null) => void;
   setDragging: (dragging: boolean) => void;
   setSaveStatus: (status: SaveStatus) => void;
@@ -75,7 +72,6 @@ export const useEditor = create<EditorState>()((set) => ({
   panel: "furniture",
   leftOpen: true,
   sheet: null,
-  registerOpen: false,
   toast: null,
   dragging: false,
   saveStatus: "saved",
@@ -160,7 +156,6 @@ export const useEditor = create<EditorState>()((set) => ({
   setPanel: (panel) => set({ panel }),
   setLeftOpen: (leftOpen) => set({ leftOpen }),
   setSheet: (sheet) => set({ sheet }),
-  setRegisterOpen: (registerOpen) => set({ registerOpen }),
   showToast: (toast) => set({ toast }),
   setDragging: (dragging) => set({ dragging }),
   setSaveStatus: (saveStatus) => set({ saveStatus }),

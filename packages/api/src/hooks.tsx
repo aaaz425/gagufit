@@ -8,18 +8,24 @@ import {
 } from "@tanstack/react-query";
 import { createContext, useContext, type ReactNode } from "react";
 import type { ApiClient } from "./client";
-import { isAdmin } from "./admin";
 import {
   listAllModelRooms,
   listModelRooms,
-  overwriteModelRoom,
-  registerModelRoom,
+  createModelRoom,
+  getModelRoomRecord,
+  saveModelRoomData,
   updateModelRoom,
   type ModelRoomFields,
-  type ModelRoomInput,
 } from "./model-rooms";
 import { listProducts } from "./products";
-import { createRoom, deleteRoom, getRoom, listRooms, saveRoom } from "./rooms";
+import {
+  createRoom,
+  deleteRoom,
+  getRoom,
+  listRooms,
+  saveRoom,
+  type SaveResult,
+} from "./rooms";
 import {
   completeSignIn,
   finishWithdrawReauth,
@@ -92,6 +98,7 @@ export const inquiryKeys = {
 export const modelRoomKeys = {
   list: ["model-rooms", "list"] as const,
   all: ["model-rooms", "all"] as const,
+  record: (id: string) => ["model-rooms", "record", id] as const,
 };
 
 export const accountKey = ["auth", "account"] as const;
@@ -136,13 +143,19 @@ export function useRooms() {
   });
 }
 
-export function useRoomQuery(id: string) {
+/** source - 마이룸이 기본, model은 관리자의 모델룸 편집 */
+export type RoomSource = "room" | "model";
+
+export function useRoomQuery(id: string, source: RoomSource = "room") {
   const client = useClient();
   return useQuery({
-    queryKey: roomKeys.detail(id),
+    queryKey:
+      source === "model" ? modelRoomKeys.record(id) : roomKeys.detail(id),
     queryFn: async () => {
       await ensureSession(client);
-      return getRoom(client, id);
+      return source === "model"
+        ? getModelRoomRecord(client, id)
+        : getRoom(client, id);
     },
   });
 }
@@ -160,7 +173,8 @@ export function useCreateRoom() {
 }
 
 // 편집기가 자체 상태로 편집하므로 detail 쿼리는 건드리지 않음
-export function useSaveRoom() {
+// 모델룸은 관리자만 쓰므로 충돌 없이 마지막 저장 우선
+export function useSaveRoom(source: RoomSource = "room") {
   const client = useClient();
   const qc = useQueryClient();
   return useMutation({
@@ -172,11 +186,18 @@ export function useSaveRoom() {
       id: string;
       room: Room;
       base: string;
-    }) => {
+    }): Promise<SaveResult> => {
       await ensureSession(client);
+      if (source === "model") {
+        const { updatedAt } = await saveModelRoomData(client, id, room);
+        return { status: "saved", updatedAt };
+      }
       return saveRoom(client, id, room, base);
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: roomKeys.list }),
+    onSuccess: () =>
+      source === "model"
+        ? qc.invalidateQueries({ queryKey: ["model-rooms"] })
+        : qc.invalidateQueries({ queryKey: roomKeys.list }),
   });
 }
 
@@ -661,38 +682,20 @@ export function useAdminModelRooms() {
   });
 }
 
-// 관리자 화면 표시용 - 세션 동안 한 번만 확인, 실패하면 아님
-export function useIsAdmin() {
-  const client = useClient();
-  return useQuery({
-    queryKey: ["admin", "me"],
-    queryFn: async () => {
-      await ensureSession(client);
-      return isAdmin(client);
-    },
-    staleTime: Infinity,
-  });
-}
-
 const refreshModelRooms = (qc: ReturnType<typeof useQueryClient>) =>
   qc.invalidateQueries({ queryKey: ["model-rooms"] });
 
-export function useRegisterModelRoom() {
+export function useCreateModelRoom() {
   const client = useClient();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ input, room }: { input: ModelRoomInput; room: Room }) =>
-      registerModelRoom(client, input, room),
-    onSuccess: () => refreshModelRooms(qc),
-  });
-}
-
-export function useOverwriteModelRoom() {
-  const client = useClient();
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, room }: { id: string; room: Room }) =>
-      overwriteModelRoom(client, id, room),
+    mutationFn: ({
+      init,
+      room,
+    }: {
+      init: { name: string; pyeong: number };
+      room: Room;
+    }) => createModelRoom(client, init, room),
     onSuccess: () => refreshModelRooms(qc),
   });
 }

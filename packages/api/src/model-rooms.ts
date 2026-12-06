@@ -1,5 +1,6 @@
 import { CURRENT_SCHEMA_VERSION, migrate, type Room } from "@gagufit/core";
 import type { ApiClient } from "./client";
+import type { RoomRecord } from "./rooms";
 
 export type ModelRoom = {
   id: string;
@@ -20,8 +21,6 @@ export type ModelRoomFields = Pick<
   ModelRoom,
   "name" | "pyeong" | "tags" | "description" | "sortOrder" | "published"
 >;
-
-export type ModelRoomInput = Omit<ModelRoomFields, "sortOrder" | "published">;
 
 export const MODEL_ROOM_LIMITS = {
   name: 30,
@@ -142,40 +141,56 @@ export async function getModelRoom(
   return data ? toModelRoom(data) : null;
 }
 
-/** 새로 등록 - 공개 상태로 맨 뒤에 놓고 id를 돌려줌 */
-export async function registerModelRoom(
+/** 새 모델룸 - 비공개로 맨 뒤에 놓고 id를 돌려줌, 이름 등은 관리자 탭에서 고침 */
+export async function createModelRoom(
   client: ApiClient,
-  input: ModelRoomInput,
+  init: { name: string; pyeong: number },
   room: Room,
 ): Promise<string> {
   const { data, error } = await client
     .from("model_rooms")
-    .insert({
-      name: input.name.trim(),
-      pyeong: input.pyeong,
-      tags: input.tags,
-      description: input.description.trim(),
-      data: toSaved(room),
-    })
+    .insert({ ...init, published: false, data: toSaved(room) })
     .select("id")
     .single();
   if (error) throw error;
   return data.id;
 }
 
-/** 방 데이터만 바꿈 - 이름·평형 등은 그대로 */
-export async function overwriteModelRoom(
+/** 편집기용 방 - 비공개도 읽음(관리자), 없으면 null */
+export async function getModelRoomRecord(
+  client: ApiClient,
+  id: string,
+): Promise<RoomRecord | null> {
+  const { data, error } = await client
+    .from("model_rooms")
+    .select("name, pyeong, data, updated_at")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  return {
+    room: {
+      ...migrate(data.data).room,
+      name: `${data.pyeong}평 ${data.name}`,
+    },
+    updatedAt: data.updated_at,
+  };
+}
+
+/** 방 데이터만 마지막 저장 우선으로 바꿈 - 관리자가 아니거나 없으면 오류 */
+export async function saveModelRoomData(
   client: ApiClient,
   id: string,
   room: Room,
-): Promise<void> {
+): Promise<{ updatedAt: string }> {
   const { data, error } = await client
     .from("model_rooms")
     .update({ data: toSaved(room) })
     .eq("id", id)
-    .select("id");
+    .select("updated_at");
   if (error) throw error;
   if (data.length === 0) throw new Error("model room not found");
+  return { updatedAt: data[0].updated_at };
 }
 
 export async function updateModelRoom(

@@ -17,12 +17,6 @@ export function watchAccessToken(
   return () => data.subscription.unsubscribe();
 }
 
-/** 관리자 여부 - 화면에서 관리 기능을 보일지만 정함, 실제 권한은 DB가 확인 */
-export async function isAdmin(client: ApiClient): Promise<boolean> {
-  const { data, error } = await client.rpc("is_admin");
-  return !error && data === true;
-}
-
 /**
  * 토큰의 주인이 관리자인지 - 서버 컴포넌트용
  * - 토큰 검증과 관리자 확인은 DB 몫(is_admin), 실패하면 모두 false

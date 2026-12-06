@@ -5,7 +5,7 @@ import {
   getModelRoom,
   parsePyeong,
   parseTags,
-  registerModelRoom,
+  createModelRoom,
 } from "./model-rooms";
 
 const room: Room = {
@@ -29,10 +29,13 @@ const room: Room = {
   ],
 };
 
-type Inserted = { data: { schemaVersion: number; room: Room } };
+type Inserted = {
+  published: boolean;
+  data: { schemaVersion: number; room: Room };
+};
 
-describe("registerModelRoom", () => {
-  it("사용자 입력가를 빼고 최신 구조로 저장", async () => {
+describe("createModelRoom", () => {
+  it("비공개로 만들고 사용자 입력가를 빼 최신 구조로 저장", async () => {
     let inserted: Inserted | undefined;
     const client = {
       from: () => ({
@@ -46,11 +49,8 @@ describe("registerModelRoom", () => {
         },
       }),
     } as unknown as ApiClient;
-    await registerModelRoom(
-      client,
-      { name: " 이름 ", pyeong: 4, tags: [], description: "" },
-      room,
-    );
+    await createModelRoom(client, { name: "이름", pyeong: 4 }, room);
+    expect(inserted?.published).toBe(false);
     expect(inserted?.data.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect(inserted?.data.room.furniture[0]).not.toHaveProperty("price");
   });

@@ -38,6 +38,7 @@ export {
   useRoomShare,
   useRooms,
   useSaveRoom,
+  type RoomSource,
   useSharedRoomQuery,
 } from "./hooks";
 export { disableShare, enableShare, getShare, getSharedRoom } from "./shares";
@@ -114,13 +115,10 @@ export {
   parseTags,
   type ModelRoom,
   type ModelRoomFields,
-  type ModelRoomInput,
 } from "./model-rooms";
 export {
   useAdminModelRooms,
-  useIsAdmin,
   useModelRooms,
-  useOverwriteModelRoom,
-  useRegisterModelRoom,
+  useCreateModelRoom,
   useUpdateModelRoom,
 } from "./hooks";
