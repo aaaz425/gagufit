@@ -4,7 +4,6 @@
   --color-primary: #0b7d61;
   --color-primary-hover: #096a52;
   --color-primary-soft: #e6f4ef;
-  --color-primary-inverse: #7fd6b9;
   --color-ink: #1f2328;
   --color-ink-muted: #5b616e;
   --color-ink-subtle: #8a909c;
@@ -13,6 +12,7 @@
   --color-border: #e9e5df;
   --color-danger: #c8343a;
   --color-danger-soft: #fcebec;
+  --color-warning: #f7c948;
   --color-caution: #a8500a;
   --color-caution-soft: #fef1e3;
   --color-scene-floor: #f1e8da;

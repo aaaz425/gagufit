@@ -469,6 +469,7 @@ function FurnitureProps({
             onClampMin={() =>
               showToast({
                 message: `${placedName(f)} ${label}는 ${minSize[key]}cm부터 가능해요`,
+                tone: "warning",
               })
             }
           />

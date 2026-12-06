@@ -30,7 +30,10 @@ export function addOpeningToRoom(kind: OpeningKind) {
   const id = crypto.randomUUID();
   const next = addOpening(currentRoom(), kind, id);
   if (!next) {
-    editor().showToast({ message: "빈 벽이 없어 추가하지 못했어요" });
+    editor().showToast({
+      message: "빈 벽이 없어 추가하지 못했어요",
+      tone: "warning",
+    });
     return;
   }
   editor().update(next);

@@ -331,7 +331,9 @@ function LikeButton({
     return (
       <button
         type="button"
-        onClick={() => showToast({ message: "내 글은 추천할 수 없어요" })}
+        onClick={() =>
+          showToast({ message: "내 글은 추천할 수 없어요", tone: "warning" })
+        }
         className={`${PILL} bg-canvas text-ink-muted`}
       >
         {icon}
