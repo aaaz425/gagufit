@@ -10,6 +10,7 @@ import { useEditor, useRoom, type PanelTab } from "../store";
 import { ViewSwitch } from "../TopBar";
 import { OpeningIcon } from "./RoomPanel";
 import { SheetHandle } from "./SheetHandle";
+import { Meta } from "@/site/Meta";
 
 export function MobileBottom() {
   const room = useRoom();
@@ -21,7 +22,7 @@ export function MobileBottom() {
   if (selection) {
     let icon: ReactNode = null;
     let title = "";
-    let detail = "";
+    let detail: ReactNode = "";
     if (selection.kind === "furniture") {
       const f = room.furniture.find((item) => item.id === selection.id);
       const preset = f && presetOf(f.presetId);
@@ -35,7 +36,14 @@ export function MobileBottom() {
           />
         );
         title = placedName(f);
-        detail = `${f.size.width} × ${f.size.depth} cm · ${displayAngle(f.rotation)}°`;
+        detail = (
+          <Meta
+            items={[
+              `${f.size.width} × ${f.size.depth} cm`,
+              `${displayAngle(f.rotation)}°`,
+            ]}
+          />
+        );
       }
     } else {
       const o = room.openings.find((item) => item.id === selection.id);
@@ -46,7 +54,7 @@ export function MobileBottom() {
           </span>
         );
         title = OPENING_LABELS[o.kind];
-        detail = `${o.width} cm · ${wallLabel(o.wall)}`;
+        detail = <Meta items={[`${o.width} cm`, wallLabel(o.wall)]} />;
       }
     }
     return (

@@ -4,10 +4,11 @@ import { resizeRoom, ROOM_LIMITS, type Opening } from "@gagufit/core";
 import { FLOOR_MATERIALS, WALL_MATERIALS } from "@gagufit/data";
 import { AppWindow, ChevronRight, DoorOpen, PanelLeftOpen } from "lucide-react";
 import { addOpeningToRoom } from "../actions";
-import { OPENING_LABELS, openingSummary } from "../labels";
+import { OPENING_LABELS, openingParts } from "../labels";
 import { useInitialIds } from "@/motion";
 import { useEditor, useRoom } from "../store";
 import { NumberField, SectionTitle } from "../ui";
+import { Meta } from "@/site/Meta";
 
 export function OpeningIcon({
   opening,
@@ -99,7 +100,7 @@ export function RoomPanel({ onPick }: { onPick?: () => void }) {
                     {OPENING_LABELS[o.kind]}
                   </span>
                   <span className="text-xs text-ink-muted tabular-nums">
-                    {openingSummary(o)}
+                    <Meta items={openingParts(o)} />
                   </span>
                 </span>
                 <ChevronRight

@@ -26,6 +26,7 @@ import {
   InquiryLink,
   InquiryStatusBadge,
 } from "./shared";
+import { Meta } from "@/site/Meta";
 
 /** /inquiries - 내가 쓴 문의와 답변 */
 export function MyInquiriesView() {
@@ -205,7 +206,12 @@ function Row({
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium">{i.body}</span>
               <span className="block text-xs text-ink-muted md:hidden">
-                {INQUIRY_KIND_LABEL[i.kind]} · {formatTimestamp(i.createdAt)}
+                <Meta
+                  items={[
+                    INQUIRY_KIND_LABEL[i.kind],
+                    formatTimestamp(i.createdAt),
+                  ]}
+                />
               </span>
             </span>
             <ChevronDown

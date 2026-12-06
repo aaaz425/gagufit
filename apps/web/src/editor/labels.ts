@@ -150,10 +150,12 @@ const WALL_LABELS = ["위쪽 벽", "오른쪽 벽", "아래쪽 벽", "왼쪽 벽
 export const wallLabel = (wall: number) =>
   WALL_LABELS[wall] ?? `벽 ${wall + 1}`;
 
-export function openingSummary(o: Opening): string {
+export function openingParts(o: Opening): string[] {
   const kind =
     o.kind === "hinged" ? "여닫이" : o.kind === "sliding" ? "미닫이" : null;
-  return [kind, wallLabel(o.wall), `${o.width} cm`].filter(Boolean).join(" · ");
+  return [kind, wallLabel(o.wall), `${o.width} cm`].filter(
+    (part): part is string => part !== null,
+  );
 }
 
 /** 받침 있으면 first, 없으면 second */
