@@ -6,7 +6,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
 import type { ApiClient } from "./client";
 import { listProducts } from "./products";
 import { createRoom, deleteRoom, getRoom, listRooms, saveRoom } from "./rooms";
@@ -90,6 +90,20 @@ export function ApiProvider({
   client: ApiClient;
   children: ReactNode;
 }) {
+  const reset = useResetAfterAccountChange();
+  // 세션 복구처럼 훅 밖에서 계정이 바뀌어도 이전 계정 캐시를 비움
+  useEffect(() => {
+    let userId: string | undefined;
+    const { data } = client.auth.onAuthStateChange((_event, session) => {
+      const id = session?.user.id;
+      if (!id) return;
+      const changed = userId !== undefined && id !== userId;
+      userId = id;
+      // 알림 안에서 기다리면 auth 잠금에 걸리므로 기다리지 않음
+      if (changed) void reset();
+    });
+    return () => data.subscription.unsubscribe();
+  }, [client]);
   return <ApiContext value={client}>{children}</ApiContext>;
 }
 
@@ -114,9 +128,7 @@ export function useRooms() {
   const client = useClient();
   return useQuery({
     queryKey: roomKeys.list,
-    queryFn: async () => {
-      return withSession(client, () => listRooms(client));
-    },
+    queryFn: () => withSession(client, () => listRooms(client)),
   });
 }
 
@@ -124,9 +136,7 @@ export function useRoomQuery(id: string) {
   const client = useClient();
   return useQuery({
     queryKey: roomKeys.detail(id),
-    queryFn: async () => {
-      return withSession(client, () => getRoom(client, id));
-    },
+    queryFn: () => withSession(client, () => getRoom(client, id)),
   });
 }
 
@@ -134,9 +144,8 @@ export function useCreateRoom() {
   const client = useClient();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (room: Room) => {
-      return withSession(client, () => createRoom(client, room));
-    },
+    mutationFn: (room: Room) =>
+      withSession(client, () => createRoom(client, room)),
     onSuccess: () => qc.invalidateQueries({ queryKey: roomKeys.list }),
   });
 }
@@ -146,7 +155,7 @@ export function useSaveRoom() {
   const client = useClient();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({
+    mutationFn: ({
       id,
       room,
       base,
@@ -154,9 +163,7 @@ export function useSaveRoom() {
       id: string;
       room: Room;
       base: string;
-    }) => {
-      return withSession(client, () => saveRoom(client, id, room, base));
-    },
+    }) => withSession(client, () => saveRoom(client, id, room, base)),
     onSuccess: () => qc.invalidateQueries({ queryKey: roomKeys.list }),
   });
 }
@@ -165,9 +172,8 @@ export function useDeleteRoom() {
   const client = useClient();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (id: string) => {
-      return withSession(client, () => deleteRoom(client, id));
-    },
+    mutationFn: (id: string) =>
+      withSession(client, () => deleteRoom(client, id)),
     onSuccess: (_, id) => {
       qc.removeQueries({ queryKey: roomKeys.detail(id) });
       return qc.invalidateQueries({ queryKey: roomKeys.list });
@@ -180,9 +186,7 @@ export function useRoomShare(roomId: string) {
   const client = useClient();
   return useQuery({
     queryKey: roomKeys.share(roomId),
-    queryFn: async () => {
-      return withSession(client, () => getShare(client, roomId));
-    },
+    queryFn: () => withSession(client, () => getShare(client, roomId)),
   });
 }
 
@@ -191,9 +195,7 @@ export function useEnableShare(roomId: string) {
   const client = useClient();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async () => {
-      return withSession(client, () => enableShare(client, roomId));
-    },
+    mutationFn: () => withSession(client, () => enableShare(client, roomId)),
     onSuccess: (token) => qc.setQueryData(roomKeys.share(roomId), token),
   });
 }
@@ -202,9 +204,7 @@ export function useDisableShare(roomId: string) {
   const client = useClient();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async () => {
-      return withSession(client, () => disableShare(client, roomId));
-    },
+    mutationFn: () => withSession(client, () => disableShare(client, roomId)),
     onSuccess: () => qc.setQueryData(roomKeys.share(roomId), null),
   });
 }
@@ -335,11 +335,10 @@ export function usePosts(options: Omit<PostListOptions, "cursor"> = {}) {
       options.area ?? "all",
     ],
     initialPageParam: null as string | null,
-    queryFn: async ({ pageParam }) => {
-      return withSession(client, () =>
+    queryFn: ({ pageParam }) =>
+      withSession(client, () =>
         listPosts(client, { ...options, cursor: pageParam }),
-      );
-    },
+      ),
     getNextPageParam: (last) => last.nextCursor,
   });
 }
@@ -348,9 +347,7 @@ export function usePost(id: string) {
   const client = useClient();
   return useQuery({
     queryKey: communityKeys.post(id),
-    queryFn: async () => {
-      return withSession(client, () => getPost(client, id));
-    },
+    queryFn: () => withSession(client, () => getPost(client, id)),
   });
 }
 
@@ -358,9 +355,8 @@ export function useCreatePost() {
   const client = useClient();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ input, room }: { input: PostInput; room: Room }) => {
-      return withSession(client, () => createPost(client, input, room));
-    },
+    mutationFn: ({ input, room }: { input: PostInput; room: Room }) =>
+      withSession(client, () => createPost(client, input, room)),
     onSuccess: () => qc.invalidateQueries({ queryKey: communityKeys.posts }),
   });
 }
@@ -394,9 +390,7 @@ export function useComments(postId: string) {
   const client = useClient();
   return useQuery({
     queryKey: communityKeys.comments(postId),
-    queryFn: async () => {
-      return withSession(client, () => listComments(client, postId));
-    },
+    queryFn: () => withSession(client, () => listComments(client, postId)),
   });
 }
 

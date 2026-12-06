@@ -3,15 +3,22 @@ import type { ApiClient } from "./client";
 import { ensureSession, withSession } from "./session";
 
 function fakeClient(hasSession: boolean, userError: object | null = null) {
-  const signInAnonymously = vi.fn(async () => ({ error: null }));
+  let token: string | null = hasSession ? "t0" : null;
+  let n = 0;
+  const signInAnonymously = vi.fn(async () => {
+    token = `t${++n}`;
+    return { error: null };
+  });
   const signOut = vi.fn(async () => {
-    hasSession = false;
+    token = null;
     return { error: null };
   });
   const getUser = vi.fn(async () => ({ error: userError }));
   const client = {
     auth: {
-      getSession: async () => ({ data: { session: hasSession ? {} : null } }),
+      getSession: async () => ({
+        data: { session: token ? { access_token: token } : null },
+      }),
       getUser,
       signInAnonymously,
       signOut,
@@ -55,7 +62,7 @@ describe("withSession", () => {
     expect(run).toHaveBeenCalledTimes(2);
   });
 
-  it("세션 없음 오류도 복구", async () => {
+  it("확인 결과가 세션 없음이어도 복구", async () => {
     const { client } = fakeClient(true, { name: "AuthSessionMissingError" });
     const run = vi.fn().mockRejectedValueOnce(fkError).mockResolvedValue("ok");
     expect(await withSession(client, run)).toBe("ok");
@@ -67,6 +74,18 @@ describe("withSession", () => {
     await expect(withSession(client, run)).rejects.toBe(fkError);
     expect(signOut).not.toHaveBeenCalled();
     expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it("동시에 실패해도 복구는 한 번만 하고 둘 다 재시도", async () => {
+    const { client, signOut, signInAnonymously } = fakeClient(true, gone);
+    const failOnce = () =>
+      vi.fn().mockRejectedValueOnce(fkError).mockResolvedValue("ok");
+    const [a, b] = [failOnce(), failOnce()];
+    await Promise.all([withSession(client, a), withSession(client, b)]);
+    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(signInAnonymously).toHaveBeenCalledTimes(1);
+    expect(a).toHaveBeenCalledTimes(2);
+    expect(b).toHaveBeenCalledTimes(2);
   });
 
   it("다른 오류는 확인 없이 그대로 실패", async () => {

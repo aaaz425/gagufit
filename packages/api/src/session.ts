@@ -33,7 +33,25 @@ function isAccountGone(error: ErrorLike): boolean {
 // 외래키 오류는 다른 이유로도 나므로 서버에 확인한 뒤에만 복구
 const FOREIGN_KEY_VIOLATION = "23503";
 
-async function recoverIfStale(client: ApiClient): Promise<boolean> {
+const recovering = new WeakMap<ApiClient, Promise<boolean>>();
+
+async function accessToken(client: ApiClient): Promise<string | undefined> {
+  const { data } = await client.auth.getSession();
+  return data.session?.access_token;
+}
+
+// 동시에 실패한 요청은 복구 한 번을 공유 - 이미 새 세션이면(토큰이 바뀜) 바로 재시도
+function recoverIfStale(client: ApiClient, failedToken?: string) {
+  let p = recovering.get(client);
+  if (!p) {
+    p = recover(client, failedToken).finally(() => recovering.delete(client));
+    recovering.set(client, p);
+  }
+  return p;
+}
+
+async function recover(client: ApiClient, failedToken?: string) {
+  if ((await accessToken(client)) !== failedToken) return true;
   const { error } = await client.auth.getUser();
   if (!isAccountGone(error)) return false;
   await client.auth.signOut({ scope: "local" });
@@ -47,12 +65,12 @@ export async function withSession<T>(
   run: () => Promise<T>,
 ): Promise<T> {
   await ensureSession(client);
+  const token = await accessToken(client);
   try {
     return await run();
   } catch (error) {
-    const e = error as ErrorLike;
-    const suspect = isAccountGone(e) || e?.code === FOREIGN_KEY_VIOLATION;
-    if (!suspect || !(await recoverIfStale(client))) throw error;
+    const suspect = (error as ErrorLike)?.code === FOREIGN_KEY_VIOLATION;
+    if (!suspect || !(await recoverIfStale(client, token))) throw error;
     return run();
   }
 }
