@@ -112,7 +112,7 @@ export {
 export {
   MODEL_ROOM_LIMITS,
   parsePyeong,
-  parseTags,
+  knownTags,
   type ModelRoom,
   type ModelRoomFields,
 } from "./model-rooms";

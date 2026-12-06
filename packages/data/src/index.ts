@@ -12,4 +12,5 @@ export {
   roomFromTemplate,
   sizeFromPyeong,
 } from "./templates";
+export { MODEL_ROOM_TAGS } from "./model-room-tags";
 export { productsFromRows, type ProductRow } from "./products";

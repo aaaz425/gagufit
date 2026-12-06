@@ -1,4 +1,5 @@
 import { CURRENT_SCHEMA_VERSION, migrate, type Room } from "@gagufit/core";
+import { MODEL_ROOM_TAGS } from "@gagufit/data";
 import type { ApiClient } from "./client";
 import type { RoomRecord } from "./rooms";
 
@@ -25,8 +26,6 @@ export type ModelRoomFields = Pick<
 export const MODEL_ROOM_LIMITS = {
   name: 30,
   description: 100,
-  tags: 10,
-  tag: 20,
 } as const;
 
 /** 1~100 정수 평형 입력, 아니면 null */
@@ -37,20 +36,9 @@ export function parsePyeong(text: string): number | null {
     : null;
 }
 
-/** 쉼표로 나눈 입력 - 공백·중복·빈 칸 정리, 제한을 넘으면 null */
-export function parseTags(text: string): string[] | null {
-  const tags = [
-    ...new Set(
-      text
-        .split(",")
-        .map((t) => t.trim())
-        .filter(Boolean),
-    ),
-  ];
-  const ok =
-    tags.length <= MODEL_ROOM_LIMITS.tags &&
-    tags.every((t) => t.length <= MODEL_ROOM_LIMITS.tag);
-  return ok ? tags : null;
+/** 고정 목록의 태그만 남김 - 중복 제거, 목록 순서 */
+export function knownTags(tags: readonly string[]): string[] {
+  return MODEL_ROOM_TAGS.filter((t) => tags.includes(t));
 }
 
 const COLUMNS =
@@ -154,7 +142,7 @@ export async function createModelRoom(
     .insert({
       name: init.name.trim(),
       pyeong: init.pyeong,
-      tags: init.tags,
+      tags: knownTags(init.tags),
       description: init.description.trim(),
       sort_order: init.sortOrder,
       published: false,
@@ -214,7 +202,7 @@ export async function updateModelRoom(
     .update({
       name: name?.trim(),
       pyeong,
-      tags,
+      tags: tags && knownTags(tags),
       description: description?.trim(),
       sort_order: sortOrder,
       published,

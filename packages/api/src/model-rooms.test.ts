@@ -4,7 +4,7 @@ import type { ApiClient } from "./client";
 import {
   getModelRoom,
   parsePyeong,
-  parseTags,
+  knownTags,
   createModelRoom,
 } from "./model-rooms";
 
@@ -83,14 +83,12 @@ describe("getModelRoom", () => {
   });
 });
 
-describe("parseTags", () => {
-  it("쉼표로 나눠 공백·중복·빈 칸을 정리", () => {
-    expect(parseTags(" 재택, 수납,, 재택 ")).toEqual(["재택", "수납"]);
-  });
-
-  it("제한을 넘으면 null", () => {
-    expect(parseTags("a".repeat(21))).toBeNull();
-    expect(parseTags("1,2,3,4,5,6,7,8,9,10,11")).toBeNull();
+describe("knownTags", () => {
+  it("목록 밖 값과 중복을 빼고 목록 순서로", () => {
+    expect(knownTags(["수납", "기타", "재택", "수납"])).toEqual([
+      "재택",
+      "수납",
+    ]);
   });
 });
 
