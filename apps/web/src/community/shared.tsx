@@ -111,10 +111,10 @@ export function Badge({ children }: { children: ReactNode }) {
   );
 }
 
-/** 쇼룸 화면 토스트 - 편집기 토스트를 화면 아래 가운데에 고정해 재사용, showToast는 편집기 스토어 */
+/** 쇼룸 화면 토스트 - 모달(z-50) 위에 보임, 편집기 토스트를 화면 아래 가운데에 고정해 재사용, showToast는 편집기 스토어 */
 export function PageToast() {
   return (
-    <div className="pointer-events-none fixed inset-0 z-40">
+    <div className="pointer-events-none fixed inset-0 z-60">
       <Toast bottom={24} />
     </div>
   );

@@ -6,7 +6,12 @@ export {
   WALL_MATERIALS,
 } from "./materials";
 export { FURNITURE_PRESETS, presetOf } from "./presets";
-export { ROOM_TEMPLATES, roomFromTemplate } from "./templates";
+export {
+  customRoom,
+  ROOM_TEMPLATES,
+  roomFromTemplate,
+  sizeFromPyeong,
+} from "./templates";
 export {
   MODEL_ROOMS,
   MODEL_ROOM_SIZES,

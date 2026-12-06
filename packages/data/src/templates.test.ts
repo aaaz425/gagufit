@@ -1,7 +1,12 @@
 import { checkRoom } from "@gagufit/core";
 import { describe, expect, it } from "vitest";
 import { FURNITURE_PRESETS } from "./presets";
-import { ROOM_TEMPLATES, roomFromTemplate } from "./templates";
+import {
+  customRoom,
+  ROOM_TEMPLATES,
+  roomFromTemplate,
+  sizeFromPyeong,
+} from "./templates";
 
 describe("방 템플릿", () => {
   it("판정 경고 없음 - 빈 상태·문 반대쪽에 침대", () => {
@@ -30,5 +35,24 @@ describe("가구 프리셋", () => {
       expect(p.size.depth).toBeGreaterThanOrEqual(p.minSize.depth);
       expect(p.size.height).toBeGreaterThanOrEqual(p.minSize.height);
     }
+  });
+});
+
+describe("평수 변환", () => {
+  it("3:4 비율, 10cm 단위", () => {
+    expect(sizeFromPyeong(5)).toEqual({ width: 350, depth: 470 });
+  });
+
+  it("0 이하는 최소값, 범위 밖은 제한값으로", () => {
+    expect(sizeFromPyeong(0)).toEqual({ width: 100, depth: 100 });
+    expect(sizeFromPyeong(1000)).toEqual({ width: 2000, depth: 2000 });
+  });
+});
+
+describe("직접 입력 방", () => {
+  it("문 없이 제한 안으로 맞춤", () => {
+    const room = customRoom({ width: 50, depth: 5000, height: 240 });
+    expect(room).toMatchObject({ width: 100, depth: 2000, height: 240 });
+    expect(room.openings).toEqual([]);
   });
 });
