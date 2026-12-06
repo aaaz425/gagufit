@@ -96,6 +96,7 @@ export function HandoffModal({
               },
             })
           }
+          autoFocus
           className={BUTTON_PRIMARY}
         >
           연동
