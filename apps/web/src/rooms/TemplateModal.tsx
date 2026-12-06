@@ -98,7 +98,7 @@ export function TemplateModal({ onClose }: { onClose: () => void }) {
                 max={ROOM_LIMITS[key].max}
                 value={size[key]}
                 onCommit={(v) => {
-                  setPicked(CUSTOM);
+                  if (key !== "height") setPicked(CUSTOM);
                   setSize((s) => ({ ...s, [key]: v }));
                 }}
               />
