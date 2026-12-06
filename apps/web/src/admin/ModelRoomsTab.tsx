@@ -184,8 +184,8 @@ function ModelRoomModal({
   const pending = update.isPending || create.isPending || create.isSuccess;
 
   const size = parsePyeong(pyeong);
-  const valid =
-    name.trim() !== "" && size !== null && (model === null || order !== "");
+  const pyeongInvalid = pyeong !== "" && size === null;
+  const valid = name.trim() !== "" && size !== null;
 
   const submit = () => {
     if (!valid || pending || size === null) return;
@@ -255,15 +255,23 @@ function ModelRoomModal({
             <input
               inputMode="numeric"
               value={pyeong}
+              placeholder="1~100"
+              aria-invalid={pyeongInvalid}
+              aria-describedby={pyeongInvalid ? "pyeong-error" : undefined}
               onChange={(e) => setPyeong(digits(e.target.value))}
-              className={`${FIELD} h-11 tabular-nums`}
+              className={`${pyeongInvalid ? FIELD.replace("border-border", "border-danger") : FIELD} h-11 tabular-nums`}
             />
+            {pyeongInvalid && (
+              <p id="pyeong-error" className="text-xs text-danger">
+                1~100 사이로 입력해 주세요
+              </p>
+            )}
           </Field>
           <Field label="순서">
             <input
               inputMode="numeric"
               value={order}
-              placeholder={model ? undefined : "맨 뒤"}
+              placeholder={model ? "그대로" : "맨 뒤"}
               onChange={(e) => setOrder(digits(e.target.value))}
               className={`${FIELD} h-11 tabular-nums`}
             />
