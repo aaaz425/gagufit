@@ -7,8 +7,9 @@ import {
   useRoomShare,
 } from "@gagufit/api";
 import { Link2, LoaderCircle, Share2, Upload } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { usePresence } from "@/motion";
+import { usePopup } from "@/popup";
 import { copyText, KAKAO_KEY, preloadKakao, shareToKakao } from "@/share/kakao";
 import { KakaoSymbol } from "@/share/KakaoSymbol";
 import { useEditor, useRoom } from "./store";
@@ -60,27 +61,15 @@ function SharePopover({
   exiting: boolean;
   onClose: () => void;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    // 버튼까지 포함한 부모 기준 - 버튼 누름은 버튼이 처리
-    const area = ref.current?.parentElement;
-    const onPointer = (e: PointerEvent) => {
-      if (area && !area.contains(e.target as Node)) onClose();
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [onClose]);
+  const popupRef = usePopup<HTMLDivElement>(
+    true,
+    onClose,
+    "button:not([disabled]),a[href]",
+  );
 
   return (
     <div
-      ref={ref}
+      ref={popupRef}
       role="dialog"
       aria-label="방 공유"
       data-exiting={exiting || undefined}

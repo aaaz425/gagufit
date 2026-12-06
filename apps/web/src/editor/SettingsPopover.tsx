@@ -2,9 +2,11 @@
 
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { usePopup } from "@/popup";
 import { QUALITY_KEYS, QUALITY_ROWS, useQualitySettings } from "./quality";
 import { Switch } from "./ui";
+
+const POPOVER_FOCUS = "button,a[href],input";
 
 /** 상단 바 설정 버튼 아래 작은 창 - 바깥 누르거나 Esc면 닫힘 */
 export function SettingsPopover({
@@ -15,28 +17,11 @@ export function SettingsPopover({
   onClose: () => void;
 }) {
   const [quality, setQuality] = useQualitySettings();
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    // 설정 버튼까지 포함한 부모 기준 - 버튼 누름은 버튼이 처리
-    const area = ref.current?.parentElement;
-    const onPointer = (e: PointerEvent) => {
-      if (area && !area.contains(e.target as Node)) onClose();
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [onClose]);
+  const popupRef = usePopup<HTMLDivElement>(true, onClose, POPOVER_FOCUS);
 
   return (
     <div
-      ref={ref}
+      ref={popupRef}
       role="dialog"
       aria-label="화면 품질"
       data-exiting={exiting || undefined}

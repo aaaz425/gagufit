@@ -4,8 +4,9 @@ import type { RoomSummary } from "@gagufit/api";
 import { formatTimestamp } from "@gagufit/core";
 import { MoreVertical, Plus, Trash2, Upload } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { usePresence } from "@/motion";
+import { menuKeyDown, usePopup } from "@/popup";
 import { RoomThumb } from "./RoomThumb";
 
 const MINUTE = 60_000;
@@ -38,23 +39,7 @@ export function RoomCard({
 }) {
   const [menu, setMenu] = useState(false);
   const { mounted: menuMounted, exiting: menuExiting } = usePresence(menu);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!menu) return;
-    const onPointer = (e: PointerEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setMenu(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenu(false);
-    };
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [menu]);
+  const popupRef = usePopup<HTMLDivElement>(menuMounted, () => setMenu(false));
 
   return (
     <div
@@ -77,7 +62,7 @@ export function RoomCard({
           </span>
         </span>
       </Link>
-      <div ref={ref} className="absolute right-1 bottom-1">
+      <div className="absolute right-1 bottom-1">
         <button
           type="button"
           aria-label={`${summary.name} 메뉴`}
@@ -89,6 +74,8 @@ export function RoomCard({
         </button>
         {menuMounted && (
           <div
+            ref={popupRef}
+            onKeyDown={menuKeyDown}
             role="menu"
             data-exiting={menuExiting || undefined}
             style={{ "--motion-y": "4px" } as CSSProperties}

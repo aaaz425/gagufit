@@ -10,8 +10,9 @@ import {
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { usePresence } from "@/motion";
+import { menuKeyDown, usePopup } from "@/popup";
 import { RoomThumb } from "@/rooms/RoomThumb";
 import { ConfirmDeleteModal, markFromList, Badge } from "./shared";
 
@@ -76,28 +77,13 @@ function PostMenu({ post }: { post: PostSummary }) {
   const [menu, setMenu] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const { mounted, exiting } = usePresence(menu);
-  const ref = useRef<HTMLDivElement>(null);
   const del = useDeletePost(post.id);
 
-  useEffect(() => {
-    if (!menu) return;
-    const onPointer = (e: PointerEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setMenu(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenu(false);
-    };
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [menu]);
+  const popupRef = usePopup<HTMLDivElement>(mounted, () => setMenu(false));
 
   return (
     <>
-      <div ref={ref} className="absolute right-2 bottom-2">
+      <div className="absolute right-2 bottom-2">
         <button
           type="button"
           aria-label={`${post.title} 메뉴`}
@@ -109,6 +95,8 @@ function PostMenu({ post }: { post: PostSummary }) {
         </button>
         {mounted && (
           <div
+            ref={popupRef}
+            onKeyDown={menuKeyDown}
             role="menu"
             data-exiting={exiting || undefined}
             style={{ "--motion-y": "4px" } as CSSProperties}
