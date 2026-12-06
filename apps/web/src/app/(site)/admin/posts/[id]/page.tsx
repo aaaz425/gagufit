@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AdminPostView } from "@/admin/AdminPostView";
 import { requireAdmin } from "@/admin/server";
-import { SiteShell } from "@/site/SiteShell";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -16,9 +15,5 @@ export default async function AdminPostPage({
   await requireAdmin();
   const { id } = await params;
   if (!UUID.test(id)) notFound();
-  return (
-    <SiteShell>
-      <AdminPostView key={id} id={id} />
-    </SiteShell>
-  );
+  return <AdminPostView key={id} id={id} />;
 }

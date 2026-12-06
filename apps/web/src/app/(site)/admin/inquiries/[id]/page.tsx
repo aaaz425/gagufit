@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { InquiryDetailView } from "@/admin/InquiryDetailView";
 import { requireAdmin } from "@/admin/server";
-import { SiteShell } from "@/site/SiteShell";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -16,9 +15,5 @@ export default async function AdminInquiryPage({
   await requireAdmin();
   const { id } = await params;
   if (!UUID.test(id)) notFound();
-  return (
-    <SiteShell>
-      <InquiryDetailView key={id} id={id} />
-    </SiteShell>
-  );
+  return <InquiryDetailView key={id} id={id} />;
 }
