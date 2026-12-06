@@ -1,7 +1,12 @@
 import { CURRENT_SCHEMA_VERSION, type Room } from "@gagufit/core";
 import { describe, expect, it } from "vitest";
 import type { ApiClient } from "./client";
-import { getModelRoom, parseTags, registerModelRoom } from "./model-rooms";
+import {
+  getModelRoom,
+  parsePyeong,
+  parseTags,
+  registerModelRoom,
+} from "./model-rooms";
 
 const room: Room = {
   name: "내 방",
@@ -82,5 +87,13 @@ describe("parseTags", () => {
   it("제한을 넘으면 null", () => {
     expect(parseTags("a".repeat(21))).toBeNull();
     expect(parseTags("1,2,3,4,5,6,7,8,9,10,11")).toBeNull();
+  });
+});
+
+describe("parsePyeong", () => {
+  it("1~100 정수만 받음", () => {
+    expect(parsePyeong("5")).toBe(5);
+    for (const v of ["", "0", "101", "4.5", "a"])
+      expect(parsePyeong(v)).toBeNull();
   });
 });

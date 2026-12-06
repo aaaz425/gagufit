@@ -110,6 +110,7 @@ export {
 } from "./hooks";
 export {
   MODEL_ROOM_LIMITS,
+  parsePyeong,
   parseTags,
   type ModelRoom,
   type ModelRoomFields,

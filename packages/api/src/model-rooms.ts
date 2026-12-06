@@ -30,6 +30,14 @@ export const MODEL_ROOM_LIMITS = {
   tag: 20,
 } as const;
 
+/** 1~100 정수 평형 입력, 아니면 null */
+export function parsePyeong(text: string): number | null {
+  const n = Number(text);
+  return text.trim() !== "" && Number.isInteger(n) && n >= 1 && n <= 100
+    ? n
+    : null;
+}
+
 /** 쉼표로 나눈 입력 - 공백·중복·빈 칸 정리, 제한을 넘으면 null */
 export function parseTags(text: string): string[] | null {
   const tags = [

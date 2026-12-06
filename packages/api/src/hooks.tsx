@@ -260,6 +260,7 @@ function useResetAfterAccountChange() {
       qc.resetQueries({ queryKey: ["rooms"] }),
       qc.resetQueries({ queryKey: ["community"] }),
       qc.resetQueries({ queryKey: ["admin"] }),
+      qc.resetQueries({ queryKey: ["model-rooms"] }),
       qc.resetQueries({ queryKey: inquiryKeys.mine }),
     ]);
 }
