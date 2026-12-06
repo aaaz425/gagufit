@@ -1,4 +1,3 @@
-import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import type { ApiClient } from "./client";
 
 const pending = new WeakMap<ApiClient, Promise<void>>();
@@ -13,27 +12,47 @@ export function ensureSession(client: ApiClient): Promise<void> {
   return p;
 }
 
-// 서버 확인은 클라이언트마다 한 번 - 호출마다 네트워크를 타지 않게
-const checked = new WeakSet<ApiClient>();
-
-// 계정이 서버에서 지워진 세션인지 - 다른 오류(네트워크 등)는 세션을 그대로 둠
-async function isStaleSession(client: ApiClient): Promise<boolean> {
-  if (checked.has(client)) return false;
-  const { error } = await client.auth.getUser();
-  // session_not_found는 auth-js가 로컬 세션을 지우고 AuthSessionMissingError로 돌려줌
-  if (error?.code === "user_not_found" || isAuthSessionMissingError(error))
-    return true;
-  if (!error) checked.add(client);
-  return false;
-}
-
 async function signIn(client: ApiClient): Promise<void> {
   const { data } = await client.auth.getSession();
-  if (data.session) {
-    if (!(await isStaleSession(client))) return;
-    await client.auth.signOut({ scope: "local" });
-  }
+  if (data.session) return;
   const { error } = await client.auth.signInAnonymously();
   if (error) throw error;
-  checked.add(client);
+}
+
+type ErrorLike = { code?: string; name?: string } | null;
+
+// auth-js는 session_not_found를 AuthSessionMissingError로 바꾸고 로컬 세션을 지움
+function isAccountGone(error: ErrorLike): boolean {
+  return (
+    error?.code === "user_not_found" ||
+    error?.name === "AuthSessionMissingError"
+  );
+}
+
+// 계정이 지워진 세션의 JWT로 읽으면 빈 결과로 성공해 감지할 수 없고, 쓰기는 소유자 외래키(23503)로 실패함
+// 외래키 오류는 다른 이유로도 나므로 서버에 확인한 뒤에만 복구
+const FOREIGN_KEY_VIOLATION = "23503";
+
+async function recoverIfStale(client: ApiClient): Promise<boolean> {
+  const { error } = await client.auth.getUser();
+  if (!isAccountGone(error)) return false;
+  await client.auth.signOut({ scope: "local" });
+  await ensureSession(client);
+  return true;
+}
+
+// 의심 오류로 실패하면 복구 후 한 번만 다시 보냄
+export async function withSession<T>(
+  client: ApiClient,
+  run: () => Promise<T>,
+): Promise<T> {
+  await ensureSession(client);
+  try {
+    return await run();
+  } catch (error) {
+    const e = error as ErrorLike;
+    const suspect = isAccountGone(e) || e?.code === FOREIGN_KEY_VIOLATION;
+    if (!suspect || !(await recoverIfStale(client))) throw error;
+    return run();
+  }
 }

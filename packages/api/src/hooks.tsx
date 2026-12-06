@@ -61,7 +61,7 @@ import {
   type InquiryInput,
 } from "./inquiries";
 import { claimRoomHandoff, discardRoomHandoff } from "./handoff";
-import { ensureSession } from "./session";
+import { withSession } from "./session";
 import { disableShare, enableShare, getShare, getSharedRoom } from "./shares";
 
 export const productKeys = {
@@ -115,8 +115,7 @@ export function useRooms() {
   return useQuery({
     queryKey: roomKeys.list,
     queryFn: async () => {
-      await ensureSession(client);
-      return listRooms(client);
+      return withSession(client, () => listRooms(client));
     },
   });
 }
@@ -126,8 +125,7 @@ export function useRoomQuery(id: string) {
   return useQuery({
     queryKey: roomKeys.detail(id),
     queryFn: async () => {
-      await ensureSession(client);
-      return getRoom(client, id);
+      return withSession(client, () => getRoom(client, id));
     },
   });
 }
@@ -137,8 +135,7 @@ export function useCreateRoom() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (room: Room) => {
-      await ensureSession(client);
-      return createRoom(client, room);
+      return withSession(client, () => createRoom(client, room));
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: roomKeys.list }),
   });
@@ -158,8 +155,7 @@ export function useSaveRoom() {
       room: Room;
       base: string;
     }) => {
-      await ensureSession(client);
-      return saveRoom(client, id, room, base);
+      return withSession(client, () => saveRoom(client, id, room, base));
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: roomKeys.list }),
   });
@@ -170,8 +166,7 @@ export function useDeleteRoom() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      await ensureSession(client);
-      return deleteRoom(client, id);
+      return withSession(client, () => deleteRoom(client, id));
     },
     onSuccess: (_, id) => {
       qc.removeQueries({ queryKey: roomKeys.detail(id) });
@@ -186,8 +181,7 @@ export function useRoomShare(roomId: string) {
   return useQuery({
     queryKey: roomKeys.share(roomId),
     queryFn: async () => {
-      await ensureSession(client);
-      return getShare(client, roomId);
+      return withSession(client, () => getShare(client, roomId));
     },
   });
 }
@@ -198,8 +192,7 @@ export function useEnableShare(roomId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async () => {
-      await ensureSession(client);
-      return enableShare(client, roomId);
+      return withSession(client, () => enableShare(client, roomId));
     },
     onSuccess: (token) => qc.setQueryData(roomKeys.share(roomId), token),
   });
@@ -210,8 +203,7 @@ export function useDisableShare(roomId: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async () => {
-      await ensureSession(client);
-      return disableShare(client, roomId);
+      return withSession(client, () => disableShare(client, roomId));
     },
     onSuccess: () => qc.setQueryData(roomKeys.share(roomId), null),
   });
@@ -344,8 +336,9 @@ export function usePosts(options: Omit<PostListOptions, "cursor"> = {}) {
     ],
     initialPageParam: null as string | null,
     queryFn: async ({ pageParam }) => {
-      await ensureSession(client);
-      return listPosts(client, { ...options, cursor: pageParam });
+      return withSession(client, () =>
+        listPosts(client, { ...options, cursor: pageParam }),
+      );
     },
     getNextPageParam: (last) => last.nextCursor,
   });
@@ -356,8 +349,7 @@ export function usePost(id: string) {
   return useQuery({
     queryKey: communityKeys.post(id),
     queryFn: async () => {
-      await ensureSession(client);
-      return getPost(client, id);
+      return withSession(client, () => getPost(client, id));
     },
   });
 }
@@ -367,8 +359,7 @@ export function useCreatePost() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ input, room }: { input: PostInput; room: Room }) => {
-      await ensureSession(client);
-      return createPost(client, input, room);
+      return withSession(client, () => createPost(client, input, room));
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: communityKeys.posts }),
   });
@@ -404,8 +395,7 @@ export function useComments(postId: string) {
   return useQuery({
     queryKey: communityKeys.comments(postId),
     queryFn: async () => {
-      await ensureSession(client);
-      return listComments(client, postId);
+      return withSession(client, () => listComments(client, postId));
     },
   });
 }
