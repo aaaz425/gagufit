@@ -1,6 +1,7 @@
 "use client";
 
 import { useClaimRoomHandoff, useDiscardRoomHandoff } from "@gagufit/api";
+import { LoaderCircle } from "lucide-react";
 import { useEditor } from "@/editor/store";
 import {
   BUTTON_PRIMARY,
@@ -80,8 +81,11 @@ export function HandoffModal({
               },
             })
           }
-          className={BUTTON_SECONDARY}
+          className={`${BUTTON_SECONDARY} gap-2`}
         >
+          {discard.isPending && (
+            <LoaderCircle size={16} className="animate-spin" aria-hidden />
+          )}
           폐기
         </button>
         <button
@@ -96,8 +100,11 @@ export function HandoffModal({
               },
             })
           }
-          className={BUTTON_PRIMARY}
+          className={`${BUTTON_PRIMARY} gap-2`}
         >
+          {claim.isPending && (
+            <LoaderCircle size={16} className="animate-spin" aria-hidden />
+          )}
           연동
         </button>
       </ModalActions>

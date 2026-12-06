@@ -225,8 +225,11 @@ export function ShareBody({
           type="button"
           disabled={disable.isPending}
           onClick={turnOff}
-          className="h-11 w-full rounded-sm text-sm font-semibold text-danger hover:bg-danger-soft disabled:opacity-60"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-sm text-sm font-semibold text-danger hover:bg-danger-soft disabled:opacity-60"
         >
+          {disable.isPending && (
+            <LoaderCircle size={16} className="animate-spin" aria-hidden />
+          )}
           공유 끄기
         </button>
       )}
